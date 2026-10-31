@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# clarix-frontend
 
-## Getting Started
+Next.js web app for Clarix, a disaster-relief coordination prototype (final-year project). It talks to [clarix-backend](../clarix-backend), which enforces every permission; the frontend only hides what a role cannot use.
 
-First, run the development server:
+Status: being scaffolded for S0 (register, login, account, admin). Pages are not finished yet.
+
+## Stack
+
+Next.js (App Router) with TypeScript, Tailwind CSS and shadcn/ui, TanStack Query, `openapi-fetch` with types from `openapi-typescript`, react-hook-form with zod, and sonner for toasts. Node 24, npm.
+
+## Setup
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The dev server runs on `http://localhost:3001`. Run the backend alongside it on port 3000 (`npm run start:dev` in `clarix-backend`) and make sure `http://localhost:3001` is in the backend's `FRONTEND_ORIGINS`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The browser always calls relative `/api/v1/...` paths so the app and API share one origin: in development Next.js forwards `/api/*` to `http://localhost:3000`, and in production Caddy does.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API types
 
-## Learn More
+`src/lib/api/schema.d.ts` is generated from the backend's OpenAPI document and committed, so the app builds without a running backend. After any backend API change:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+(cd ../clarix-backend && npm run openapi:export)
+npm run gen:api
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on port 3001 |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run gen:api` | Regenerate API types from `../clarix-backend/openapi.json` |
 
-## Deploy on Vercel
+## Layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/app/`: routes and the root layout
+- `src/features/auth/`: `AuthProvider` and `useAuth` (current account; CSRF token kept in memory only)
+- `src/lib/api/`: typed client, CSRF and error handling, per-module API calls
+- `src/components/ui/`: shadcn/ui components
+- `src/proxy.ts`: redirects `/account` and `/admin` to `/login` when no session cookie is present (presence check only)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- Use synthetic data only; never real personal or beneficiary data.
+- Do not store tokens in `localStorage` or readable cookies.
