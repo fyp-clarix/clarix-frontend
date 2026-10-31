@@ -2,11 +2,11 @@
 
 Next.js web app for Clarix, a disaster-relief coordination prototype (final-year project). It talks to [clarix-backend](../clarix-backend), which enforces every permission; the frontend only hides what a role cannot use.
 
-Status: being scaffolded for S0 (register, login, account, admin). Pages are not finished yet.
+Status: S0 in progress. The landing page at `/` and the signed-in profile menu (wallet address, logout) are built; `/login`, `/register` and `/admin` are not.
 
 ## Stack
 
-Next.js (App Router) with TypeScript, Tailwind CSS and shadcn/ui, TanStack Query, `openapi-fetch` with types from `openapi-typescript`, react-hook-form with zod, and sonner for toasts. Node 24, npm.
+Next.js (App Router) with TypeScript, Tailwind CSS and shadcn/ui, TanStack Query, `openapi-fetch` with types from `openapi-typescript`, react-hook-form with zod, and sonner for toasts. The landing page uses three.js and Lenis. One dark theme (Monsoon Slate) for the whole app. Node 24, npm.
 
 ## Setup
 
@@ -41,10 +41,11 @@ npm run gen:api
 ## Layout
 
 - `src/app/`: routes and the root layout
-- `src/features/auth/`: `AuthProvider` and `useAuth` (current account; CSRF token kept in memory only)
+- `src/features/auth/`: `AuthProvider`, `useAuth` (current account; CSRF token kept in memory only) and the profile menu
+- `src/features/landing/`: the landing page and its three.js scroll scenes
 - `src/lib/api/`: typed client, CSRF and error handling, per-module API calls
 - `src/components/ui/`: shadcn/ui components
-- `src/proxy.ts`: redirects `/account` and `/admin` to `/login` when no session cookie is present (presence check only)
+- `src/proxy.ts`: redirects every page except `/`, `/login` and `/register` to `/login` when no session cookie is present (presence check only)
 
 ## Notes
 

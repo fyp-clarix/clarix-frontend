@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Big_Shoulders, Big_Shoulders_Stencil, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { SiteNav } from "@/components/site-nav";
 
 // Monsoon Slate type: Plex for body and data, Big Shoulders for headlines and the wordmark.
 const plexSans = IBM_Plex_Sans({
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Providers>
+          <SiteNav />
           {children}
         </Providers>
       </body>

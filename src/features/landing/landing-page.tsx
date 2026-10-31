@@ -1,6 +1,5 @@
 "use client";
 
-import { ProfileMenu } from "@/features/auth/profile-menu";
 import { useAuth } from "@/features/auth/use-auth";
 import Link from "next/link";
 import { Fragment, useCallback, useRef, useState, type CSSProperties } from "react";
@@ -21,7 +20,7 @@ const reduceMotion = () => typeof window !== "undefined" && matchMedia("(prefers
 /** The public landing page at "/": the hero stack and four pinned worlds. Design: docs/frontend-plan.md#landing-page-design */
 export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const { account, isLoading } = useAuth();
+  const { account } = useAuth();
   const [eventTitle, setEventTitle] = useState("");
   const onAgentsEnter = useCallback(() => setEventTitle("BANJIR PANTAI TIMUR"), []);
   useWorldLoop(rootRef, onAgentsEnter);
@@ -31,22 +30,6 @@ export function LandingPage() {
   return (
     <div ref={rootRef} className={styles.root}>
       <div className={styles.grain} aria-hidden="true" />
-      <nav className={styles.nav} aria-label="Main">
-        <div className={`${styles.wrap} ${styles.navInner}`}>
-          <Link className={styles.mark} href="/" aria-label="Clarix home">
-            CLARIX
-          </Link>
-          {isLoading ? (
-            <span className={styles.navSlot} aria-hidden="true" />
-          ) : account ? (
-            <ProfileMenu />
-          ) : (
-            <Link className={styles.navlink} href="/login">
-              Sign in
-            </Link>
-          )}
-        </div>
-      </nav>
 
       <main>
         <section className={styles.hero} data-hero>

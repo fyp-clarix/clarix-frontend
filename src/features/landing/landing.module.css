@@ -56,46 +56,6 @@
   color: var(--mute);
 }
 
-/* nav */
-.nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 60;
-  padding-top: env(safe-area-inset-top, 0px);
-  background: linear-gradient(var(--ground), transparent);
-}
-.navInner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-block: 18px;
-}
-.mark {
-  font: 800 26px/1 var(--stencil);
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  text-decoration: none;
-  margin-right: auto;
-}
-.navlink {
-  font: 600 12px var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mute);
-  text-decoration: none;
-  padding: 8px 2px;
-  border-bottom: 1px solid transparent;
-}
-.navlink:hover {
-  color: var(--ink);
-  border-color: var(--ink);
-}
-.navSlot {
-  width: 36px;
-  height: 36px;
-}
 .btn {
   display: inline-flex;
   align-items: center;
