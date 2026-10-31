@@ -13,7 +13,7 @@ import {
 import type { PlatformRole } from "@/lib/api";
 import { CopyIcon, ExternalLinkIcon, LogOutIcon } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "./use-auth";
+import { useAuth } from "../use-auth";
 
 const ROLE_LABEL: Record<PlatformRole, string> = { SYSTEM_ADMIN: "System administrator", MEMBER: "Member" };
 

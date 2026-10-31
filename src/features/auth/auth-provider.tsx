@@ -36,8 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function logOut() {
     await authApi.logout(); // also clears the CSRF token
-    queryClient.clear(); // drop every cached query from the old session
+    // Update "me" in place: clear() would remove it and detach this provider's observer,
+    // so a later setQueryData would land in a new query that nothing renders.
     queryClient.setQueryData(queryKeys.auth.me(), null);
+    // Drop every other cached query and mutation from the old session
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== queryKeys.auth.all[0] });
+    queryClient.getMutationCache().clear();
   }
 
   return (

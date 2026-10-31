@@ -1,0 +1,37 @@
+/* Split-flap tiles. The caller sets the tile width with --cw. */
+.flap {
+  display: flex;
+  gap: clamp(2px, 0.3vw, 6px);
+  min-width: 0;
+}
+.ch {
+  --w: var(--cw, 24px);
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 1.45);
+  background: var(--card);
+  color: var(--foreground);
+  font: 600 calc(var(--w) * 0.88) / calc(var(--w) * 1.45) var(--font-plex-mono), ui-monospace, Menlo, monospace;
+  text-align: center;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.ch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+.f {
+  animation: flip 0.09s linear;
+}
+@keyframes flip {
+  50% {
+    transform: scaleY(0.15);
+    filter: brightness(1.5);
+  }
+}

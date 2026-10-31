@@ -1,6 +1,6 @@
 "use client";
 
-import { ProfileMenu } from "@/features/auth/profile-menu";
+import { ProfileMenu } from "@/features/auth/components/profile-menu";
 import { useAuth } from "@/features/auth/use-auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

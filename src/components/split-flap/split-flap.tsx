@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "../landing.module.css";
+import styles from "./split-flap.module.css";
 
 const CHARSET = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789*-.,/·→";
 

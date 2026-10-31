@@ -536,46 +536,6 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 40px 2px color-mix(in srgb, var(--ink) 8%, transparent), inset 0 0 30px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-/* split-flap tiles */
-.flap {
-  display: flex;
-  gap: clamp(2px, 0.3vw, 6px);
-  min-width: 0;
-}
-.evflap .flap {
-  justify-content: center;
-}
-.ch {
-  flex: none;
-  width: var(--cw);
-  height: calc(var(--cw) * 1.45);
-  background: var(--panel);
-  color: var(--ink);
-  font: 600 calc(var(--cw) * 0.88) / calc(var(--cw) * 1.45) var(--mono);
-  text-align: center;
-  border-radius: 4px;
-  position: relative;
-  overflow: hidden;
-}
-.ch::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: color-mix(in srgb, #000 55%, transparent);
-}
-.f {
-  animation: flip 0.09s linear;
-}
-@keyframes flip {
-  50% {
-    transform: scaleY(0.15);
-    filter: brightness(1.5);
-  }
-}
-
 /* sign-up section and footer */
 .cta {
   position: relative;
@@ -587,9 +547,6 @@
 .bigflap {
   --cw: clamp(26px, 7.4vw, 96px);
   margin-top: 18px;
-}
-.bigflap .flap {
-  gap: clamp(3px, 0.5vw, 6px);
 }
 .ctas {
   display: flex;

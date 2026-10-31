@@ -4,8 +4,8 @@ import { useAuth } from "@/features/auth/use-auth";
 import Link from "next/link";
 import { Fragment, useCallback, useRef, useState, type CSSProperties } from "react";
 import styles from "./landing.module.css";
-import { MagneticLink } from "./ui/magnetic-link";
-import { SplitFlap } from "./ui/split-flap";
+import { MagneticLink } from "./components/magnetic-link";
+import { SplitFlap } from "@/components/split-flap";
 import { useWorldLoop } from "./use-world-loop";
 import { World } from "./world";
 
