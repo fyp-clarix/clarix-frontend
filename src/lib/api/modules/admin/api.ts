@@ -1,0 +1,30 @@
+import { api } from "../../client";
+import { unwrap } from "../../errors";
+import type { AccountList, ListAccountsParams } from "./types";
+
+// The backend pages by limit and offset; this converts from page numbers.
+export async function listAccounts({
+  search,
+  status,
+  page = 1,
+  pageSize = 20,
+}: ListAccountsParams = {}): Promise<AccountList> {
+  return unwrap(
+    await api.GET("/api/v1/admin/accounts", {
+      params: {
+        query: {
+          // The backend rejects an empty search string.
+          search: search?.trim() || undefined,
+          status,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
+        },
+      },
+    }),
+  );
+}
+
+// Throws ApiError 403 for self-suspension, 404 for an unknown account, 409 if it is not ACTIVE.
+export async function suspendAccount(id: string): Promise<void> {
+  unwrap(await api.POST("/api/v1/admin/accounts/{id}/suspend", { params: { path: { id } } }));
+}
