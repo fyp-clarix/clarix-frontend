@@ -13,5 +13,6 @@ export const queryKeys = {
   admin: {
     all: ["admin"] as const,
     accounts: (params: ListAccountsParams = {}) => [...queryKeys.admin.all, "accounts", params] as const,
+    counts: () => [...queryKeys.admin.all, "counts"] as const,
   },
 };

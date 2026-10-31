@@ -19,7 +19,7 @@ const FIELDS = ["displayName", "email", "password", "phone"] as const;
 /** New member registration. It does not sign in: success goes to /login with the email filled in. */
 export function RegisterForm() {
   const router = useRouter();
-  useSignedInRedirect("/");
+  useSignedInRedirect();
 
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),

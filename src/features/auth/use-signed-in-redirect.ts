@@ -1,12 +1,18 @@
+import type { Account } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "./use-auth";
 
-/** Sends a signed-in visitor on to target once the session has loaded; also runs right after sign-in. */
-export function useSignedInRedirect(target: string) {
+/** Where a signed-in account goes when no page was asked for: administrators to /admin, everyone else to /. */
+export function homeFor(account: Account) {
+  return account.platformRole === "SYSTEM_ADMIN" ? "/admin" : "/";
+}
+
+/** Sends a signed-in visitor on to next (or their home) once the session has loaded; also runs right after sign-in. */
+export function useSignedInRedirect(next?: string | null) {
   const { account, isLoading } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isLoading && account) router.replace(target);
-  }, [account, isLoading, router, target]);
+    if (!isLoading && account) router.replace(next ?? homeFor(account));
+  }, [account, isLoading, router, next]);
 }

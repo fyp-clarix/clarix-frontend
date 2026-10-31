@@ -15,16 +15,15 @@ import { clearRegisteredEmail, peekRegisteredEmail } from "../registered-email";
 import { loginSchema, type LoginValues } from "../schemas";
 import { useAuth } from "../use-auth";
 
-// Only same-site paths: "//host" and "/\host" would leave the site.
+// Only same-site paths: "//host" and "/\host" would leave the site. null means go to the account's home.
 function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
 }
 
 /** Email and password sign-in. Any rejected attempt gets one generic message. */
 export function LoginForm() {
   const { logIn } = useAuth();
-  const target = safeNext(useSearchParams().get("next"));
-  useSignedInRedirect(target);
+  useSignedInRedirect(safeNext(useSearchParams().get("next")));
 
   const [registered] = useState(peekRegisteredEmail);
   useEffect(clearRegisteredEmail, []);
@@ -36,7 +35,7 @@ export function LoginForm() {
 
   const login = useMutation({
     mutationFn: authApi.login,
-    onSuccess: logIn, // useSignedInRedirect then moves on to target
+    onSuccess: logIn, // useSignedInRedirect then moves on to next or the account's home
     onError: (error) => {
       if (error instanceof ApiError && (error.status === 400 || error.status === 401)) {
         form.setError("root", { message: "Email or password is incorrect." });
