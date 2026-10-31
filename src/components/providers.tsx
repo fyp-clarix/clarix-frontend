@@ -12,7 +12,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>{children}</AuthProvider>
-      <Toaster theme="light" />
+      <Toaster theme="dark" />
     </QueryClientProvider>
   );
 }
