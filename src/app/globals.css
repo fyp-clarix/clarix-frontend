@@ -50,43 +50,50 @@
 }
 
 :root {
-  /* Monsoon Slate: one dark theme for the whole app (docs/frontend-plan.md#landing-page-design) */
-  color-scheme: dark;
-  --background: #14181c; /* ground */
-  --foreground: #e4e2dc; /* ink */
-  --card: #1e252b; /* panel */
-  --card-foreground: #e4e2dc;
-  --popover: #1e252b;
-  --popover-foreground: #e4e2dc;
-  --primary: #c9a66b; /* brass: decisions and calls to action */
-  --primary-foreground: #14181c;
-  --secondary: #262e35; /* panel-2 */
-  --secondary-foreground: #e4e2dc;
-  --muted: #1e252b;
-  --muted-foreground: #8a9399; /* mute */
-  --accent: #262e35;
-  --accent-foreground: #e4e2dc;
-  --destructive: #b86b5e; /* warn */
-  --border: #2e3740; /* line */
-  --input: #2e3740;
-  --ring: #c9a66b;
-  --chart-1: #c9a66b;
-  --chart-2: #7f9a8e;
-  --chart-3: #7c93a8;
-  --chart-4: #b58a6b;
-  --chart-5: #8a9399;
+  /* Monsoon Slate, light: warm paper, slate ink, and accents deepened to pass AA as text (docs/frontend-plan.md) */
+  color-scheme: light;
+  --background: #f2efe8; /* paper */
+  --foreground: #1a2026; /* ink */
+  --card: #fbfaf6; /* panel */
+  --card-foreground: #1a2026;
+  --popover: #fbfaf6;
+  --popover-foreground: #1a2026;
+  --primary: #7e5f2a; /* bronze: decisions and calls to action */
+  --primary-foreground: #fbfaf6;
+  --secondary: #e6e2d8; /* panel-2 */
+  --secondary-foreground: #1a2026;
+  --muted: #e9e5dc;
+  --muted-foreground: #566169; /* mute */
+  --accent: #e6e2d8;
+  --accent-foreground: #1a2026;
+  --destructive: #9a4638; /* warn */
+  --border: #d6d1c5; /* line */
+  --input: #cfc9bc;
+  --ring: #7e5f2a;
+  --chart-1: #7e5f2a;
+  --chart-2: #4a6a5c; /* sage */
+  --chart-3: #4f667b;
+  --chart-4: #8a5e3f;
+  --chart-5: #566169;
   --radius: 0.625rem;
-  --sidebar: #101417;
-  --sidebar-foreground: #e4e2dc;
-  --sidebar-primary: #c9a66b;
-  --sidebar-primary-foreground: #14181c;
-  --sidebar-accent: #262e35;
-  --sidebar-accent-foreground: #e4e2dc;
-  --sidebar-border: #2e3740;
-  --sidebar-ring: #c9a66b;
+  --sidebar: #e9e5dc;
+  --sidebar-foreground: #1a2026;
+  --sidebar-primary: #7e5f2a;
+  --sidebar-primary-foreground: #fbfaf6;
+  --sidebar-accent: #e6e2d8;
+  --sidebar-accent-foreground: #1a2026;
+  --sidebar-border: #d6d1c5;
+  --sidebar-ring: #7e5f2a;
+  /* Category identity; validated for contrast and colour-blind separation in this order */
+  --cat-teal: #008a7a;
+  --cat-violet: #7e52c4;
+  --cat-orange: #b05a1e;
+  --cat-blue: #2474be;
+  --cat-ochre: #8a7410;
+  --cat-rose: #b8467e;
 }
 
-/* The app has a single theme, so .dark matches :root. */
+/* Monsoon Slate, dark: the default theme, and always on the landing page. */
 .dark {
   color-scheme: dark;
   --background: #14181c; /* ground */
@@ -121,6 +128,12 @@
   --sidebar-accent-foreground: #e4e2dc;
   --sidebar-border: #2e3740;
   --sidebar-ring: #c9a66b;
+  --cat-teal: #14a08f;
+  --cat-violet: #9a6bd8;
+  --cat-orange: #c2743b;
+  --cat-blue: #3f8ad0;
+  --cat-ochre: #a68f2a;
+  --cat-rose: #c65f8e;
 }
 
 @layer base {

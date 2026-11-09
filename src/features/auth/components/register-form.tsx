@@ -10,8 +10,8 @@ import { useLayoutEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { SubmitButton, TextField } from "./form-parts";
-import { useSignedInRedirect } from "../use-signed-in-redirect";
-import { setRegisteredEmail } from "../registered-email";
+import { useSignedInRedirect } from "../hooks/use-signed-in-redirect";
+import { setRegisteredEmail } from "../lib/registered-email";
 import { registerSchema, type RegisterValues } from "../schemas";
 
 const FIELDS = ["displayName", "email", "password", "phone"] as const;

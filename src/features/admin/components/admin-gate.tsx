@@ -1,14 +1,16 @@
 "use client";
 
-import { BackLink } from "@/components/back-link";
+import { BackLink } from "@/components/layout/back-link";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAuth } from "@/features/auth/use-auth";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 /** Shows children to a SYSTEM_ADMIN only. Convenience: the backend enforces the role on every admin call. */
 export function AdminGate({ children }: { children: ReactNode }) {
-  const { account, isLoading } = useAuth();
+  const { account, isLoading: sessionLoading } = useAuth();
+  const isLoading = useHydrated() ? sessionLoading : true;
   const router = useRouter();
   const pathname = usePathname();
 

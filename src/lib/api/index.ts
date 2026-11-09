@@ -5,5 +5,5 @@ export * as accountApi from "./modules/account/api";
 export type * from "./modules/auth/types";
 export type * from "./modules/account/types";
 
-export { ApiError, applyFieldErrors } from "./errors";
+export { ApiError, applyFieldErrors, errorMessage } from "./errors";
 export { queryKeys } from "./query-keys";

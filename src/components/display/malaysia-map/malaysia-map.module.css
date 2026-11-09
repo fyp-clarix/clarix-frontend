@@ -1,0 +1,80 @@
+/* Pins are built outside React, as MapLibre markers, so their styles live here rather than in class strings. */
+.pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--secondary);
+  border: 2px solid var(--foreground);
+  color: var(--foreground);
+  font: 600 12.5px/1 var(--font-plex-mono), ui-monospace, monospace;
+  cursor: pointer;
+  transition: box-shadow 0.15s, background-color 0.15s;
+}
+.pin:hover {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+.pin:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.pin[aria-pressed="true"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+.attention {
+  border-color: var(--destructive);
+}
+.attention::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--destructive);
+  pointer-events: none;
+  animation: breathe 1.9s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+.name {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  color: var(--foreground);
+  font: 500 11px/1.2 var(--font-plex-mono), ui-monospace, monospace;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.showNames .name {
+  display: block;
+}
+.stage :global(.maplibregl-ctrl-attrib) {
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  color: var(--muted-foreground);
+  font: 400 10px var(--font-plex-mono), ui-monospace, monospace;
+}
+.stage :global(.maplibregl-ctrl-attrib a) {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin {
+    transition: none;
+  }
+  .attention::after {
+    animation: none;
+    opacity: 1;
+  }
+}

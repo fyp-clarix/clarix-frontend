@@ -10,10 +10,10 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { SubmitButton, TextField } from "./form-parts";
-import { useSignedInRedirect } from "../use-signed-in-redirect";
-import { clearRegisteredEmail, peekRegisteredEmail } from "../registered-email";
+import { useSignedInRedirect } from "../hooks/use-signed-in-redirect";
+import { clearRegisteredEmail, peekRegisteredEmail } from "../lib/registered-email";
 import { loginSchema, type LoginValues } from "../schemas";
-import { useAuth } from "../use-auth";
+import { useAuth } from "../hooks/use-auth";
 
 // Only same-site paths: "//host" and "/\host" would leave the site. null means go to the account's home.
 function safeNext(next: string | null) {

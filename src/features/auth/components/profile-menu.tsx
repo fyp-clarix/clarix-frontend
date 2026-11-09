@@ -11,9 +11,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { PlatformRole } from "@/lib/api";
-import { CopyIcon, ExternalLinkIcon, LogOutIcon } from "lucide-react";
+import { Building2Icon, CopyIcon, ExternalLinkIcon, LogOutIcon, ShieldIcon } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
-import { useAuth } from "../use-auth";
+import { useAuth } from "../hooks/use-auth";
 
 const ROLE_LABEL: Record<PlatformRole, string> = { SYSTEM_ADMIN: "System administrator", MEMBER: "Member" };
 
@@ -30,6 +31,13 @@ export function ProfileMenu() {
   const { account, logOut } = useAuth();
   if (!account) return null;
   const wallet = account.walletAddress;
+  // Same order as homeFor(). Convenience only: the backend enforces every rule.
+  const destination =
+    account.platformRole === "SYSTEM_ADMIN"
+      ? { href: "/admin", label: "Admin", icon: ShieldIcon }
+      : account.membership
+        ? { href: `/organizations/${account.membership.organizationId}/workspace`, label: "My organization", icon: Building2Icon }
+        : { href: "/organizations/apply", label: "Register an organization", icon: Building2Icon };
 
   async function copyWallet() {
     try {
@@ -67,6 +75,11 @@ export function ProfileMenu() {
             <span className="mt-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">{ROLE_LABEL[account.platformRole]}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href={destination.href} />}>
+          <destination.icon />
+          {destination.label}
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-1 py-2">

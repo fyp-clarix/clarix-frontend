@@ -1,0 +1,49 @@
+import { z } from "zod";
+
+// Mirrors the backend DTOs in clarix-backend/src/features/organization; the server stays authoritative.
+const choose = (message: string) => z.string().min(1, message);
+
+const quantityPattern = /^\d{1,11}(\.\d{1,3})?$/;
+
+export const quantitySchema = z
+  .string()
+  .trim()
+  .regex(quantityPattern, "Enter a number with at most 3 decimal places");
+
+const isThreshold = (v: string) => quantityPattern.test(v) && /[1-9]/.test(v);
+const thresholdMessage = "Enter a number above 0 with at most 3 decimal places";
+
+export const applySchema = z.object({
+  name: z.string().trim().min(1, "Enter the organization's name").max(200, "Use 200 characters or fewer"),
+  type: choose("Choose a type"),
+  verificationEvidenceRef: z.string().trim().min(1, "Enter a reference we can check").max(500, "Use 500 characters or fewer"),
+});
+
+export const addMemberSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")),
+  role: choose("Choose a role"),
+});
+
+export const stockSchema = z.object({
+  name: z.string().trim().min(1, "Enter the item name").max(100, "Use 100 characters or fewer"),
+  categoryId: choose("Choose a category"),
+  unit: choose("Choose a unit"),
+  locationId: choose("Choose a location"),
+  availableQuantity: quantitySchema,
+  lowStockThreshold: z.string().trim().refine((v) => v === "" || isThreshold(v), thresholdMessage),
+});
+
+export const quantityFormSchema = z.object({ availableQuantity: quantitySchema });
+
+export const thresholdFormSchema = z.object({ lowStockThreshold: z.string().trim().refine(isThreshold, thresholdMessage) });
+
+export const reviewSchema = z.object({
+  reason: z.string().trim().min(1, "Enter a reason").max(1000, "Use 1000 characters or fewer"),
+});
+
+export type ApplyValues = z.input<typeof applySchema>;
+export type AddMemberValues = z.input<typeof addMemberSchema>;
+export type StockValues = z.input<typeof stockSchema>;
+export type QuantityValues = z.input<typeof quantityFormSchema>;
+export type ThresholdValues = z.input<typeof thresholdFormSchema>;
+export type ReviewValues = z.input<typeof reviewSchema>;

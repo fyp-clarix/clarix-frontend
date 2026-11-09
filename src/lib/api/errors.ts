@@ -43,3 +43,8 @@ export function applyFieldErrors<T extends FieldValues>(
   }
   return rest;
 }
+
+/** The backend's own message for a refusal, or a fallback for anything unexpected. */
+export function errorMessage(error: unknown, fallback: string) {
+  return error instanceof ApiError && error.messages[0] ? error.messages[0] : fallback;
+}

@@ -1,4 +1,4 @@
-import { AccountsView } from "@/features/admin/components/accounts-view";
+import { AccountsView } from "@/features/admin/components/accounts/accounts-view";
 import { AdminGate } from "@/features/admin/components/admin-gate";
 import type { Metadata } from "next";
 import { Suspense } from "react";

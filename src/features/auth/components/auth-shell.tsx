@@ -1,7 +1,7 @@
 "use client";
 
-import { BackLink } from "@/components/back-link";
-import { ReliefBoard } from "@/components/relief-board";
+import { BackLink } from "@/components/layout/back-link";
+import { ReliefBoard } from "@/components/display/relief-board";
 import { useRouter } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 

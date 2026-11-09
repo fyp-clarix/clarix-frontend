@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const SESSION_COOKIE = "clarix_session";
 
 // Pages anyone may open. Every other page needs a session, so a new page is protected by default.
-const PUBLIC_PATHS = new Set(["/", "/login", "/register"]);
+const PUBLIC_PATHS = new Set(["/", "/login", "/register", "/organizations"]);
 
 // Checks presence only: the cookie is HttpOnly and opaque, so the backend decides whether it is valid.
 // An expired session still gets through here and is redirected by the API client's 401 handling.

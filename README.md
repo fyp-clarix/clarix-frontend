@@ -6,7 +6,7 @@ Status: S0 in progress. The landing page at `/` and the signed-in profile menu (
 
 ## Stack
 
-Next.js (App Router) with TypeScript, Tailwind CSS and shadcn/ui, TanStack Query, `openapi-fetch` with types from `openapi-typescript`, react-hook-form with zod, and sonner for toasts. The landing page uses three.js and Lenis. One dark theme (Monsoon Slate) for the whole app. Node 24, npm.
+Next.js (App Router) with TypeScript, Tailwind CSS and shadcn/ui, TanStack Query, `openapi-fetch` with types from `openapi-typescript`, react-hook-form with zod, and sonner for toasts. The landing page uses three.js and Lenis. Monsoon Slate dark and light themes, dark by default; the landing page is always dark. Node 24, npm.
 
 ## Setup
 
