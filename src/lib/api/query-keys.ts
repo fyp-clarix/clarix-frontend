@@ -1,6 +1,6 @@
-import type { ListAccountsParams } from "./modules/admin/types";
+import type { ListAccountsParams } from "./modules/account/types";
 
-// Invalidate a group by its `all` key, e.g. queryKeys.admin.all after a suspension.
+// Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
   system: {
     all: ["system"] as const,
@@ -10,9 +10,9 @@ export const queryKeys = {
     all: ["auth"] as const,
     me: () => [...queryKeys.auth.all, "me"] as const,
   },
-  admin: {
-    all: ["admin"] as const,
-    accounts: (params: ListAccountsParams = {}) => [...queryKeys.admin.all, "accounts", params] as const,
-    counts: () => [...queryKeys.admin.all, "counts"] as const,
+  account: {
+    all: ["account"] as const,
+    list: (params: ListAccountsParams = {}) => [...queryKeys.account.all, "list", params] as const,
+    counts: () => [...queryKeys.account.all, "counts"] as const,
   },
 };

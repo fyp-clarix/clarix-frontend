@@ -1,9 +1,9 @@
 export * as systemApi from "./modules/system/api";
 export * as authApi from "./modules/auth/api";
-export * as adminApi from "./modules/admin/api";
+export * as accountApi from "./modules/account/api";
 
 export type * from "./modules/auth/types";
-export type * from "./modules/admin/types";
+export type * from "./modules/account/types";
 
 export { ApiError, applyFieldErrors } from "./errors";
 export { queryKeys } from "./query-keys";

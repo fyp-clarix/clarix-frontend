@@ -123,7 +123,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["AdminController_listAccounts_v1"];
+        get: operations["AdminAccountController_listAccounts_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -139,7 +139,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["AdminController_countAccounts_v1"];
+        get: operations["AdminAccountController_countAccounts_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -157,7 +157,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AdminController_suspendAccount_v1"];
+        post: operations["AdminAccountController_suspendAccount_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173,7 +173,39 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AdminController_reactivateAccount_v1"];
+        post: operations["AdminAccountController_reactivateAccount_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_listVerified_v1"];
+        put?: never;
+        post: operations["OrganizationController_apply_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/applications/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationController_getMyApplication_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -362,6 +394,14 @@ export interface operations {
                         platformRole: "MEMBER" | "SYSTEM_ADMIN";
                         /** @example 0x0000000000000000000000000000000000000000 */
                         walletAddress: string;
+                        membership: {
+                            /** Format: uuid */
+                            organizationId: string;
+                            organizationName: string;
+                            /** @enum {string} */
+                            role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
+                            volunteerEnabled: boolean;
+                        } | null;
                         /** @description Send back as X-CSRF-Token on POST/PUT/PATCH/DELETE */
                         csrfToken: string;
                     };
@@ -455,6 +495,14 @@ export interface operations {
                         platformRole: "MEMBER" | "SYSTEM_ADMIN";
                         /** @example 0x0000000000000000000000000000000000000000 */
                         walletAddress: string;
+                        membership: {
+                            /** Format: uuid */
+                            organizationId: string;
+                            organizationName: string;
+                            /** @enum {string} */
+                            role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
+                            volunteerEnabled: boolean;
+                        } | null;
                     };
                 };
             };
@@ -467,7 +515,7 @@ export interface operations {
             };
         };
     };
-    AdminController_listAccounts_v1: {
+    AdminAccountController_listAccounts_v1: {
         parameters: {
             query?: {
                 status?: "ACTIVE" | "SUSPENDED" | "CLOSED";
@@ -523,7 +571,7 @@ export interface operations {
             };
         };
     };
-    AdminController_countAccounts_v1: {
+    AdminAccountController_countAccounts_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -561,7 +609,7 @@ export interface operations {
             };
         };
     };
-    AdminController_suspendAccount_v1: {
+    AdminAccountController_suspendAccount_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -609,7 +657,7 @@ export interface operations {
             };
         };
     };
-    AdminController_reactivateAccount_v1: {
+    AdminAccountController_reactivateAccount_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -650,6 +698,144 @@ export interface operations {
             };
             /** @description Account is not SUSPENDED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationController_listVerified_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            type: "NGO" | "GOVERNMENT_AGENCY";
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+        };
+    };
+    OrganizationController_apply_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Pertubuhan Bantuan Contoh */
+                    name: string;
+                    /** @enum {string} */
+                    type: "NGO" | "GOVERNMENT_AGENCY";
+                    /** @example Synthetic ROS registration PPM-001-10-01012020 */
+                    verificationEvidenceRef: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "NGO" | "GOVERNMENT_AGENCY";
+                        /** @enum {string} */
+                        verificationStatus: "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+                        verificationEvidenceRef: string | null;
+                        reviewReason: string | null;
+                        /** Format: date-time */
+                        reviewedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already an active member, or already has a PENDING application */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationController_getMyApplication_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "NGO" | "GOVERNMENT_AGENCY";
+                        /** @enum {string} */
+                        verificationStatus: "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
+                        verificationEvidenceRef: string | null;
+                        reviewReason: string | null;
+                        /** Format: date-time */
+                        reviewedAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account has never applied */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

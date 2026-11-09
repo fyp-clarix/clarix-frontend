@@ -2,6 +2,8 @@ import { api } from "../../client";
 import { unwrap } from "../../errors";
 import type { AccountCounts, AccountList, ListAccountsParams } from "./types";
 
+// AdminAccountController (/admin/accounts), SYSTEM_ADMIN only.
+
 // The backend pages by limit and offset; this converts from page numbers.
 export async function listAccounts({
   search,
