@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { mockCreateStock, MOCK_INVENTORY, mockSetThreshold, mockUpdateQuantity } from "./mock-data";
-import type { StockValues } from "../schemas";
+import type { StockValues } from "../form-schemas";
 import type { InventoryItem } from "../types";
 import { useMockPreview, useMockRows } from "./use-mock-preview";
 

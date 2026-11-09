@@ -1,7 +1,7 @@
 // TODO(backend): delete this file once the views call the API. Everything here is synthetic.
 // Refusals use the backend's exact messages, thrown as the same ApiError the real client throws.
 import { ApiError } from "@/lib/api";
-import type { AddMemberValues, ApplyValues, StockValues } from "../schemas";
+import type { AddMemberValues, ApplyValues, StockValues } from "../form-schemas";
 import type { Category, InventoryItem, Location, Member, MembershipRole, OrgApplication, OrgPublic, OrgReviewItem, OrganizationType } from "../types";
 
 export const MOCK_ORG = { id: "019a4c00-0000-7000-8000-000000000001", name: "Pertubuhan Bantuan Contoh Kelantan" };

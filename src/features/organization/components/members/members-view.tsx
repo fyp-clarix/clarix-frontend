@@ -10,7 +10,7 @@ import { errorMessage } from "@/lib/api";
 import { mockAddMember, mockDeactivateMember, MOCK_MEMBERS, mockUpdateMember } from "../../mock/mock-data";
 import { ROLE_LABEL } from "../../constants";
 import { canManageMembers } from "../../lib/permissions";
-import type { AddMemberValues } from "../../schemas";
+import type { AddMemberValues } from "../../form-schemas";
 import type { Member, MembershipRole } from "../../types";
 import { useMockRows, useViewer } from "../../mock/use-mock-preview";
 import { AddMemberDialog } from "./add-member-dialog";

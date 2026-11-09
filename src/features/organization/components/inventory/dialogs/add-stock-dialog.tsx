@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { stockSchema, type StockValues } from "../../../schemas";
+import { stockSchema, type StockValues } from "../../../form-schemas";
 import type { Category, Location } from "../../../types";
 
 const EMPTY: StockValues = { name: "", categoryId: "", unit: "", locationId: "", availableQuantity: "", lowStockThreshold: "" };

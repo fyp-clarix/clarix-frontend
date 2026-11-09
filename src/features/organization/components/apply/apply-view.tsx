@@ -9,7 +9,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { mockApply, MOCK_PENDING_APPLICATION, MOCK_REJECTED_APPLICATION } from "../../mock/mock-data";
-import type { ApplyValues } from "../../schemas";
+import type { ApplyValues } from "../../form-schemas";
 import type { OrgApplication } from "../../types";
 import { useMockPreview, useViewer } from "../../mock/use-mock-preview";
 import { ApplicationStatus } from "./application-status";

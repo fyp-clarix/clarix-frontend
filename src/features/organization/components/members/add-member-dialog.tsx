@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ROLE_OPTIONS } from "../../constants";
-import { addMemberSchema, type AddMemberValues } from "../../schemas";
+import { addMemberSchema, type AddMemberValues } from "../../form-schemas";
 
 const FIELDS = ["email", "role"] as const;
 const EMPTY: AddMemberValues = { email: "", role: "" };

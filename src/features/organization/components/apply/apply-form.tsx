@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { TYPE_OPTIONS } from "../../constants";
-import { applySchema, type ApplyValues } from "../../schemas";
+import { applySchema, type ApplyValues } from "../../form-schemas";
 
 const FIELDS = ["name", "type", "verificationEvidenceRef"] as const;
 

@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { SubmitButton, TextField } from "./form-parts";
 import { useSignedInRedirect } from "../hooks/use-signed-in-redirect";
 import { clearRegisteredEmail, peekRegisteredEmail } from "../lib/registered-email";
-import { loginSchema, type LoginValues } from "../schemas";
+import { loginSchema, type LoginValues } from "../form-schemas";
 import { useAuth } from "../hooks/use-auth";
 
 // Only same-site paths: "//host" and "/\host" would leave the site. null means go to the account's home.

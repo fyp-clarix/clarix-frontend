@@ -2,7 +2,7 @@
 
 import { TextareaField } from "@/components/forms/form-controls";
 import { FormDialog } from "@/components/forms/form-dialog";
-import { reviewSchema, type ReviewValues } from "@/features/organization/schemas";
+import { reviewSchema, type ReviewValues } from "@/features/organization/form-schemas";
 import type { OrgReviewItem } from "@/features/organization/types";
 import { ApiError, errorMessage } from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";

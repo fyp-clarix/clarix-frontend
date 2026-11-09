@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { SubmitButton, TextField } from "./form-parts";
 import { useSignedInRedirect } from "../hooks/use-signed-in-redirect";
 import { setRegisteredEmail } from "../lib/registered-email";
-import { registerSchema, type RegisterValues } from "../schemas";
+import { registerSchema, type RegisterValues } from "../form-schemas";
 
 const FIELDS = ["displayName", "email", "password", "phone"] as const;
 

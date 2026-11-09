@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { quantityFormSchema, type QuantityValues } from "../../../schemas";
+import { quantityFormSchema, type QuantityValues } from "../../../form-schemas";
 import type { InventoryItem } from "../../../types";
 
 type EditQuantityDialogProps = {
