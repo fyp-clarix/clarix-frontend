@@ -1,4 +1,5 @@
 import type { ListAccountsParams } from "./modules/account/types";
+import type { ListApplicationsParams, ListOrganizationsParams } from "./modules/organization/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -14,5 +15,11 @@ export const queryKeys = {
     all: ["account"] as const,
     list: (params: ListAccountsParams = {}) => [...queryKeys.account.all, "list", params] as const,
     counts: () => [...queryKeys.account.all, "counts"] as const,
+  },
+  organization: {
+    all: ["organization"] as const,
+    list: (params: ListOrganizationsParams = {}) => [...queryKeys.organization.all, "list", params] as const,
+    mine: () => [...queryKeys.organization.all, "mine"] as const,
+    applications: (params: ListApplicationsParams = {}) => [...queryKeys.organization.all, "applications", params] as const,
   },
 };

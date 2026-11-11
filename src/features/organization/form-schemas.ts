@@ -15,7 +15,7 @@ const thresholdMessage = "Enter a number above 0 with at most 3 decimal places";
 
 export const applySchema = z.object({
   name: z.string().trim().min(1, "Enter the organization's name").max(200, "Use 200 characters or fewer"),
-  type: choose("Choose a type"),
+  type: choose("Choose a type").pipe(z.enum(["NGO", "GOVERNMENT_AGENCY"])),
   verificationEvidenceRef: z.string().trim().min(1, "Enter a reference we can check").max(500, "Use 500 characters or fewer"),
 });
 
@@ -42,6 +42,7 @@ export const reviewSchema = z.object({
 });
 
 export type ApplyValues = z.input<typeof applySchema>;
+export type ApplyOutput = z.output<typeof applySchema>;
 export type AddMemberValues = z.input<typeof addMemberSchema>;
 export type StockValues = z.input<typeof stockSchema>;
 export type QuantityValues = z.input<typeof quantityFormSchema>;

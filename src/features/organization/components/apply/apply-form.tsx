@@ -8,24 +8,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { TYPE_OPTIONS } from "../../constants";
-import { applySchema, type ApplyValues } from "../../form-schemas";
+import { type ApplyOutput, applySchema, type ApplyValues } from "../../form-schemas";
 
 const FIELDS = ["name", "type", "verificationEvidenceRef"] as const;
 
 type ApplyFormProps = {
   /** Filled in when applying again after a rejection. */
   initial?: Partial<ApplyValues>;
-  onSubmit: (values: ApplyValues) => Promise<void>;
+  onSubmit: (values: ApplyOutput) => Promise<void>;
 };
 
 /** The organization application: name, type and a text evidence reference. */
 export function ApplyForm({ initial, onSubmit }: ApplyFormProps) {
-  const form = useForm<ApplyValues>({
+  const form = useForm<ApplyValues, unknown, ApplyOutput>({
     resolver: zodResolver(applySchema),
     defaultValues: { name: initial?.name ?? "", type: initial?.type ?? "", verificationEvidenceRef: "" },
   });
 
-  async function submit(values: ApplyValues) {
+  async function submit(values: ApplyOutput) {
     try {
       await onSubmit(values);
     } catch (error) {

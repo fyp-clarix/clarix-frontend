@@ -1,27 +1,9 @@
-// TODO(backend): replace every type in this file with the generated ones from @/lib/api (schema.d.ts).
+// TODO(backend): replace the remaining types in this file with the generated ones from @/lib/api (schema.d.ts)
+// as members and inventory are wired. The organization and application types already come from @/lib/api.
 // They are copied from the backend DTOs so the swap should not change any component.
 
-export type OrganizationType = "NGO" | "GOVERNMENT_AGENCY";
-export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED" | "SUSPENDED";
 export type MembershipRole = "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
 export type MembershipStatus = "ACTIVE" | "INACTIVE";
-
-export type OrgPublic = { id: string; name: string; type: OrganizationType };
-
-export type OrgApplication = {
-  id: string;
-  name: string;
-  type: OrganizationType;
-  verificationStatus: VerificationStatus;
-  verificationEvidenceRef: string | null;
-  reviewReason: string | null;
-  reviewedAt: string | null;
-  createdAt: string;
-};
-
-export type OrgReviewItem = OrgApplication & {
-  applicant: { id: string; email: string; displayName: string };
-};
 
 export type Member = {
   id: string;

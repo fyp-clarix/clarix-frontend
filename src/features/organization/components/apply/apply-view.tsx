@@ -1,49 +1,64 @@
 "use client";
 
 import { BackLink } from "@/components/layout/back-link";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { queryKeys } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { mockApply, MOCK_PENDING_APPLICATION, MOCK_REJECTED_APPLICATION } from "../../mock/mock-data";
-import type { ApplyValues } from "../../form-schemas";
-import type { OrgApplication } from "../../types";
-import { useMockPreview, useViewer } from "../../mock/use-mock-preview";
+import type { ApplyOutput } from "../../form-schemas";
+import { useApply, useMyApplication } from "../../queries/organization";
 import { ApplicationStatus } from "./application-status";
 import { ApplyForm } from "./apply-form";
 
 /** /organizations/apply: the form, or the status of an existing application. */
 export function ApplyView() {
-  const viewer = useViewer();
-  const { state } = useMockPreview();
+  const { account, isLoading: sessionLoading } = useAuth();
+  const isLoading = useHydrated() ? sessionLoading : true;
+  const loggedIn = Boolean(account);
+  const membership = account?.membership ?? null;
+
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
 
-  // TODO(backend): GET /api/v1/organizations/applications/mine → the latest application, or none.
-  const [application, setApplication] = useState<OrgApplication | null>(
-    state === "pending" ? MOCK_PENDING_APPLICATION : state === "rejected" ? MOCK_REJECTED_APPLICATION : null,
-  );
+  const myApplication = useMyApplication(loggedIn);
+  const application = myApplication.data ?? null;
+  const apply = useApply();
+
   const [applyingAgain, setApplyingAgain] = useState(false);
+  // Set once /auth/me has been refetched for a VERIFIED application, so the page stops waiting.
+  const [refreshedMembership, setRefreshedMembership] = useState(false);
+
+  // Approved, but the cached /auth/me predates it: wait for one refetch to bring the membership.
+  // If it is still missing afterwards, the account has since left that organization and may apply again.
+  const verifiedWithoutMembership = application?.verificationStatus === "VERIFIED" && !membership;
+  const awaitingMembership = verifiedWithoutMembership && !refreshedMembership;
 
   // The proxy only checks that a session cookie exists; an expired one lands here signed out
   useEffect(() => {
-    if (!viewer.isLoading && !viewer.signedIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [viewer.isLoading, viewer.signedIn, pathname, router]);
+    if (!isLoading && !loggedIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [isLoading, loggedIn, pathname, router]);
 
-  async function submit(values: ApplyValues) {
-    // TODO(backend): POST /api/v1/organizations { name, type, verificationEvidenceRef } → 201 the application.
-    // 409 "You are already an active member of an organization" or "You already have a pending application" → toast.
-    const created = await mockApply(values);
-    setApplication(created);
+  useEffect(() => {
+    if (!awaitingMembership) return;
+    queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() }).finally(() => setRefreshedMembership(true));
+  }, [awaitingMembership, queryClient]);
+
+  async function submit(values: ApplyOutput) {
+    await apply.mutateAsync(values);
     setApplyingAgain(false);
     toast.success("Application submitted");
   }
 
   let content;
-  if (viewer.isLoading || !viewer.signedIn || state === "loading") {
+  if (isLoading || !loggedIn || myApplication.isLoading || awaitingMembership) {
     content = (
       <div className="space-y-4" aria-busy="true">
         <Skeleton className="h-11 w-full" />
@@ -51,8 +66,8 @@ export function ApplyView() {
         <Skeleton className="h-11 w-full" />
       </div>
     );
-  } else if (viewer.membership) {
-    const { organizationId, organizationName } = viewer.membership;
+  } else if (membership) {
+    const { organizationId, organizationName } = membership;
     content = (
       <section className="rounded-sm border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">You&apos;re already a member of</p>
@@ -64,6 +79,15 @@ export function ApplyView() {
     );
   } else if (application && !applyingAgain && application.verificationStatus !== "VERIFIED") {
     content = <ApplicationStatus application={application} onApplyAgain={() => setApplyingAgain(true)} />;
+  } else if (myApplication.isError) {
+    content = (
+      <section className="rounded-sm border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Couldn&apos;t load your application.</p>
+        <Button variant="outline" className="mt-4" onClick={() => myApplication.refetch()}>
+          Try again
+        </Button>
+      </section>
+    );
   } else {
     content = <ApplyForm initial={applyingAgain && application ? { name: application.name, type: application.type } : undefined} onSubmit={submit} />;
   }

@@ -3,7 +3,7 @@
 import { TextareaField } from "@/components/forms/form-controls";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { reviewSchema, type ReviewValues } from "@/features/organization/form-schemas";
-import type { OrgReviewItem } from "@/features/organization/types";
+import type { ApplicationReviewRow } from "@/lib/api";
 import { ApiError, errorMessage } from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
@@ -11,7 +11,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 export type ReviewDecision = "approve" | "reject";
-export type ReviewRequest = { row: OrgReviewItem; decision: ReviewDecision } | null;
+export type ReviewRequest = { row: ApplicationReviewRow; decision: ReviewDecision } | null;
 
 const COPY = {
   approve: { title: "Approve", body: "The organization becomes verified and the applicant becomes its organization admin.", submit: "Approve organization" },
@@ -21,7 +21,7 @@ const COPY = {
 type ReviewDialogProps = {
   request: ReviewRequest;
   onClose: () => void;
-  onSubmit: (row: OrgReviewItem, decision: ReviewDecision, reason: string) => Promise<void>;
+  onSubmit: (row: ApplicationReviewRow, decision: ReviewDecision, reason: string) => Promise<void>;
 };
 
 /** Records a decision on an application. Both decisions require a reason. */

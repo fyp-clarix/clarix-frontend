@@ -1,4 +1,4 @@
-import type { VerificationStatus } from "@/features/organization/types";
+import type { VerificationStatus } from "@/lib/api";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 

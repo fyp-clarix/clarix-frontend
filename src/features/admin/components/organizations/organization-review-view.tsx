@@ -3,7 +3,7 @@
 import { Pager } from "@/components/table/pager";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { mockReview, MOCK_REVIEW_QUEUE } from "@/features/organization/mock/mock-data";
-import type { OrgReviewItem } from "@/features/organization/types";
+import type { ApplicationReviewRow } from "@/lib/api";
 import { useMockRows } from "@/features/organization/mock/use-mock-preview";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -22,7 +22,7 @@ export function OrganizationReviewView() {
   const visible = matching?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const [request, setRequest] = useState<ReviewRequest>(null);
 
-  async function decide(row: OrgReviewItem, decision: ReviewDecision, reason: string) {
+  async function decide(row: ApplicationReviewRow, decision: ReviewDecision, reason: string) {
     // TODO(backend): POST /api/v1/admin/organizations/{id}/approve or /reject { reason } → the reviewed application.
     // 409 "Only a PENDING application can be reviewed" or "The applicant already belongs to another organization" → shown inside the dialog. A blank reason is a 400.
     const reviewed = await mockReview(row, decision === "approve" ? "VERIFIED" : "REJECTED", reason);

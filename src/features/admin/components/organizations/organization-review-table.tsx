@@ -5,18 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TYPE_LABEL } from "@/features/organization/constants";
 import { dateFormat } from "@/lib/format";
-import type { OrgReviewItem } from "@/features/organization/types";
+import type { ApplicationReviewRow } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { ReviewStatus } from "../../hooks/use-review-filters";
 import type { ReviewDecision } from "./review-dialog";
 
 type OrganizationReviewTableProps = {
-  rows: OrgReviewItem[] | undefined;
+  rows: ApplicationReviewRow[] | undefined;
   isLoading: boolean;
   isError: boolean;
   status: ReviewStatus;
   onRetry: () => void;
-  onDecide: (row: OrgReviewItem, decision: ReviewDecision) => void;
+  onDecide: (row: ApplicationReviewRow, decision: ReviewDecision) => void;
 };
 
 const EMPTY: Record<ReviewStatus, string> = {

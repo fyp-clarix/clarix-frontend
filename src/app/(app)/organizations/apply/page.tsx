@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Register an organization · Clarix" 
 
 export default function ApplyPage() {
   return (
-    // ApplyView reads the session and the development preview switches in the browser
+    // ApplyView reads the session and its application in the browser
     <Suspense>
       <ApplyView />
     </Suspense>

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/format";
 import { TYPE_LABEL } from "../../constants";
-import type { OrgApplication } from "../../types";
+import type { OrgApplication } from "@/lib/api";
 
 /** The applicant's own application: awaiting review, or rejected with the reviewer's reason. */
 export function ApplicationStatus({ application, onApplyAgain }: { application: OrgApplication; onApplyAgain: () => void }) {

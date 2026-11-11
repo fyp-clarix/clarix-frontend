@@ -1452,8 +1452,7 @@ export interface operations {
     InventoryController_listInventory_v1: {
         parameters: {
             query?: {
-                limit?: number;
-                offset?: number;
+                categoryId?: string;
             };
             header?: never;
             path?: never;
@@ -1486,12 +1485,11 @@ export interface operations {
                             unit: string;
                             /** @example 120.5 */
                             availableQuantity: string;
+                            /** @example 120.5 */
+                            lowStockThreshold: string | null;
                             /** Format: date-time */
                             updatedAt: string;
                         }[];
-                        total: number;
-                        limit: number;
-                        offset: number;
                     };
                 };
             };
@@ -1538,6 +1536,8 @@ export interface operations {
                     unit: string;
                     /** @example 120.5 */
                     availableQuantity: string;
+                    /** @example 50 */
+                    lowStockThreshold?: string | null;
                 };
             };
         };
@@ -1566,12 +1566,14 @@ export interface operations {
                         unit: string;
                         /** @example 120.5 */
                         availableQuantity: string;
+                        /** @example 120.5 */
+                        lowStockThreshold: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                     };
                 };
             };
-            /** @description Invalid body, unknown or inactive category, a FUNDS category, a unit the category does not allow, or an unknown location */
+            /** @description Invalid body (an alert level must be above 0), unknown or inactive category, a FUNDS category, a unit the category does not allow, or an unknown location */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1621,7 +1623,9 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @example 120.5 */
-                    availableQuantity: string;
+                    availableQuantity?: string;
+                    /** @example 50 */
+                    lowStockThreshold?: string | null;
                 };
             };
         };
@@ -1650,12 +1654,14 @@ export interface operations {
                         unit: string;
                         /** @example 120.5 */
                         availableQuantity: string;
+                        /** @example 120.5 */
+                        lowStockThreshold: string | null;
                         /** Format: date-time */
                         updatedAt: string;
                     };
                 };
             };
-            /** @description Invalid quantity, or a field other than availableQuantity */
+            /** @description Neither field sent, an invalid quantity or alert level, or any other field */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1683,7 +1689,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The quantity was changed by someone else since it was read */
+            /** @description The row was changed by someone else since it was read */
             409: {
                 headers: {
                     [name: string]: unknown;

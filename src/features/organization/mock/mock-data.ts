@@ -2,7 +2,8 @@
 // Refusals use the backend's exact messages, thrown as the same ApiError the real client throws.
 import { ApiError } from "@/lib/api";
 import type { AddMemberValues, ApplyValues, StockValues } from "../form-schemas";
-import type { Category, InventoryItem, Location, Member, MembershipRole, OrgApplication, OrgPublic, OrgReviewItem, OrganizationType } from "../types";
+import type { ApplicationReviewRow, OrganizationType, OrgApplication, PublicOrganization } from "@/lib/api";
+import type { Category, InventoryItem, Location, Member, MembershipRole } from "../types";
 
 export const MOCK_ORG = { id: "019a4c00-0000-7000-8000-000000000001", name: "Pertubuhan Bantuan Contoh Kelantan" };
 export const MOCK_SELF_ID = "019a4d00-0000-7000-8000-000000000001";
@@ -14,7 +15,7 @@ const conflict = (message: string) => new ApiError(409, [message]);
 
 const STATES = ["Kelantan", "Terengganu", "Pahang", "Johor", "Selangor", "Perak", "Kedah", "Sabah", "Sarawak", "Melaka", "Perlis", "Penang"];
 
-export const MOCK_ORGANIZATIONS: OrgPublic[] = STATES.flatMap((state, i) => [
+export const MOCK_ORGANIZATIONS: PublicOrganization[] = STATES.flatMap((state, i) => [
   { id: `019a4c10-0000-7000-8000-0000000000${String(i * 2 + 10)}`, name: `Pertubuhan Bantuan Contoh ${state}`, type: "NGO" as const },
   { id: `019a4c10-0000-7000-8000-0000000000${String(i * 2 + 11)}`, name: `Agensi Bencana Contoh ${state}`, type: "GOVERNMENT_AGENCY" as const },
 ]).slice(0, 23);
@@ -129,7 +130,7 @@ export const MOCK_PENDING_APPLICATION: OrgApplication = {
 };
 
 const applicant = (n: number, displayName: string, email: string) => ({ id: `019a4d00-0000-7000-8000-00000000010${n}`, displayName, email });
-const review = (n: number, name: string, type: OrganizationType, who: OrgReviewItem["applicant"], ref: string, extra: Partial<OrgReviewItem> = {}): OrgReviewItem => ({
+const review = (n: number, name: string, type: OrganizationType, who: ApplicationReviewRow["applicant"], ref: string, extra: Partial<ApplicationReviewRow> = {}): ApplicationReviewRow => ({
   id: `019a5100-0000-7000-8000-00000000000${n}`,
   name,
   type,
@@ -142,7 +143,7 @@ const review = (n: number, name: string, type: OrganizationType, who: OrgReviewI
   ...extra,
 });
 
-export const MOCK_REVIEW_QUEUE: OrgReviewItem[] = [
+export const MOCK_REVIEW_QUEUE: ApplicationReviewRow[] = [
   review(1, "Pertubuhan Bantuan Contoh Kedah", "NGO", applicant(1, "Nurul Huda", "nurul@example.com"), "Synthetic ROS registration PPM-002-02-11032022"),
   review(2, "Agensi Bencana Contoh Melaka", "GOVERNMENT_AGENCY", applicant(2, "Kumar Raj", "kumar@example.com"), "Synthetic gazette reference GZT-2024-118"),
   // Approving this one shows the refusal for an applicant who joined another organization meanwhile.
@@ -214,7 +215,7 @@ export async function mockSetThreshold(rows: InventoryItem[], id: string, lowSto
   return rows.map((r) => (r.id === id ? { ...r, lowStockThreshold } : r));
 }
 
-export async function mockReview(item: OrgReviewItem, decision: "VERIFIED" | "REJECTED", reason: string): Promise<OrgReviewItem> {
+export async function mockReview(item: ApplicationReviewRow, decision: "VERIFIED" | "REJECTED", reason: string): Promise<ApplicationReviewRow> {
   await delay();
   if (item.applicant.email.startsWith("reviewed.elsewhere")) throw conflict("Only a PENDING application can be reviewed");
   if (decision === "VERIFIED" && item.applicant.email.startsWith("already.member")) throw conflict("The applicant already belongs to another organization");
