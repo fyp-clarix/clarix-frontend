@@ -30,3 +30,16 @@ export function useApply() {
     onSuccess: (application) => queryClient.setQueryData(queryKeys.organization.mine(), application),
   });
 }
+
+/**
+ * ORG_ADMIN: the organization's logo. It appears in the workspace, the directory, events and requests,
+ * so a change refreshes every cached query.
+ */
+export function useLogoChange(orgId: string) {
+  const queryClient = useQueryClient();
+  const onSuccess = () => queryClient.invalidateQueries();
+  return {
+    upload: useMutation({ mutationFn: (file: File) => organizationApi.uploadLogo(orgId, file), onSuccess }),
+    remove: useMutation({ mutationFn: () => organizationApi.removeLogo(orgId), onSuccess }),
+  };
+}

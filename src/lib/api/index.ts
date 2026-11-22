@@ -19,3 +19,4 @@ export type * from "./modules/request/types";
 
 export { ApiError, applyFieldErrors, errorMessage } from "./errors";
 export { queryKeys } from "./query-keys";
+export { IMAGE_LIMITS, type UploadedImage } from "./upload";

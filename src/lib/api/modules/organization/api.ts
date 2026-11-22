@@ -1,4 +1,5 @@
 import { api } from "../../client";
+import { imageBody, type UploadedImage } from "../../upload";
 import { unwrap } from "../../errors";
 import type {
   ApplicationList,
@@ -55,4 +56,13 @@ export async function approveApplication(id: string, body: ReviewBody): Promise<
 // Throws ApiError 404 for an unknown application, 409 if it is not PENDING.
 export async function rejectApplication(id: string, body: ReviewBody): Promise<void> {
   unwrap(await api.POST("/api/v1/admin/organizations/{id}/reject", { params: { path: { id } }, body }));
+}
+
+// ORG_ADMIN only (ApiError 403 otherwise). The logo is public. 400 for a non-image, 413 above 5 MB.
+export async function uploadLogo(orgId: string, file: File): Promise<UploadedImage> {
+  return unwrap(await api.PUT("/api/v1/organizations/{orgId}/logo", { params: { path: { orgId } }, ...imageBody(file) }));
+}
+
+export async function removeLogo(orgId: string): Promise<void> {
+  unwrap(await api.DELETE("/api/v1/organizations/{orgId}/logo", { params: { path: { orgId } } }));
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { EntityAvatar } from "@/components/display/entity-avatar";
+import { ImageUploadDialog } from "@/components/forms/image-upload-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,24 +12,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { PlatformRole } from "@/lib/api";
-import { Building2Icon, CopyIcon, ExternalLinkIcon, HandHeartIcon, LogOutIcon, ShieldIcon } from "lucide-react";
+import { Building2Icon, CopyIcon, ExternalLinkIcon, HandHeartIcon, ImageIcon, LogOutIcon, ShieldIcon } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "../hooks/use-auth";
+import { useAvatarChange } from "../queries";
 
 const ROLE_LABEL: Record<PlatformRole, string> = { SYSTEM_ADMIN: "System administrator", MEMBER: "Member" };
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("") || "?";
 
 /** Rounded account button with the signed-in user's details, wallet address and log out (S0 exit check). */
 export function ProfileMenu() {
   const { account, logOut } = useAuth();
+  const avatar = useAvatarChange();
+  const [editingPicture, setEditingPicture] = useState(false);
   if (!account) return null;
   const wallet = account.walletAddress;
   // Same order as homeFor(). Convenience only: the backend enforces every rule.
@@ -58,56 +55,71 @@ export function ProfileMenu() {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label="Account menu"
-        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      >
-        <Avatar className="size-9 border border-border">
-          <AvatarFallback className="bg-secondary font-mono text-xs font-semibold text-foreground">{initials(account.displayName)}</AvatarFallback>
-        </Avatar>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-72">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
-            <span className="text-sm font-medium text-foreground">{account.displayName}</span>
-            <span className="truncate text-xs text-muted-foreground">{account.email}</span>
-            <span className="mt-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">{ROLE_LABEL[account.platformRole]}</span>
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href={destination.href} />}>
-          <destination.icon />
-          {destination.label}
-        </DropdownMenuItem>
-        {/* The system admin doesn't submit requests */}
-        {account.platformRole !== "SYSTEM_ADMIN" && (
-          <DropdownMenuItem render={<Link href="/requests" />}>
-            <HandHeartIcon />
-            My requests
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label="Account menu"
+          className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <EntityAvatar url={account.avatarUrl} id={account.id} name={account.displayName} size={36} className="border border-border" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" sideOffset={8} className="w-72">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
+              <span className="text-sm font-medium text-foreground">{account.displayName}</span>
+              <span className="truncate text-xs text-muted-foreground">{account.email}</span>
+              <span className="mt-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">{ROLE_LABEL[account.platformRole]}</span>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setEditingPicture(true)}>
+            <ImageIcon />
+            Profile picture
           </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-1 py-2">
-            <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">Wallet · Sepolia testnet</span>
-            <span className="font-mono text-xs break-all text-foreground select-all">{wallet}</span>
-          </DropdownMenuLabel>
-          <DropdownMenuItem onClick={copyWallet}>
-            <CopyIcon />
-            Copy address
+          <DropdownMenuItem render={<Link href={destination.href} />}>
+            <destination.icon />
+            {destination.label}
           </DropdownMenuItem>
-          <DropdownMenuItem render={<a href={`https://sepolia.etherscan.io/address/${wallet}`} target="_blank" rel="noreferrer" />}>
-            <ExternalLinkIcon />
-            View on Etherscan
+          {/* The system admin doesn't submit requests */}
+          {account.platformRole !== "SYSTEM_ADMIN" && (
+            <DropdownMenuItem render={<Link href="/requests" />}>
+              <HandHeartIcon />
+              My requests
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="flex flex-col gap-1 py-2">
+              <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">Wallet · Sepolia testnet</span>
+              <span className="font-mono text-xs break-all text-foreground select-all">{wallet}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuItem onClick={copyWallet}>
+              <CopyIcon />
+              Copy address
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<a href={`https://sepolia.etherscan.io/address/${wallet}`} target="_blank" rel="noreferrer" />}>
+              <ExternalLinkIcon />
+              View on Etherscan
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onClick={onLogOut}>
+            <LogOutIcon />
+            Log out
           </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={onLogOut}>
-          <LogOutIcon />
-          Log out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ImageUploadDialog
+        open={editingPicture}
+        onClose={() => setEditingPicture(false)}
+        title="Profile picture"
+        description="Shown to signed-in people you work with, never on public pages. JPEG, PNG or WebP up to 5 MB; use a synthetic or non-personal image."
+        frame="round"
+        currentUrl={account.avatarUrl}
+        placeholder={<EntityAvatar id={account.id} name={account.displayName} size={160} />}
+        onUpload={(file) => avatar.upload.mutateAsync(file).then(() => undefined)}
+        onRemove={() => avatar.remove.mutateAsync()}
+      />
+    </>
   );
 }

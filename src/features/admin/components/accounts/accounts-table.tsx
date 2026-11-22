@@ -1,5 +1,6 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -94,12 +95,17 @@ export function AccountsTable({ rows, isLoading, isError, selfId, onRetry, onCle
               const status = STATUS[row.status];
               return (
                 <TableRow key={row.id}>
-                  <TableCell className="max-w-72 py-3 pl-5">
-                    <div className="truncate font-medium text-foreground">
-                      {row.displayName}
-                      {row.id === selfId && <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">You</span>}
+                  <TableCell className="max-w-80 py-3 pl-5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <EntityAvatar url={row.avatarUrl} id={row.id} name={row.displayName} size={32} />
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-foreground">
+                          {row.displayName}
+                          {row.id === selfId && <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">You</span>}
+                        </div>
+                        <div className="truncate text-xs text-muted-foreground">{row.email}</div>
+                      </div>
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">{row.email}</div>
                   </TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">{ROLE[row.platformRole]}</TableCell>
                   <TableCell>

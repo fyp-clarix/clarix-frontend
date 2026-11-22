@@ -116,6 +116,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AuthController_uploadAvatar_v1"];
+        post?: never;
+        delete: operations["AuthController_removeAvatar_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/accounts": {
         parameters: {
             query?: never;
@@ -308,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["OrganizationLogoController_uploadLogo_v1"];
+        post?: never;
+        delete: operations["OrganizationLogoController_removeLogo_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/inventory": {
         parameters: {
             query?: never;
@@ -338,6 +370,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["InventoryController_updateInventory_v1"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/inventory/{inventoryId}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["InventoryController_uploadImage_v1"];
+        post?: never;
+        delete: operations["InventoryController_removeImage_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/categories": {
@@ -399,6 +447,22 @@ export interface paths {
         put?: never;
         post: operations["AdminEventController_inviteLead_v1"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/events/{eventId}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminEventController_uploadCover_v1"];
+        post?: never;
+        delete: operations["AdminEventController_removeCover_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -612,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MediaController_getMedia_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -789,6 +869,7 @@ export interface operations {
                         /** Format: email */
                         email: string;
                         displayName: string;
+                        avatarUrl: string | null;
                         phone: string | null;
                         /** @enum {string} */
                         platformRole: "MEMBER" | "SYSTEM_ADMIN";
@@ -798,6 +879,7 @@ export interface operations {
                             /** Format: uuid */
                             organizationId: string;
                             organizationName: string;
+                            organizationLogoUrl: string | null;
                             /** @enum {string} */
                             role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
                             volunteerEnabled: boolean;
@@ -890,6 +972,7 @@ export interface operations {
                         /** Format: email */
                         email: string;
                         displayName: string;
+                        avatarUrl: string | null;
                         phone: string | null;
                         /** @enum {string} */
                         platformRole: "MEMBER" | "SYSTEM_ADMIN";
@@ -899,12 +982,91 @@ export interface operations {
                             /** Format: uuid */
                             organizationId: string;
                             organizationName: string;
+                            organizationLogoUrl: string | null;
                             /** @enum {string} */
                             role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
                             volunteerEnabled: boolean;
                         } | null;
                     };
                 };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_uploadAvatar_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG or WebP, at most 5 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example /api/v1/media/019a4c00-0000-7000-8000-000000000001.webp */
+                        url: string;
+                    };
+                };
+            };
+            /** @description No file, or not a JPEG, PNG or WebP image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_removeAvatar_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Profile picture removed; the placeholder shows */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description No valid session */
             401: {
@@ -942,6 +1104,7 @@ export interface operations {
                             /** Format: email */
                             email: string;
                             displayName: string;
+                            avatarUrl: string | null;
                             /** @enum {string} */
                             platformRole: "MEMBER" | "SYSTEM_ADMIN";
                             /** @enum {string} */
@@ -1138,6 +1301,7 @@ export interface operations {
                             displayName: string;
                             /** Format: email */
                             email: string;
+                            avatarUrl: string | null;
                             /** @enum {string} */
                             role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
                             /** @enum {string} */
@@ -1217,6 +1381,7 @@ export interface operations {
                         displayName: string;
                         /** Format: email */
                         email: string;
+                        avatarUrl: string | null;
                         /** @enum {string} */
                         role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
                         /** @enum {string} */
@@ -1296,6 +1461,7 @@ export interface operations {
                         displayName: string;
                         /** Format: email */
                         email: string;
+                        avatarUrl: string | null;
                         /** @enum {string} */
                         role: "ORG_ADMIN" | "LEAD_COORDINATOR" | "COORDINATOR" | "STAFF";
                         /** @enum {string} */
@@ -1412,6 +1578,7 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
                         }[];
                         total: number;
                         limit: number;
@@ -1699,6 +1866,118 @@ export interface operations {
             };
         };
     };
+    OrganizationLogoController_uploadLogo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG or WebP, at most 5 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example /api/v1/media/019a4c00-0000-7000-8000-000000000001.webp */
+                        url: string;
+                    };
+                };
+            };
+            /** @description No file, or not a JPEG, PNG or WebP image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active ORG_ADMIN, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationLogoController_removeLogo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Logo removed; the placeholder shows */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active ORG_ADMIN, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     InventoryController_listInventory_v1: {
         parameters: {
             query?: {
@@ -1736,6 +2015,7 @@ export interface operations {
                                 publicAddress: string;
                             };
                             unit: string;
+                            imageUrl: string | null;
                             /** @example 120.5 */
                             availableQuantity: string;
                             /** @example 120.5 */
@@ -1820,6 +2100,7 @@ export interface operations {
                             publicAddress: string;
                         };
                         unit: string;
+                        imageUrl: string | null;
                         /** @example 120.5 */
                         availableQuantity: string;
                         /** @example 120.5 */
@@ -1910,6 +2191,7 @@ export interface operations {
                             publicAddress: string;
                         };
                         unit: string;
+                        imageUrl: string | null;
                         /** @example 120.5 */
                         availableQuantity: string;
                         /** @example 120.5 */
@@ -1949,6 +2231,120 @@ export interface operations {
             };
             /** @description The row was changed by someone else since it was read */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoryController_uploadImage_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inventoryId: string;
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG or WebP, at most 5 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example /api/v1/media/019a4c00-0000-7000-8000-000000000001.webp */
+                        url: string;
+                    };
+                };
+            };
+            /** @description No file, or not a JPEG, PNG or WebP image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization, or an inventory row of it, not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventoryController_removeImage_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inventoryId: string;
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Picture removed; the category icon shows */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization, or an inventory row of it, not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2049,6 +2445,7 @@ export interface operations {
                             description: string | null;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            coverUrl: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             pendingLead: {
@@ -2108,6 +2505,7 @@ export interface operations {
                         description: string | null;
                         /** @enum {string} */
                         status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                        coverUrl: string | null;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -2170,6 +2568,7 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
                         };
                         /** @enum {string} */
                         role: "LEAD" | "PARTICIPANT";
@@ -2219,6 +2618,116 @@ export interface operations {
             };
         };
     };
+    AdminEventController_uploadCover_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG or WebP, at most 5 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example /api/v1/media/019a4c00-0000-7000-8000-000000000001.webp */
+                        url: string;
+                    };
+                };
+            };
+            /** @description No file, or not a JPEG, PNG or WebP image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a SYSTEM_ADMIN, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminEventController_removeCover_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cover removed; the shared illustration shows */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a SYSTEM_ADMIN, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     EventController_getEvent_v1: {
         parameters: {
             query?: never;
@@ -2243,6 +2752,7 @@ export interface operations {
                             description: string | null;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            coverUrl: string | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -2253,6 +2763,7 @@ export interface operations {
                             /** Format: uuid */
                             accountId: string;
                             displayName: string;
+                            avatarUrl: string | null;
                         } | null;
                         participations: {
                             /** Format: uuid */
@@ -2265,6 +2776,7 @@ export interface operations {
                                 name: string;
                                 /** @enum {string} */
                                 type: "NGO" | "GOVERNMENT_AGENCY";
+                                logoUrl: string | null;
                             };
                             /** @enum {string} */
                             role: "LEAD" | "PARTICIPANT";
@@ -2282,6 +2794,7 @@ export interface operations {
                                     id: string;
                                     name: string;
                                     unit: string;
+                                    imageUrl: string | null;
                                     category: {
                                         /** Format: uuid */
                                         id: string;
@@ -2355,6 +2868,7 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
                         };
                         /** @enum {string} */
                         role: "LEAD" | "PARTICIPANT";
@@ -2430,6 +2944,7 @@ export interface operations {
                                 name: string;
                                 /** @enum {string} */
                                 type: "NGO" | "GOVERNMENT_AGENCY";
+                                logoUrl: string | null;
                             };
                             /** @enum {string} */
                             role: "LEAD" | "PARTICIPANT";
@@ -2445,6 +2960,7 @@ export interface operations {
                                 title: string;
                                 /** @enum {string} */
                                 status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                                coverUrl: string | null;
                             };
                         }[];
                         total: number;
@@ -2517,6 +3033,7 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
                         };
                         /** @enum {string} */
                         role: "LEAD" | "PARTICIPANT";
@@ -2595,6 +3112,7 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
                         };
                         /** @enum {string} */
                         role: "LEAD" | "PARTICIPANT";
@@ -2704,12 +3222,14 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                logoUrl: string | null;
                             } | null;
                         };
                         submittedBy: {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
+                            avatarUrl: string | null;
                         };
                         items: {
                             /** Format: uuid */
@@ -2830,12 +3350,14 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     name: string;
+                                    logoUrl: string | null;
                                 } | null;
                             };
                             submittedBy: {
                                 /** Format: uuid */
                                 id: string;
                                 displayName: string;
+                                avatarUrl: string | null;
                             };
                             items: {
                                 /** Format: uuid */
@@ -2929,12 +3451,14 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                logoUrl: string | null;
                             } | null;
                         };
                         submittedBy: {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
+                            avatarUrl: string | null;
                         };
                         items: {
                             /** Format: uuid */
@@ -3040,12 +3564,14 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                logoUrl: string | null;
                             } | null;
                         };
                         submittedBy: {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
+                            avatarUrl: string | null;
                         };
                         items: {
                             /** Format: uuid */
@@ -3358,12 +3884,14 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     name: string;
+                                    logoUrl: string | null;
                                 } | null;
                             };
                             submittedBy: {
                                 /** Format: uuid */
                                 id: string;
                                 displayName: string;
+                                avatarUrl: string | null;
                             };
                             items: {
                                 /** Format: uuid */
@@ -3451,12 +3979,14 @@ export interface operations {
                             description: string | null;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            coverUrl: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             leadOrganization: {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                logoUrl: string | null;
                             } | null;
                             requestCount: number;
                         }[];
@@ -3492,12 +4022,14 @@ export interface operations {
                             description: string | null;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            coverUrl: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             leadOrganization: {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                logoUrl: string | null;
                             } | null;
                         };
                         organizations: {
@@ -3506,6 +4038,7 @@ export interface operations {
                             name: string;
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
                             /** @enum {string} */
                             role: "LEAD" | "PARTICIPANT";
                         }[];
@@ -3531,6 +4064,7 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     name: string;
+                                    logoUrl: string | null;
                                 } | null;
                             };
                             items: {
@@ -3566,6 +4100,33 @@ export interface operations {
                 };
             };
             /** @description No such event, or it is still awaiting its lead */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MediaController_getMedia_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such image */
             404: {
                 headers: {
                     [name: string]: unknown;

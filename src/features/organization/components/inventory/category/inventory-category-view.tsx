@@ -3,6 +3,7 @@
 import { MalaysiaMap } from "@/components/display/malaysia-map";
 import { BackLink } from "@/components/layout/back-link";
 import { FilterSortBar } from "@/components/table/filter-sort-bar";
+import { ImageUploadDialog } from "@/components/forms/image-upload-dialog";
 import { Pager } from "@/components/table/pager";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +18,8 @@ import type { StockOutput } from "../../../form-schemas";
 import { useViewer } from "../../../hooks/use-viewer";
 import { categorySlug, compareQuantity, compareUrgency, formatQuantity, matchesStatus, needsAttention, plural, sitePins, stockBreakdown, stockSites, unitTotals, type StatusFilter } from "../../../lib/inventory-stock";
 import { canEditInventory } from "../../../lib/permissions";
-import { useCreateInventory, useInventory, useLocations, useStockCategories, useUpdateInventory } from "../../../queries/inventory";
+import { useCreateInventory, useInventory, useItemImageChange, useLocations, useStockCategories, useUpdateInventory } from "../../../queries/inventory";
+import { ItemImage } from "../item-image";
 import { AddStockDialog } from "../dialogs/add-stock-dialog";
 import { EditQuantityDialog } from "../dialogs/edit-quantity-dialog";
 import { ItemCard } from "./item-card";
@@ -98,6 +100,8 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<InventoryItem | null>(null);
   const [alerting, setAlerting] = useState<InventoryItem | null>(null);
+  const [picturing, setPicturing] = useState<InventoryItem | null>(null);
+  const picture = useItemImageChange(orgId);
 
   const canEdit = Boolean(viewer.membership && canEditInventory(viewer.membership.role));
   const inCategory = useMemo(() => (rows ?? []).filter((r) => r.category.id === category.id), [rows, category.id]);
@@ -302,7 +306,7 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {shown.map((row) => (
-              <ItemCard key={row.id} row={row} rows={inCategory} canEdit={canEdit} onEdit={setEditing} onSetAlert={setAlerting} />
+              <ItemCard key={row.id} row={row} rows={inCategory} canEdit={canEdit} onEdit={setEditing} onSetAlert={setAlerting} onPicture={setPicturing} />
             ))}
           </div>
         )}
@@ -315,6 +319,21 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
           setEditing(null);
         }} />
       <SetAlertDialog row={alerting} onClose={() => setAlerting(null)} onSubmit={setThreshold} />
+      <ImageUploadDialog
+        open={picturing !== null}
+        onClose={() => setPicturing(null)}
+        title={picturing ? `Picture of ${picturing.name}` : "Item picture"}
+        description="An approximate photo is enough: it helps people recognise the item. JPEG, PNG or WebP up to 5 MB."
+        frame="square"
+        currentUrl={picturing?.imageUrl ?? null}
+        placeholder={picturing && <ItemImage categoryCode={picturing.category.code} name={picturing.name} size="lg" />}
+        onUpload={async (file) => {
+          if (picturing) await picture.upload.mutateAsync({ row: picturing, file });
+        }}
+        onRemove={async () => {
+          if (picturing) await picture.remove.mutateAsync(picturing);
+        }}
+      />
     </div>
   );
 }

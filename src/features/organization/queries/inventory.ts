@@ -38,3 +38,17 @@ export function useUpdateInventory(orgId: string) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all(orgId) }),
   });
 }
+
+/** An item's picture. Declared event stock shows it too, so events refresh as well. */
+export function useItemImageChange(orgId: string) {
+  const queryClient = useQueryClient();
+  const onSuccess = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all(orgId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
+    ]);
+  return {
+    upload: useMutation({ mutationFn: ({ row, file }: { row: InventoryItem; file: File }) => inventoryApi.uploadImage(orgId, row.id, file), onSuccess }),
+    remove: useMutation({ mutationFn: (row: InventoryItem) => inventoryApi.removeImage(orgId, row.id), onSuccess }),
+  };
+}

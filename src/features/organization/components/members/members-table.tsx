@@ -1,5 +1,6 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
 import { TableMessageRow, TableSkeletonRows, tableHeadClass } from "@/components/table/table-parts";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -64,12 +65,17 @@ export function MembersTable({ rows, isLoading, isError, former, canManage, self
           ) : (
             rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="max-w-72 py-3 pl-5">
-                  <div className="truncate font-medium text-foreground">
-                    {row.displayName}
-                    {row.accountId === selfAccountId && <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">You</span>}
+                <TableCell className="max-w-80 py-3 pl-5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <EntityAvatar url={row.avatarUrl} id={row.accountId} name={row.displayName} size={32} />
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-foreground">
+                        {row.displayName}
+                        {row.accountId === selfAccountId && <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">You</span>}
+                      </div>
+                      <div className="truncate text-xs text-muted-foreground">{row.email}</div>
+                    </div>
                   </div>
-                  <div className="truncate text-xs text-muted-foreground">{row.email}</div>
                 </TableCell>
                 <TableCell>
                   {manage ? (

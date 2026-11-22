@@ -1,5 +1,7 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
+import { EventCover } from "@/components/display/event-cover";
 import { MalaysiaMap, type MalaysiaMapHandle, type MapPin } from "@/components/display/malaysia-map";
 import { BackLink } from "@/components/layout/back-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -98,6 +100,8 @@ export function PublicEventView() {
     <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-5 pt-26 pb-16">
       <BackLink fallback="/events" label="Events" className="-ml-0.5 justify-self-start" />
 
+      <EventCover url={event.coverUrl} title={event.title} priority className="max-h-80 rounded-sm border border-border" />
+
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -130,6 +134,7 @@ export function PublicEventView() {
         <ul className="flex flex-wrap gap-2">
           {organizations.map((org) => (
             <li key={org.id} className="inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-sm">
+              <EntityAvatar url={org.logoUrl} id={org.id} name={org.name} size={22} kind="organization" />
               {org.role === "LEAD" ? <CrownIcon className="size-3.5 text-primary" aria-label="Lead" /> : <BadgeCheckIcon className="size-3.5 text-chart-2" aria-hidden="true" />}
               <span className="font-medium text-foreground">{org.name}</span>
               <span className="font-mono text-xs text-muted-foreground">{TYPE_LABEL[org.type]}</span>
@@ -217,8 +222,11 @@ export function PublicEventView() {
             {shown.map((request) => (
               <li key={request.id} className="grid content-start gap-3 rounded-sm border border-border bg-card p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                    {request.requester.type === "ORGANIZATION" ? request.requester.organization?.name : "Member request"}
+                  <span className="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                    {request.requester.organization && (
+                      <EntityAvatar url={request.requester.organization.logoUrl} id={request.requester.organization.id} name={request.requester.organization.name} size={20} kind="organization" />
+                    )}
+                    <span className="truncate">{request.requester.type === "ORGANIZATION" ? request.requester.organization?.name : "Member request"}</span>
                   </span>
                   <StatusLabel status={REQUEST_STATUS[request.status]} />
                 </div>

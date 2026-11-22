@@ -1,5 +1,6 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
 import { SectionShell, type ShellSection } from "@/components/layout/section-shell";
 import { BoxesIcon, CalendarRangeIcon, HandHeartIcon, UsersIcon } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -19,7 +20,17 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <SectionShell label={viewer.membership?.organizationName ?? "Workspace"} ariaLabel="Workspace sections" sections={sections}>
+    <SectionShell
+      label={
+        viewer.membership ? (
+          <span className="flex items-center gap-2">
+            <EntityAvatar url={viewer.membership.organizationLogoUrl} id={viewer.membership.organizationId} name={viewer.membership.organizationName} size={22} kind="organization" />
+            <span className="truncate">{viewer.membership.organizationName}</span>
+          </span>
+        ) : (
+          "Workspace"
+        )
+      } ariaLabel="Workspace sections" sections={sections}>
       {children}
     </SectionShell>
   );

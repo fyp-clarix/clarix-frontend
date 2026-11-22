@@ -81,3 +81,17 @@ export function useInviteLead() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
   });
 }
+
+/** SYSTEM_ADMIN: an event's cover. Shown on the admin, workspace and public event pages, so all refresh. */
+export function useCoverChange(eventId: string) {
+  const queryClient = useQueryClient();
+  const onSuccess = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.request.all }),
+    ]);
+  return {
+    upload: useMutation({ mutationFn: (file: File) => eventApi.uploadCover(eventId, file), onSuccess }),
+    remove: useMutation({ mutationFn: () => eventApi.removeCover(eventId), onSuccess }),
+  };
+}

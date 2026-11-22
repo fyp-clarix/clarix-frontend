@@ -1,4 +1,5 @@
 import { api } from "../../client";
+import { imageBody, type UploadedImage } from "../../upload";
 import { unwrap } from "../../errors";
 import type { CreateInventoryBody, InventoryItem, InventoryList, ListInventoryParams, UpdateInventoryBody } from "./types";
 
@@ -22,4 +23,16 @@ export async function updateInventory(orgId: string, inventoryId: string, body: 
   return unwrap(
     await api.PATCH("/api/v1/organizations/{orgId}/inventory/{inventoryId}", { params: { path: { orgId, inventoryId } }, body }),
   );
+}
+
+// ORG_ADMIN, LEAD_COORDINATOR or COORDINATOR (403 for STAFF); 404 for another organization's row.
+// An approximate photo is enough: it helps people recognise the item.
+export async function uploadImage(orgId: string, inventoryId: string, file: File): Promise<UploadedImage> {
+  return unwrap(
+    await api.PUT("/api/v1/organizations/{orgId}/inventory/{inventoryId}/image", { params: { path: { orgId, inventoryId } }, ...imageBody(file) }),
+  );
+}
+
+export async function removeImage(orgId: string, inventoryId: string): Promise<void> {
+  unwrap(await api.DELETE("/api/v1/organizations/{orgId}/inventory/{inventoryId}/image", { params: { path: { orgId, inventoryId } } }));
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
+import { EventCover } from "@/components/display/event-cover";
 import { Pager } from "@/components/table/pager";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,8 +50,10 @@ export function PublicEventsView() {
             <li key={event.id}>
               <Link
                 href={`/events/${event.id}`}
-                className="group grid gap-2 rounded-sm border border-border bg-card p-5 transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="group grid overflow-hidden rounded-sm border border-border bg-card transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
               >
+                <EventCover url={event.coverUrl} title={event.title} className="sm:h-full" />
+                <div className="grid content-center gap-2 p-5">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <StatusLabel status={EVENT_STATUS[event.status]} />
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">{dateFormat.format(new Date(event.createdAt))}</span>
@@ -58,9 +62,11 @@ export function PublicEventsView() {
                   <span className="font-heading text-2xl leading-tight font-extrabold text-foreground uppercase">{event.title}</span>
                   <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
-                <span className="text-sm text-muted-foreground">
+                <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                  {event.leadOrganization && <EntityAvatar url={event.leadOrganization.logoUrl} id={event.leadOrganization.id} name={event.leadOrganization.name} size={20} kind="organization" />}
                   {event.leadOrganization ? `Led by ${event.leadOrganization.name}` : "Lead to be confirmed"} · {plural(event.requestCount, "request")}
                 </span>
+                </div>
               </Link>
             </li>
           ))}

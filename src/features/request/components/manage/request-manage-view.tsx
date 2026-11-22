@@ -1,5 +1,6 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
 import { BackLink } from "@/components/layout/back-link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -102,7 +103,8 @@ export function RequestManageView() {
               {data.location.name}
             </span>
             <span>{isOrganization ? `For ${data.requester.organization?.name}` : "Your request as a member"}</span>
-            <span className="font-mono text-xs tabular-nums">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
+              <EntityAvatar url={data.submittedBy.avatarUrl} id={data.submittedBy.id} name={data.submittedBy.displayName} size={18} />
               by {data.submittedBy.displayName} · {dateFormat.format(new Date(data.createdAt))}
             </span>
           </p>

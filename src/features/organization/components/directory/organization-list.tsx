@@ -1,5 +1,6 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Pager } from "@/components/table/pager";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -63,7 +64,10 @@ export function OrganizationList() {
           <ul className={cn("transition-opacity", isPlaceholderData && "opacity-60")} aria-busy={isPlaceholderData}>
             {data.items.map((org) => (
               <li key={org.id} className="flex flex-col gap-1.5 border-b border-border px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <span className="min-w-0 font-medium text-foreground">{org.name}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <EntityAvatar url={org.logoUrl} id={org.id} name={org.name} size={36} kind="organization" />
+                  <span className="min-w-0 font-medium text-foreground">{org.name}</span>
+                </span>
                 <span className="flex shrink-0 items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">{TYPE_LABEL[org.type]}</span>
                   <Badge variant="outline" className="rounded-sm border-chart-2/40 text-chart-2">

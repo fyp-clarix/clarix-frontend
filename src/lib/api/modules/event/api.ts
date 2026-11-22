@@ -1,4 +1,5 @@
 import { api } from "../../client";
+import { imageBody, type UploadedImage } from "../../upload";
 import { unwrap } from "../../errors";
 import type {
   AcceptInvitationBody,
@@ -72,4 +73,13 @@ export async function declineInvitation(orgId: string, participationId: string):
       params: { path: { orgId, participationId } },
     }),
   );
+}
+
+// SYSTEM_ADMIN only. Cropped to 16:9 by the server. 400 for a non-image, 413 above 5 MB, 404 for an unknown event.
+export async function uploadCover(eventId: string, file: File): Promise<UploadedImage> {
+  return unwrap(await api.PUT("/api/v1/admin/events/{eventId}/cover", { params: { path: { eventId } }, ...imageBody(file) }));
+}
+
+export async function removeCover(eventId: string): Promise<void> {
+  unwrap(await api.DELETE("/api/v1/admin/events/{eventId}/cover", { params: { path: { eventId } } }));
 }

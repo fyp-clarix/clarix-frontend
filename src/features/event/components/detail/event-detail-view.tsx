@@ -5,7 +5,9 @@ import { tableHeadClass, TableMessageRow } from "@/components/table/table-parts"
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CategoryChip } from "@/features/organization/components/inventory/stock-parts";
+import { EntityAvatar } from "@/components/display/entity-avatar";
+import { EventCover } from "@/components/display/event-cover";
+import { ItemImage } from "@/features/organization/components/inventory/item-image";
 import { TYPE_LABEL } from "@/features/organization/constants";
 import { ApiError, type EventDetail } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
@@ -70,6 +72,8 @@ export function EventDetailView({ eventId, backHref, backLabel, action }: EventD
     <div className="grid gap-6">
       <BackLink fallback={backHref} label={backLabel} className="-ml-0.5 justify-self-start" />
 
+      <EventCover url={event.coverUrl} title={event.title} priority className="max-h-72 rounded-sm border border-border" />
+
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -86,9 +90,12 @@ export function EventDetailView({ eventId, backHref, backLabel, action }: EventD
         <div className="-ml-px grid flex-[2_1_16rem] content-start gap-1.5 border-l border-border px-4 py-3.5">
           <span className={label}>Lead</span>
           {lead ? (
-            <span className="text-foreground">
-              <span className="font-medium">{lead.organizationName}</span>
-              <span className="text-muted-foreground"> · {lead.displayName}</span>
+            <span className="flex items-center gap-2 text-foreground">
+              <EntityAvatar url={lead.avatarUrl} id={lead.accountId} name={lead.displayName} size={24} />
+              <span className="min-w-0 truncate">
+                <span className="font-medium">{lead.organizationName}</span>
+                <span className="text-muted-foreground"> · {lead.displayName}</span>
+              </span>
             </span>
           ) : (
             <span className="text-muted-foreground">{pendingLead ? `Waiting for ${pendingLead.organization.name} to accept` : "No lead invited yet"}</span>
@@ -128,8 +135,13 @@ export function EventDetailView({ eventId, backHref, backLabel, action }: EventD
                 participations.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell className="max-w-72 py-3 pl-5">
-                      <div className="truncate font-medium text-foreground">{p.organization.name}</div>
-                      <div className="font-mono text-xs text-muted-foreground">{TYPE_LABEL[p.organization.type]}</div>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <EntityAvatar url={p.organization.logoUrl} id={p.organization.id} name={p.organization.name} size={32} kind="organization" />
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-foreground">{p.organization.name}</div>
+                          <div className="font-mono text-xs text-muted-foreground">{TYPE_LABEL[p.organization.type]}</div>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5">
@@ -178,7 +190,7 @@ export function EventDetailView({ eventId, backHref, backLabel, action }: EventD
                   <TableRow key={c.id}>
                     <TableCell className="max-w-72 py-3 pl-5">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <CategoryChip code={c.inventory.category.code} size="sm" />
+                        <ItemImage url={c.inventory.imageUrl} categoryCode={c.inventory.category.code} name={c.inventory.name} size="sm" />
                         <div className="min-w-0">
                           <div className="truncate font-medium text-foreground">{c.inventory.name}</div>
                           <div className="truncate text-xs text-muted-foreground">{c.inventory.category.name}</div>

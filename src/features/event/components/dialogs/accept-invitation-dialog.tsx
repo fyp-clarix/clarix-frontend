@@ -4,6 +4,7 @@ import { FormDialog } from "@/components/forms/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ItemImage } from "@/features/organization/components/inventory/item-image";
 import { ApiError, errorMessage, type AcceptInvitationBody, type OrganizationParticipation } from "@/lib/api";
 import { formatQuantity, QUANTITY_PATTERN, toMilli } from "@/lib/quantity";
 import { useState, type FormEvent } from "react";
@@ -127,13 +128,16 @@ export function AcceptInvitationDialog({ orgId, invitation, onClose, onSubmit }:
               const inputId = `declare-${row.id}`;
               return (
                 <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-sm border border-border px-3 py-2.5">
-                  <label htmlFor={inputId} className="min-w-0">
+                  <label htmlFor={inputId} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5">
+                    <ItemImage url={row.imageUrl} categoryCode={row.category.code} name={row.name} size="md" />
+                    <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-foreground">{row.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
                       {row.category.name} · {row.location.name}
                     </span>
                     <span className="block font-mono text-xs text-muted-foreground tabular-nums">
                       {formatQuantity(row.availableQuantity)} {row.unit} available
+                    </span>
                     </span>
                   </label>
                   <div className="w-36">

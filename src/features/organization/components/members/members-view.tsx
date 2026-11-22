@@ -1,5 +1,7 @@
 "use client";
 
+import { EntityAvatar } from "@/components/display/entity-avatar";
+import { ImageUploadDialog } from "@/components/forms/image-upload-dialog";
 import { Pager } from "@/components/table/pager";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,7 +12,7 @@ import {
   type UpdateMemberBody,
 } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { PlusIcon } from "lucide-react";
+import { ImageIcon, PlusIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,6 +27,7 @@ import {
   useMembers,
   useUpdateMember,
 } from "../../queries/members";
+import { useLogoChange } from "../../queries/organization";
 import { AddMemberDialog } from "./add-member-dialog";
 import { DeactivateMemberDialog } from "./deactivate-member-dialog";
 import { MembersTable } from "./members-table";
@@ -36,6 +39,8 @@ export function MembersView() {
   const [tab, setTab] = useState<"active" | "former">("active");
   const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
+  const [editingLogo, setEditingLogo] = useState(false);
+  const logo = useLogoChange(orgId);
   const [toDeactivate, setToDeactivate] = useState<Member | null>(null);
 
   const former = tab === "former";
@@ -102,13 +107,19 @@ export function MembersView() {
           Members
         </h1>
         {canManage && (
-          <Button
-            className="h-10 rounded-sm px-4"
-            onClick={() => setAdding(true)}
-          >
-            <PlusIcon aria-hidden="true" />
-            Add member
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="h-10 rounded-sm px-4" onClick={() => setEditingLogo(true)}>
+              <ImageIcon aria-hidden="true" />
+              Organization logo
+            </Button>
+            <Button
+              className="h-10 rounded-sm px-4"
+              onClick={() => setAdding(true)}
+            >
+              <PlusIcon aria-hidden="true" />
+              Add member
+            </Button>
+          </div>
         )}
       </div>
 
@@ -176,6 +187,19 @@ export function MembersView() {
         onClose={() => setToDeactivate(null)}
         onConfirm={deactivate}
       />
+      {viewer.membership && (
+        <ImageUploadDialog
+          open={editingLogo}
+          onClose={() => setEditingLogo(false)}
+          title="Organization logo"
+          description="Public: shown wherever your organization is named. JPEG, PNG or WebP up to 5 MB, cropped to a square."
+          frame="square"
+          currentUrl={viewer.membership.organizationLogoUrl}
+          placeholder={<EntityAvatar id={orgId} name={viewer.membership.organizationName} size={160} kind="organization" />}
+          onUpload={(file) => logo.upload.mutateAsync(file).then(() => undefined)}
+          onRemove={() => logo.remove.mutateAsync()}
+        />
+      )}
     </div>
   );
 }
