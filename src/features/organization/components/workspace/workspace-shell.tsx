@@ -1,7 +1,7 @@
 "use client";
 
 import { SectionShell, type ShellSection } from "@/components/layout/section-shell";
-import { BoxesIcon, UsersIcon } from "lucide-react";
+import { BoxesIcon, CalendarRangeIcon, UsersIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useViewer } from "../../hooks/use-viewer";
@@ -14,6 +14,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const sections: ShellSection[] = [
     { href: base, label: "Members", icon: UsersIcon },
     { href: `${base}/inventory`, label: "Inventory", icon: BoxesIcon, matchChildren: true },
+    { href: `${base}/events`, label: "Events", icon: CalendarRangeIcon, matchChildren: true },
   ];
 
   return (

@@ -1,31 +1,14 @@
 import type { MapPin } from "@/components/display/malaysia-map";
 import type { InventoryItem, Location } from "@/lib/api";
+import { formatQuantity, fromMilli, plural, toMilli } from "@/lib/quantity";
 
 export type StockStatus = "ok" | "low" | "out" | "unset";
 export type StatusFilter = "all" | "attention" | "low" | "out";
 
-// Quantities are decimal strings with up to 3 places, so they are compared and added as whole thousandths.
-function toMilli(value: string) {
-  const [whole, fraction = ""] = value.split(".");
-  return BigInt(whole + fraction.padEnd(3, "0").slice(0, 3));
-}
-
-function fromMilli(value: bigint) {
-  const digits = value.toString().padStart(4, "0");
-  const fraction = digits.slice(-3).replace(/0+$/, "");
-  return digits.slice(0, -3) + (fraction ? `.${fraction}` : "");
-}
-
 const ZERO = BigInt(0);
-const grouping = new Intl.NumberFormat("en-MY");
 
-/** "1234.5" → "1,234.5", without passing through a floating-point number. */
-export function formatQuantity(value: string) {
-  const [whole, fraction] = value.split(".");
-  return grouping.format(BigInt(whole)) + (fraction ? `.${fraction}` : "");
-}
-
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// Re-exported so the inventory components keep one import for their stock helpers.
+export { formatQuantity, plural };
 
 export function stockStatus(row: InventoryItem): StockStatus {
   const quantity = toMilli(row.availableQuantity);
