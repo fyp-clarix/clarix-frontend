@@ -30,6 +30,9 @@ export function SiteNav() {
         >
           CLARIX
         </Link>
+        <Link href="/events" className={navLink}>
+          Events
+        </Link>
         <Link href="/organizations" className={navLink}>
           Organizations
         </Link>

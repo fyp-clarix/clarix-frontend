@@ -484,6 +484,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events/{eventId}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventRequestController_createRequest_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RequestController_listMine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RequestController_getRequest_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["RequestController_updateRequest_v1"];
+        trace?: never;
+    };
+    "/api/v1/requests/{requestId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RequestController_addItem_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{requestId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["RequestController_updateItem_v1"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationRequestController_listRequests_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicEventController_listEvents_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicEventController_getEvent_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2502,6 +2630,943 @@ export interface operations {
             };
             /** @description Already answered */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventRequestController_createRequest_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Food packs for evacuees at the stadium relief point */
+                    title: string;
+                    description: string;
+                    /** Format: uuid */
+                    locationId: string;
+                    /** @default false */
+                    asOrganization?: boolean;
+                    items: {
+                        /** Format: uuid */
+                        categoryId: string;
+                        /** @example Family food packs for evacuees */
+                        description: string;
+                        /** @example 50 */
+                        targetQuantity: string;
+                        /** @example pack */
+                        unit: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                        };
+                        title: string;
+                        description: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET";
+                        location: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            publicAddress: string;
+                            latitude: number;
+                            longitude: number;
+                        };
+                        requester: {
+                            /** @enum {string} */
+                            type: "MEMBER" | "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                        };
+                        submittedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                        };
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "GOODS" | "SERVICE" | "FUNDS";
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            description: string;
+                            /** @example 100.5 */
+                            targetQuantity: string;
+                            unit: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET" | "CLOSED";
+                            hasContribution: boolean;
+                            progress: {
+                                /** @example 100.5 */
+                                completedQuantity: string;
+                                /** @example 100.5 */
+                                committedQuantity: string;
+                                /** @example 100.5 */
+                                availableQuantity: string;
+                            };
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid body, unknown location, unknown or inactive category, or a unit the category does not allow */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The system admin; for an organization request, a role other than ORG_ADMIN, LEAD_COORDINATOR or COORDINATOR, or an organization not taking part; or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is not active, or a funds item for an organization without a wallet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestController_listMine_v1: {
+        parameters: {
+            query?: {
+                eventId?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                /** @enum {string} */
+                                status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            };
+                            title: string;
+                            description: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET";
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                                latitude: number;
+                                longitude: number;
+                            };
+                            requester: {
+                                /** @enum {string} */
+                                type: "MEMBER" | "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                } | null;
+                            };
+                            submittedBy: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "GOODS" | "SERVICE" | "FUNDS";
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                                description: string;
+                                /** @example 100.5 */
+                                targetQuantity: string;
+                                unit: string;
+                                /** @enum {string} */
+                                status: "OPEN" | "TARGET_MET" | "CLOSED";
+                                hasContribution: boolean;
+                                progress: {
+                                    /** @example 100.5 */
+                                    completedQuantity: string;
+                                    /** @example 100.5 */
+                                    committedQuantity: string;
+                                    /** @example 100.5 */
+                                    availableQuantity: string;
+                                };
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestController_getRequest_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                        };
+                        title: string;
+                        description: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET";
+                        location: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            publicAddress: string;
+                            latitude: number;
+                            longitude: number;
+                        };
+                        requester: {
+                            /** @enum {string} */
+                            type: "MEMBER" | "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                        };
+                        submittedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                        };
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "GOODS" | "SERVICE" | "FUNDS";
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            description: string;
+                            /** @example 100.5 */
+                            targetQuantity: string;
+                            unit: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET" | "CLOSED";
+                            hasContribution: boolean;
+                            progress: {
+                                /** @example 100.5 */
+                                completedQuantity: string;
+                                /** @example 100.5 */
+                                committedQuantity: string;
+                                /** @example 100.5 */
+                                availableQuantity: string;
+                            };
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such request, or not visible to you (see the public event view instead) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestController_updateRequest_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    description?: string;
+                    /** Format: uuid */
+                    locationId?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                        };
+                        title: string;
+                        description: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET";
+                        location: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            publicAddress: string;
+                            latitude: number;
+                            longitude: number;
+                        };
+                        requester: {
+                            /** @enum {string} */
+                            type: "MEMBER" | "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                        };
+                        submittedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                        };
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "GOODS" | "SERVICE" | "FUNDS";
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            description: string;
+                            /** @example 100.5 */
+                            targetQuantity: string;
+                            unit: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET" | "CLOSED";
+                            hasContribution: boolean;
+                            progress: {
+                                /** @example 100.5 */
+                                completedQuantity: string;
+                                /** @example 100.5 */
+                                committedQuantity: string;
+                                /** @example 100.5 */
+                                availableQuantity: string;
+                            };
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid body or unknown location */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Your organization role can't edit it, your organization no longer takes part, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such request (or item), or you are not its requester */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is not active, the target is met, or the change breaks the edit rules after a contribution */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestController_addItem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    categoryId: string;
+                    /** @example Family food packs for evacuees */
+                    description: string;
+                    /** @example 50 */
+                    targetQuantity: string;
+                    /** @example pack */
+                    unit: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        type: "GOODS" | "SERVICE" | "FUNDS";
+                        category: {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            name: string;
+                        };
+                        description: string;
+                        /** @example 100.5 */
+                        targetQuantity: string;
+                        unit: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET" | "CLOSED";
+                        hasContribution: boolean;
+                        progress: {
+                            /** @example 100.5 */
+                            completedQuantity: string;
+                            /** @example 100.5 */
+                            committedQuantity: string;
+                            /** @example 100.5 */
+                            availableQuantity: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid body, unknown or inactive category, or a unit the category does not allow */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Your organization role can't edit it, your organization no longer takes part, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such request (or item), or you are not its requester */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is not active, the target is met, or the change breaks the edit rules after a contribution; or a funds item for an organization without a wallet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestController_updateItem_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    categoryId?: string;
+                    unit?: string;
+                    description?: string;
+                    /** @example 50 */
+                    targetQuantity?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        type: "GOODS" | "SERVICE" | "FUNDS";
+                        category: {
+                            /** Format: uuid */
+                            id: string;
+                            code: string;
+                            name: string;
+                        };
+                        description: string;
+                        /** @example 100.5 */
+                        targetQuantity: string;
+                        unit: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET" | "CLOSED";
+                        hasContribution: boolean;
+                        progress: {
+                            /** @example 100.5 */
+                            completedQuantity: string;
+                            /** @example 100.5 */
+                            committedQuantity: string;
+                            /** @example 100.5 */
+                            availableQuantity: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid body, unknown or inactive category, or a unit the category does not allow */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Your organization role can't edit it, your organization no longer takes part, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such request (or item), or you are not its requester */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is not active, the target is met, or the change breaks the edit rules after a contribution */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationRequestController_listRequests_v1: {
+        parameters: {
+            query?: {
+                eventId?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                /** @enum {string} */
+                                status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            };
+                            title: string;
+                            description: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET";
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                                latitude: number;
+                                longitude: number;
+                            };
+                            requester: {
+                                /** @enum {string} */
+                                type: "MEMBER" | "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                } | null;
+                            };
+                            submittedBy: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "GOODS" | "SERVICE" | "FUNDS";
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                                description: string;
+                                /** @example 100.5 */
+                                targetQuantity: string;
+                                unit: string;
+                                /** @enum {string} */
+                                status: "OPEN" | "TARGET_MET" | "CLOSED";
+                                hasContribution: boolean;
+                                progress: {
+                                    /** @example 100.5 */
+                                    completedQuantity: string;
+                                    /** @example 100.5 */
+                                    committedQuantity: string;
+                                    /** @example 100.5 */
+                                    availableQuantity: string;
+                                };
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member, or the organization is not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicEventController_listEvents_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            /** Format: date-time */
+                            createdAt: string;
+                            leadOrganization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            requestCount: number;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+        };
+    };
+    PublicEventController_getEvent_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            /** Format: date-time */
+                            createdAt: string;
+                            leadOrganization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                        };
+                        organizations: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            type: "NGO" | "GOVERNMENT_AGENCY";
+                            /** @enum {string} */
+                            role: "LEAD" | "PARTICIPANT";
+                        }[];
+                        requests: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET";
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                                latitude: number;
+                                longitude: number;
+                            };
+                            requester: {
+                                /** @enum {string} */
+                                type: "MEMBER" | "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                } | null;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "GOODS" | "SERVICE" | "FUNDS";
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                                description: string;
+                                /** @example 100.5 */
+                                targetQuantity: string;
+                                unit: string;
+                                /** @enum {string} */
+                                status: "OPEN" | "TARGET_MET" | "CLOSED";
+                                progress: {
+                                    /** @example 100.5 */
+                                    completedQuantity: string;
+                                    /** @example 100.5 */
+                                    committedQuantity: string;
+                                    /** @example 100.5 */
+                                    availableQuantity: string;
+                                };
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No such event, or it is still awaiting its lead */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

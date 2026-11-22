@@ -2,6 +2,7 @@ import type { ListAccountsParams } from "./modules/account/types";
 import type { ListEventsParams, ListParticipationsParams } from "./modules/event/types";
 import type { ListInventoryParams } from "./modules/inventory/types";
 import type { ListMembersParams } from "./modules/membership/types";
+import type { ListPublicEventsParams, ListRequestsParams } from "./modules/request/types";
 import type { ListApplicationsParams, ListOrganizationsParams } from "./modules/organization/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
@@ -40,6 +41,15 @@ export const queryKeys = {
     list: (params: ListEventsParams = {}) => [...queryKeys.event.all, "list", params] as const,
     detail: (eventId: string) => [...queryKeys.event.all, "detail", eventId] as const,
     participations: (orgId: string, params: ListParticipationsParams = {}) => [...queryKeys.event.all, "participations", orgId, params] as const,
+  },
+  // One group with the public view, so a request edit also refreshes the public event page.
+  request: {
+    all: ["request"] as const,
+    mine: (params: ListRequestsParams = {}) => [...queryKeys.request.all, "mine", params] as const,
+    organization: (orgId: string, params: ListRequestsParams = {}) => [...queryKeys.request.all, "organization", orgId, params] as const,
+    detail: (requestId: string) => [...queryKeys.request.all, "detail", requestId] as const,
+    publicEvents: (params: ListPublicEventsParams = {}) => [...queryKeys.request.all, "public-events", params] as const,
+    publicEvent: (eventId: string) => [...queryKeys.request.all, "public-event", eventId] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

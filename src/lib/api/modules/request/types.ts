@@ -1,0 +1,48 @@
+import type { paths } from "../../schema";
+import type { Json } from "../../types";
+
+type CreateRequest = paths["/api/v1/events/{eventId}/requests"]["post"];
+type ListMine = paths["/api/v1/requests/mine"]["get"];
+type UpdateRequest = paths["/api/v1/requests/{requestId}"]["patch"];
+type AddItem = paths["/api/v1/requests/{requestId}/items"]["post"];
+type UpdateItem = paths["/api/v1/requests/{requestId}/items/{itemId}"]["patch"];
+type ListPublicEvents = paths["/api/v1/public/events"]["get"];
+type PublicEvent = paths["/api/v1/public/events/{eventId}"]["get"];
+
+/** The managing view of a request: for its requester, the requesting organization's members and the admin. */
+export type AidRequest = Json<CreateRequest["responses"][201]>;
+export type AidRequestStatus = AidRequest["status"];
+export type RequestItem = AidRequest["items"][number];
+export type ItemType = RequestItem["type"];
+export type RequestItemStatus = RequestItem["status"];
+/** Completed, committed (reserved, not delivered) and still available, as exact decimal strings. */
+export type ItemProgress = RequestItem["progress"];
+export type Requester = AidRequest["requester"];
+export type RequestLocation = AidRequest["location"];
+export type RequestList = Json<ListMine["responses"][200]>;
+
+export type CreateRequestBody = Json<CreateRequest["requestBody"]>;
+export type RequestItemBody = CreateRequestBody["items"][number];
+export type UpdateRequestBody = Json<UpdateRequest["requestBody"]>;
+export type AddItemBody = Json<AddItem["requestBody"]>;
+export type UpdateItemBody = Json<UpdateItem["requestBody"]>;
+
+export type PublicEventList = Json<ListPublicEvents["responses"][200]>;
+export type PublicEventSummary = PublicEventList["items"][number];
+/** The signed-out view: no submitter, wallet or editing state. */
+export type PublicEventDetail = Json<PublicEvent["responses"][200]>;
+export type PublicRequest = PublicEventDetail["requests"][number];
+export type PublicRequestItem = PublicRequest["items"][number];
+
+export type ListRequestsParams = {
+  eventId?: string;
+  /** 1-based. */
+  page?: number;
+  /** The backend allows 1 to 100. */
+  pageSize?: number;
+};
+
+export type ListPublicEventsParams = {
+  page?: number;
+  pageSize?: number;
+};

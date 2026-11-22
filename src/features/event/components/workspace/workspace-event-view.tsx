@@ -1,9 +1,11 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import type { EventDetail } from "@/lib/api";
-import { PlusIcon } from "lucide-react";
+import type { EventDetail, MembershipRole } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { ExternalLinkIcon, HandHeartIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -12,10 +14,18 @@ import { useInviteParticipant } from "../../queries";
 import { EventDetailView } from "../detail/event-detail-view";
 import { InviteOrganizationDialog } from "../dialogs/invite-organization-dialog";
 
-/** Workspace → Events → one event. Its named lead can invite other organizations from here. */
+// The organization roles that request for their organization (the backend's requester roles).
+const REQUESTER_ROLES: readonly MembershipRole[] = ["ORG_ADMIN", "LEAD_COORDINATOR", "COORDINATOR"];
+
+/**
+ * Workspace → Events → one event. Its named lead can invite other organizations from here, and a
+ * requester role of an organization taking part can request for it. Convenience only; the backend decides.
+ */
 export function WorkspaceEventView() {
   const { orgId, eventId } = useParams<{ orgId: string; eventId: string }>();
-  const accountId = useAuth().account?.id ?? null;
+  const { account } = useAuth();
+  const accountId = account?.id ?? null;
+  const role = account?.membership?.role;
   const invite = useInviteParticipant(eventId);
   const [inviting, setInviting] = useState<EventDetail | null>(null);
 
@@ -33,14 +43,33 @@ export function WorkspaceEventView() {
         eventId={eventId}
         backHref={`/organizations/${orgId}/workspace/events`}
         backLabel="Events"
-        action={(event) =>
-          canInviteParticipants(event, accountId) && (
-            <Button className="h-10 rounded-sm px-4" onClick={() => setInviting(event)}>
-              <PlusIcon aria-hidden="true" />
-              Invite organization
-            </Button>
-          )
-        }
+        action={(event) => {
+          const isPublic = event.event.status !== "AWAITING_LEAD";
+          const takingPart = event.participations.some((p) => p.organization.id === orgId && p.status === "ACTIVE");
+          const canRequest = event.event.status === "ACTIVE" && takingPart && role !== undefined && REQUESTER_ROLES.includes(role);
+          return (
+            <div className="flex flex-wrap gap-2">
+              {isPublic && (
+                <Link href={`/events/${event.event.id}`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                  <ExternalLinkIcon aria-hidden="true" />
+                  Public page
+                </Link>
+              )}
+              {canRequest && (
+                <Link href={`/events/${event.event.id}/requests/new`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                  <HandHeartIcon aria-hidden="true" />
+                  New request
+                </Link>
+              )}
+              {canInviteParticipants(event, accountId) && (
+                <Button className="h-10 rounded-sm px-4" onClick={() => setInviting(event)}>
+                  <PlusIcon aria-hidden="true" />
+                  Invite organization
+                </Button>
+              )}
+            </div>
+          );
+        }}
       />
       <InviteOrganizationDialog
         open={inviting !== null}

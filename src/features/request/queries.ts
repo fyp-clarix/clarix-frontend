@@ -1,0 +1,80 @@
+import {
+  lookupApi,
+  queryKeys,
+  requestApi,
+  type AddItemBody,
+  type CreateRequestBody,
+  type ListPublicEventsParams,
+  type ListRequestsParams,
+  type UpdateItemBody,
+  type UpdateRequestBody,
+} from "@/lib/api";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+export const PAGE_SIZE = 20;
+
+/** Public events with their lead, newest first. */
+export function usePublicEvents(params: ListPublicEventsParams) {
+  return useQuery({ queryKey: queryKeys.request.publicEvents(params), queryFn: () => requestApi.listPublicEvents(params), placeholderData: keepPreviousData });
+}
+
+/** One public event with its organizations and every request's needs. */
+export function usePublicEvent(eventId: string) {
+  return useQuery({ queryKey: queryKeys.request.publicEvent(eventId), queryFn: () => requestApi.getPublicEvent(eventId) });
+}
+
+export function useMyRequests(params: ListRequestsParams) {
+  return useQuery({ queryKey: queryKeys.request.mine(params), queryFn: () => requestApi.listMyRequests(params), placeholderData: keepPreviousData });
+}
+
+export function useOrganizationRequests(orgId: string, params: ListRequestsParams) {
+  return useQuery({
+    queryKey: queryKeys.request.organization(orgId, params),
+    queryFn: () => requestApi.listOrganizationRequests(orgId, params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRequest(requestId: string) {
+  return useQuery({ queryKey: queryKeys.request.detail(requestId), queryFn: () => requestApi.getRequest(requestId) });
+}
+
+/** Every active category, funds included. Same cache entry as the inventory pages, which filter funds out. */
+export function useCategories() {
+  return useQuery({ queryKey: queryKeys.lookup.categories(), queryFn: lookupApi.listCategories, staleTime: Infinity, select: (data) => data.items });
+}
+
+/** Seeded public places a request can name. */
+export function useLocations() {
+  return useQuery({ queryKey: queryKeys.lookup.locations(), queryFn: lookupApi.listLocations, staleTime: Infinity, select: (data) => data.items });
+}
+
+// Every change refreshes the whole request group: the managing views and the public event page.
+function useRequestChanged() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: queryKeys.request.all });
+}
+
+export function useCreateRequest(eventId: string) {
+  const changed = useRequestChanged();
+  return useMutation({ mutationFn: (body: CreateRequestBody) => requestApi.createRequest(eventId, body), onSuccess: changed });
+}
+
+export function useUpdateRequest(requestId: string) {
+  const changed = useRequestChanged();
+  return useMutation({ mutationFn: (body: UpdateRequestBody) => requestApi.updateRequest(requestId, body), onSettled: changed });
+}
+
+export function useAddItem(requestId: string) {
+  const changed = useRequestChanged();
+  return useMutation({ mutationFn: (body: AddItemBody) => requestApi.addItem(requestId, body), onSettled: changed });
+}
+
+/** Refreshes after a 409 too: the item may have just received a contribution that locks its terms. */
+export function useUpdateItem(requestId: string) {
+  const changed = useRequestChanged();
+  return useMutation({
+    mutationFn: ({ itemId, body }: { itemId: string; body: UpdateItemBody }) => requestApi.updateItem(requestId, itemId, body),
+    onSettled: changed,
+  });
+}
