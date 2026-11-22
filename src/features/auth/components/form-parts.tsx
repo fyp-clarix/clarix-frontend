@@ -7,15 +7,16 @@ import { Loader2Icon } from "lucide-react";
 import { type ComponentProps, type ReactNode } from "react";
 import { Controller, type Control, type FieldValues, type Path } from "react-hook-form";
 
-type TextFieldProps<T extends FieldValues> = {
-  control: Control<T>;
+// TOutput is what the schema turns the values into on submit, when it differs from what the fields hold.
+type TextFieldProps<T extends FieldValues, TOutput = T> = {
+  control: Control<T, unknown, TOutput>;
   name: Path<T>;
   label: string;
   hint?: ReactNode;
 } & Pick<ComponentProps<"input">, "type" | "autoComplete" | "inputMode" | "placeholder">;
 
 /** One labelled input bound to react-hook-form, with its hint and error. */
-export function TextField<T extends FieldValues>({ control, name, label, hint, ...input }: TextFieldProps<T>) {
+export function TextField<T extends FieldValues, TOutput = T>({ control, name, label, hint, ...input }: TextFieldProps<T, TOutput>) {
   return (
     <Controller
       control={control}

@@ -1,7 +1,7 @@
 import { TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
 import { formatQuantity, needsAttention, plural, stockStatus, unitTotals } from "../../../lib/inventory-stock";
-import type { Category, InventoryItem } from "../../../types";
+import type { Category, InventoryItem } from "@/lib/api";
 import { CategoryChip, categoryColor, StockMeter } from "../stock-parts";
 
 type CategoryCardProps = {

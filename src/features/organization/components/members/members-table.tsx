@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "@/lib/utils";
 import { dateFormat } from "@/lib/format";
 import { ROLE_LABEL, ROLE_OPTIONS } from "../../constants";
-import type { Member, MembershipRole } from "../../types";
+import type { Member, MembershipRole } from "@/lib/api";
 
 type MembersTableProps = {
   rows: Member[] | undefined;

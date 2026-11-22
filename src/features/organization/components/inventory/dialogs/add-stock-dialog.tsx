@@ -3,13 +3,12 @@
 import { SelectField } from "@/components/forms/form-controls";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { TextField } from "@/features/auth/components/form-parts";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ApiError, errorMessage, type Category, type Location } from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { stockSchema, type StockValues } from "../../../form-schemas";
-import type { Category, Location } from "../../../types";
+import { stockSchema, type StockOutput, type StockValues } from "../../../form-schemas";
 
 const EMPTY: StockValues = { name: "", categoryId: "", unit: "", locationId: "", availableQuantity: "", lowStockThreshold: "" };
 
@@ -28,12 +27,12 @@ type AddStockDialogProps = {
   /** Opens with this category chosen, when adding from a category's own page. */
   presetCategoryId?: string;
   onClose: () => void;
-  onSubmit: (values: StockValues) => Promise<void>;
+  onSubmit: (values: StockOutput) => Promise<void>;
 };
 
 /** Adds an inventory row. Name, category, unit and location can't change afterwards. */
 export function AddStockDialog({ open, categories, locations, presetCategoryId, onClose, onSubmit }: AddStockDialogProps) {
-  const form = useForm<StockValues>({ resolver: zodResolver(stockSchema), defaultValues: EMPTY });
+  const form = useForm<StockValues, unknown, StockOutput>({ resolver: zodResolver(stockSchema), defaultValues: EMPTY });
   const { reset, control, setValue } = form;
   const categoryId = useWatch({ control, name: "categoryId" });
 
@@ -44,7 +43,7 @@ export function AddStockDialog({ open, categories, locations, presetCategoryId, 
   const stockable = categories.filter((c) => c.supportedType !== "FUNDS");
   const units = stockable.find((c) => c.id === categoryId)?.allowedUnits ?? [];
 
-  async function submit(values: StockValues) {
+  async function submit(values: StockOutput) {
     try {
       await onSubmit(values);
       onClose();

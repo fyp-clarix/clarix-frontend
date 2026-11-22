@@ -2,12 +2,12 @@
 
 import { Pager } from "@/components/table/pager";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { mockReview, MOCK_REVIEW_QUEUE } from "@/features/organization/mock/mock-data";
 import type { ApplicationReviewRow } from "@/lib/api";
-import { useMockRows } from "@/features/organization/mock/use-mock-preview";
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useReviewFilters, type ReviewStatus } from "../../hooks/use-review-filters";
+import { useApplications, useReviewApplication } from "../../queries";
 import { OrganizationReviewTable } from "./organization-review-table";
 import { ReviewDialog, type ReviewDecision, type ReviewRequest } from "./review-dialog";
 
@@ -16,17 +16,14 @@ const PAGE_SIZE = 20;
 /** /admin/organizations: the application review queue. */
 export function OrganizationReviewView() {
   const { status, page, update } = useReviewFilters();
-  // TODO(backend): GET /api/v1/admin/organizations?status=&limit=&offset= → { items, total, limit, offset }. The server filters and pages; drop the two lines below.
-  const { rows, setRows, isLoading, isError, retry } = useMockRows(MOCK_REVIEW_QUEUE);
-  const matching = rows?.filter((r) => r.verificationStatus === status);
-  const visible = matching?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { data, isLoading, isError, isPlaceholderData, refetch } = useApplications({ status, page, pageSize: PAGE_SIZE });
+  const approve = useReviewApplication("approve");
+  const reject = useReviewApplication("reject");
   const [request, setRequest] = useState<ReviewRequest>(null);
 
+  // A 409 (already reviewed, or the applicant joined another organization) is shown inside the dialog.
   async function decide(row: ApplicationReviewRow, decision: ReviewDecision, reason: string) {
-    // TODO(backend): POST /api/v1/admin/organizations/{id}/approve or /reject { reason } → the reviewed application.
-    // 409 "Only a PENDING application can be reviewed" or "The applicant already belongs to another organization" → shown inside the dialog. A blank reason is a 400.
-    const reviewed = await mockReview(row, decision === "approve" ? "VERIFIED" : "REJECTED", reason);
-    setRows((current) => current.map((r) => (r.id === reviewed.id ? reviewed : r)));
+    await (decision === "approve" ? approve : reject).mutateAsync({ id: row.id, reason });
     toast.success(`${row.name} ${decision === "approve" ? "approved" : "rejected"}`);
   }
 
@@ -42,9 +39,18 @@ export function OrganizationReviewView() {
         </TabsList>
       </Tabs>
 
-      <OrganizationReviewTable rows={visible} isLoading={isLoading} isError={isError} status={status} onRetry={retry} onDecide={(row, decision) => setRequest({ row, decision })} />
+      <div className={cn("transition-opacity", isPlaceholderData && "opacity-60")} aria-busy={isPlaceholderData}>
+        <OrganizationReviewTable
+          rows={data?.items}
+          isLoading={isLoading}
+          isError={isError}
+          status={status}
+          onRetry={() => refetch()}
+          onDecide={(row, decision) => setRequest({ row, decision })}
+        />
+      </div>
 
-      <Pager page={page} pageSize={PAGE_SIZE} total={matching?.length ?? 0} onPage={(next) => update({ page: next })} />
+      <Pager page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPage={(next) => update({ page: next })} />
 
       <ReviewDialog request={request} onClose={() => setRequest(null)} onSubmit={decide} />
     </div>

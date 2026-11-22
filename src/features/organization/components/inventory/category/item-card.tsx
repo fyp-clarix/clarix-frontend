@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { BellIcon } from "lucide-react";
 import { formatQuantity, stockLevel, stockStatus } from "../../../lib/inventory-stock";
 import { dateFormat } from "@/lib/format";
-import type { InventoryItem } from "../../../types";
+import type { InventoryItem } from "@/lib/api";
 import { categoryColor, StatusBadge, StockMeter } from "../stock-parts";
 
 type ItemCardProps = {

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Loader2Icon } from "lucide-react";
 import { useState } from "react";
-import type { Member } from "../../types";
+import type { Member } from "@/lib/api";
 
 type DeactivateMemberDialogProps = {
   /** The member to deactivate; null keeps the dialog closed. */

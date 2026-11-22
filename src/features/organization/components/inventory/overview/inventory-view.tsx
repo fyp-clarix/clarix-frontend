@@ -4,15 +4,16 @@ import { MalaysiaMap, type MalaysiaMapHandle } from "@/components/display/malays
 import { FilterSortBar } from "@/components/table/filter-sort-bar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Category, InventoryItem } from "@/lib/api";
 import { ArrowRightIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import type { StockOutput } from "../../../form-schemas";
+import { useViewer } from "../../../hooks/use-viewer";
 import { categorySlug, compareUrgency, matchesStatus, needsAttention, sitePins, stockSites, stockStatus, type StatusFilter } from "../../../lib/inventory-stock";
-import { MOCK_CATEGORIES, MOCK_LOCATIONS } from "../../../mock/mock-data";
 import { canEditInventory } from "../../../lib/permissions";
-import type { Category, InventoryItem } from "../../../types";
-import { useMockInventory } from "../../../mock/use-mock-inventory";
-import { useMockPreview, useViewer } from "../../../mock/use-mock-preview";
+import { useCreateInventory, useInventory, useLocations, useStockCategories } from "../../../queries/inventory";
 import { AddStockDialog } from "../dialogs/add-stock-dialog";
 import { CategoryCard } from "./category-card";
 import { SitePanel, SiteTooltip } from "../site-panel";
@@ -25,17 +26,22 @@ const SORTS = [
   { value: "recent", label: "Recently updated" },
 ];
 const NO_FILTERS = { status: "all", type: "all", site: "all" };
+const NO_ROWS: InventoryItem[] = [];
+const NO_CATEGORIES: Category[] = [];
 const latestUpdate = (rows: InventoryItem[]) => rows.reduce((latest, r) => (r.updatedAt > latest ? r.updatedAt : latest), "");
 
 /** Workspace → Inventory: where the stock is, and one card per category. */
 export function InventoryView() {
   const { orgId } = useParams<{ orgId: string }>();
-  const viewer = useViewer(orgId);
-  const { as } = useMockPreview();
-  const { rows, isLoading, isError, retry, addStock } = useMockInventory();
-  // TODO(backend): GET /api/v1/categories → { items } and GET /api/v1/locations → { items }. Funds aren't stock.
-  const categories = MOCK_CATEGORIES.filter((c) => c.supportedType !== "FUNDS");
-  const locations = MOCK_LOCATIONS;
+  const viewer = useViewer();
+  const inventory = useInventory(orgId);
+  const categoryQuery = useStockCategories();
+  const locationQuery = useLocations();
+  const create = useCreateInventory(orgId);
+  const categories = categoryQuery.data ?? NO_CATEGORIES;
+  const locations = useMemo(() => locationQuery.data ?? [], [locationQuery.data]);
+  const isLoading = inventory.isLoading || categoryQuery.isLoading || locationQuery.isLoading;
+  const isError = inventory.isError || categoryQuery.isError || locationQuery.isError;
 
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -44,11 +50,10 @@ export function InventoryView() {
   const mapRef = useRef<MalaysiaMapHandle>(null);
 
   const canEdit = Boolean(viewer.membership && canEditInventory(viewer.membership.role));
-  const suffix = as ? `?as=${as}` : "";
   const siteId = filters.site === "all" ? null : filters.site;
-  const allRows = useMemo(() => rows ?? [], [rows]);
+  const allRows = inventory.data?.items ?? NO_ROWS;
   const sites = useMemo(() => stockSites(allRows), [allRows]);
-  const pins = useMemo(() => sitePins(sites), [sites]);
+  const pins = useMemo(() => sitePins(sites, locations), [sites, locations]);
   const selected = sites.find((site) => site.id === siteId) ?? null;
   const low = allRows.filter((r) => stockStatus(r) === "low").length;
   const out = allRows.filter((r) => stockStatus(r) === "out").length;
@@ -83,6 +88,16 @@ export function InventoryView() {
     selectSite(id);
     if (id) mapRef.current?.focusPin(id);
     else mapRef.current?.showAll();
+  }
+
+  function retry() {
+    for (const query of [inventory, categoryQuery, locationQuery]) if (query.isError) void query.refetch();
+  }
+
+  // The dialog shows 400 field messages and the duplicate-row 409 itself.
+  async function addStock(values: StockOutput) {
+    await create.mutateAsync(values);
+    toast.success("Stock added");
   }
 
   function clearFilters() {
@@ -221,7 +236,7 @@ export function InventoryView() {
                 key={category.id}
                 category={category}
                 rows={inCategory}
-                href={`/organizations/${orgId}/workspace/inventory/${categorySlug(category.code)}${suffix}`}
+                href={`/organizations/${orgId}/workspace/inventory/${categorySlug(category.code)}`}
                 emptyLabel={siteId ? "No stock at this site" : "No stock yet"}
               />
             ))}

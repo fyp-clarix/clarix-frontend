@@ -1,18 +1,30 @@
 "use client";
 
+import { Pager } from "@/components/table/pager";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  errorMessage,
+  type Member,
+  type MembershipRole,
+  type UpdateMemberBody,
+} from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { errorMessage } from "@/lib/api";
-import { mockAddMember, mockDeactivateMember, MOCK_MEMBERS, mockUpdateMember } from "../../mock/mock-data";
 import { ROLE_LABEL } from "../../constants";
+import type { AddMemberOutput } from "../../form-schemas";
+import { useViewer } from "../../hooks/use-viewer";
 import { canManageMembers } from "../../lib/permissions";
-import type { AddMemberValues } from "../../form-schemas";
-import type { Member, MembershipRole } from "../../types";
-import { useMockRows, useViewer } from "../../mock/use-mock-preview";
+import {
+  MEMBERS_PAGE_SIZE,
+  useAddMember,
+  useDeactivateMember,
+  useMembers,
+  useUpdateMember,
+} from "../../queries/members";
 import { AddMemberDialog } from "./add-member-dialog";
 import { DeactivateMemberDialog } from "./deactivate-member-dialog";
 import { MembersTable } from "./members-table";
@@ -20,51 +32,65 @@ import { MembersTable } from "./members-table";
 /** Workspace → Members: any member reads the list; an ORG_ADMIN manages it. */
 export function MembersView() {
   const { orgId } = useParams<{ orgId: string }>();
-  const viewer = useViewer(orgId);
-  // TODO(backend): GET /api/v1/organizations/{orgId}/members?status=ACTIVE|INACTIVE → { items, total, limit, offset }. The server filters; drop the filter below.
-  const { rows, setRows, isLoading, isError, retry } = useMockRows(MOCK_MEMBERS);
+  const viewer = useViewer();
   const [tab, setTab] = useState<"active" | "former">("active");
+  const [page, setPage] = useState(1);
   const [adding, setAdding] = useState(false);
   const [toDeactivate, setToDeactivate] = useState<Member | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
 
   const former = tab === "former";
-  const canManage = Boolean(viewer.membership && canManageMembers(viewer.membership.role));
-  const visible = rows?.filter((m) => m.status === (former ? "INACTIVE" : "ACTIVE"));
+  const { data, isLoading, isError, isPlaceholderData, refetch } = useMembers(
+    orgId,
+    {
+      status: former ? "INACTIVE" : "ACTIVE",
+      page,
+      pageSize: MEMBERS_PAGE_SIZE,
+    },
+  );
+  const add = useAddMember(orgId);
+  const update = useUpdateMember(orgId, viewer.accountId);
+  const deactivation = useDeactivateMember(orgId, viewer.accountId);
+  const busyId = update.isPending
+    ? update.variables.member.id
+    : deactivation.isPending
+      ? deactivation.variables.id
+      : null;
 
-  async function addMember(values: AddMemberValues) {
-    // TODO(backend): POST /api/v1/organizations/{orgId}/members { email, role } → 201 the member.
-    // Every refusal is the one generic 409 "This account can't be added to the organization"; AddMemberDialog shows it inline.
-    const created = await mockAddMember(values);
-    setRows((current) => [...current, created]);
+  const canManage = Boolean(
+    viewer.membership && canManageMembers(viewer.membership.role),
+  );
+
+  // The one generic 409 for any refusal is shown inside AddMemberDialog.
+  async function addMember(values: AddMemberOutput) {
+    const created = await add.mutateAsync(values);
     toast.success(`${created.displayName} added`);
   }
 
-  async function updateMember(row: Member, patch: Pick<Partial<Member>, "role" | "volunteerEnabled">, done: string) {
-    setBusyId(row.id);
+  // A 409 for the last ORG_ADMIN is a toast; the control keeps its old value because the list is refetched, not edited.
+  async function updateMember(
+    member: Member,
+    body: UpdateMemberBody,
+    done: string,
+  ) {
     try {
-      // TODO(backend): PATCH /api/v1/organizations/{orgId}/members/{membershipId} { role?, volunteerEnabled? } → the member.
-      // 409 "An organization needs at least one active ORG_ADMIN" → toast; the control keeps its old value.
-      setRows(await mockUpdateMember(rows ?? [], row.id, patch));
+      await update.mutateAsync({ member, body });
       toast.success(done);
     } catch (error) {
-      toast.error(errorMessage(error, "Couldn't update the member. Try again."));
-    } finally {
-      setBusyId(null);
+      toast.error(
+        errorMessage(error, "Couldn't update the member. Try again."),
+      );
     }
   }
 
-  async function deactivate(row: Member) {
-    setBusyId(row.id);
+  async function deactivate(member: Member) {
     try {
-      // TODO(backend): POST /api/v1/organizations/{orgId}/members/{membershipId}/deactivate → the member.
-      // 409 "An organization needs at least one active ORG_ADMIN" → toast.
-      setRows(await mockDeactivateMember(rows ?? [], row.id));
-      toast.success(`${row.displayName} deactivated`);
+      await deactivation.mutateAsync(member);
+      toast.success(`${member.displayName} deactivated`);
     } catch (error) {
-      toast.error(errorMessage(error, "Couldn't deactivate the member. Try again."));
+      toast.error(
+        errorMessage(error, "Couldn't deactivate the member. Try again."),
+      );
     } finally {
-      setBusyId(null);
       setToDeactivate(null);
     }
   }
@@ -72,38 +98,84 @@ export function MembersView() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Members</h1>
+        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">
+          Members
+        </h1>
         {canManage && (
-          <Button className="h-10 rounded-sm px-4" onClick={() => setAdding(true)}>
+          <Button
+            className="h-10 rounded-sm px-4"
+            onClick={() => setAdding(true)}
+          >
             <PlusIcon aria-hidden="true" />
             Add member
           </Button>
         )}
       </div>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as "active" | "former")}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setTab(value as "active" | "former");
+          setPage(1);
+        }}
+      >
         <TabsList variant="line">
           <TabsTrigger value="active">Active</TabsTrigger>
           <TabsTrigger value="former">Former</TabsTrigger>
         </TabsList>
       </Tabs>
 
-      <MembersTable
-        rows={visible}
-        isLoading={isLoading}
-        isError={isError}
-        former={former}
-        canManage={canManage}
-        selfAccountId={viewer.accountId}
-        busyId={busyId}
-        onRetry={retry}
-        onRoleChange={(row, role: MembershipRole) => updateMember(row, { role }, `${row.displayName} is now ${ROLE_LABEL[role]}`)}
-        onVolunteerChange={(row, volunteerEnabled) => updateMember(row, { volunteerEnabled }, volunteerEnabled ? `${row.displayName} can volunteer` : `${row.displayName} can no longer volunteer`)}
-        onDeactivate={setToDeactivate}
+      <div
+        className={cn("transition-opacity", isPlaceholderData && "opacity-60")}
+        aria-busy={isPlaceholderData}
+      >
+        <MembersTable
+          rows={data?.items}
+          isLoading={isLoading}
+          isError={isError}
+          former={former}
+          canManage={canManage}
+          selfAccountId={viewer.accountId}
+          busyId={busyId}
+          onRetry={() => refetch()}
+          onRoleChange={(row, role: MembershipRole) =>
+            updateMember(
+              row,
+              { role },
+              `${row.displayName} is now ${ROLE_LABEL[role]}`,
+            )
+          }
+          onVolunteerChange={(row, volunteerEnabled) =>
+            updateMember(
+              row,
+              { volunteerEnabled },
+              volunteerEnabled
+                ? `${row.displayName} can volunteer`
+                : `${row.displayName} can no longer volunteer`,
+            )
+          }
+          onDeactivate={setToDeactivate}
+        />
+      </div>
+
+      <Pager
+        page={page}
+        pageSize={MEMBERS_PAGE_SIZE}
+        total={data?.total ?? 0}
+        onPage={setPage}
       />
 
-      <AddMemberDialog open={adding} onClose={() => setAdding(false)} onSubmit={addMember} />
-      <DeactivateMemberDialog member={toDeactivate} pending={busyId !== null} onClose={() => setToDeactivate(null)} onConfirm={deactivate} />
+      <AddMemberDialog
+        open={adding}
+        onClose={() => setAdding(false)}
+        onSubmit={addMember}
+      />
+      <DeactivateMemberDialog
+        member={toDeactivate}
+        pending={busyId !== null}
+        onClose={() => setToDeactivate(null)}
+        onConfirm={deactivate}
+      />
     </div>
   );
 }

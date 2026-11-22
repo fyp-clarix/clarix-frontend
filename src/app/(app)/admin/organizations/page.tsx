@@ -1,5 +1,5 @@
 import { OrganizationReviewView } from "@/features/admin/components/organizations/organization-review-view";
-import { ReviewGate } from "@/features/admin/components/organizations/review-gate";
+import { AdminGate } from "@/features/admin/components/admin-gate";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -9,9 +9,9 @@ export default function AdminOrganizationsPage() {
   return (
     // The view reads ?status=&page=, which is only known in the browser
     <Suspense>
-      <ReviewGate>
+      <AdminGate>
         <OrganizationReviewView />
-      </ReviewGate>
+      </AdminGate>
     </Suspense>
   );
 }

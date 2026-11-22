@@ -8,8 +8,9 @@ import { Controller, type Control, type FieldValues, type Path } from "react-hoo
 
 export type SelectOption = { value: string; label: string };
 
-type BaseProps<T extends FieldValues> = {
-  control: Control<T>;
+// TOutput is what the schema turns the values into on submit, when it differs from what the fields hold.
+type BaseProps<T extends FieldValues, TOutput = T> = {
+  control: Control<T, unknown, TOutput>;
   name: Path<T>;
   label: string;
   hint?: ReactNode;
@@ -18,7 +19,7 @@ type BaseProps<T extends FieldValues> = {
 const labelClass = "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 
 /** A labelled select bound to react-hook-form; an empty string means nothing is chosen. */
-export function SelectField<T extends FieldValues>({
+export function SelectField<T extends FieldValues, TOutput = T>({
   control,
   name,
   label,
@@ -27,7 +28,7 @@ export function SelectField<T extends FieldValues>({
   placeholder,
   disabled,
   onChosen,
-}: BaseProps<T> & { options: SelectOption[]; placeholder: string; disabled?: boolean; onChosen?: (value: string) => void }) {
+}: BaseProps<T, TOutput> & { options: SelectOption[]; placeholder: string; disabled?: boolean; onChosen?: (value: string) => void }) {
   return (
     <Controller
       control={control}
@@ -66,7 +67,7 @@ export function SelectField<T extends FieldValues>({
 }
 
 /** A labelled multi-line input bound to react-hook-form. */
-export function TextareaField<T extends FieldValues>({ control, name, label, hint, placeholder }: BaseProps<T> & { placeholder?: string }) {
+export function TextareaField<T extends FieldValues, TOutput = T>({ control, name, label, hint, placeholder }: BaseProps<T, TOutput> & { placeholder?: string }) {
   return (
     <Controller
       control={control}

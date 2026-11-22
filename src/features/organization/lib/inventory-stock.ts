@@ -1,5 +1,5 @@
 import type { MapPin } from "@/components/display/malaysia-map";
-import type { InventoryItem } from "../types";
+import type { InventoryItem, Location } from "@/lib/api";
 
 export type StockStatus = "ok" | "low" | "out" | "unset";
 export type StatusFilter = "all" | "attention" | "low" | "out";
@@ -106,16 +106,22 @@ export function stockSites(rows: InventoryItem[]): InventorySite[] {
   return [...sites.values()];
 }
 
-export function sitePins(sites: InventorySite[]): MapPin[] {
-  return sites.map((site) => ({
+/** One pin per site, placed by the coordinates in the locations lookup; a site missing from it gets no pin. */
+export function sitePins(sites: InventorySite[], locations: Location[]): MapPin[] {
+  const coordinates = new Map(locations.map((location) => [location.id, location]));
+  return sites.flatMap((site) => {
+    const place = coordinates.get(site.id);
+    if (!place) return [];
+    return [{
     id: site.id,
-    latitude: site.latitude,
-    longitude: site.longitude,
+    latitude: place.latitude,
+    longitude: place.longitude,
     label: site.name,
     count: site.rows.length,
     attention: site.attention > 0,
     ariaLabel: `${site.name}: ${plural(site.rows.length, "stock line")}${site.attention ? `, ${site.attention} need attention` : ""}`,
-  }));
+  }];
+  });
 }
 
 export const categorySlug = (code: string) => code.toLowerCase().replaceAll("_", "-");

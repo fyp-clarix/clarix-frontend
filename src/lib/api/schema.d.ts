@@ -873,7 +873,10 @@ export interface operations {
                 offset?: number;
             };
             header?: never;
-            path?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -938,7 +941,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1019,6 +1025,8 @@ export interface operations {
             header?: never;
             path: {
                 membershipId: string;
+                /** @description The organization */
+                orgId: string;
             };
             cookie?: never;
         };
@@ -1096,6 +1104,8 @@ export interface operations {
             header?: never;
             path: {
                 membershipId: string;
+                /** @description The organization */
+                orgId: string;
             };
             cookie?: never;
         };
@@ -1455,7 +1465,10 @@ export interface operations {
                 categoryId?: string;
             };
             header?: never;
-            path?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -1520,7 +1533,10 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
             cookie?: never;
         };
         requestBody: {
@@ -1616,6 +1632,8 @@ export interface operations {
             header?: never;
             path: {
                 inventoryId: string;
+                /** @description The organization */
+                orgId: string;
             };
             cookie?: never;
         };

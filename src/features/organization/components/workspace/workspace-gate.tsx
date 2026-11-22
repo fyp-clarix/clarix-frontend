@@ -4,12 +4,12 @@ import { BackLink } from "@/components/layout/back-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { useViewer } from "../../mock/use-mock-preview";
+import { useViewer } from "../../hooks/use-viewer";
 
 /** Shows children to an active member of the organization in the URL. Convenience: the backend answers 403 otherwise. */
 export function WorkspaceGate({ children }: { children: ReactNode }) {
   const { orgId } = useParams<{ orgId: string }>();
-  const viewer = useViewer(orgId);
+  const viewer = useViewer();
   const router = useRouter();
   const pathname = usePathname();
 

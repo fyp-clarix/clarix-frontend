@@ -7,10 +7,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { errorMessage } from "@/lib/api";
+import { errorMessage, type InventoryItem } from "@/lib/api";
 import { formatQuantity } from "../../../lib/inventory-stock";
 import { thresholdFormSchema, type ThresholdValues } from "../../../form-schemas";
-import type { InventoryItem } from "../../../types";
 
 type SetAlertDialogProps = {
   /** The row to edit; null keeps the dialog closed. */

@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ROLE_OPTIONS } from "../../constants";
-import { addMemberSchema, type AddMemberValues } from "../../form-schemas";
+import { addMemberSchema, type AddMemberOutput, type AddMemberValues } from "../../form-schemas";
 
 const FIELDS = ["email", "role"] as const;
 const EMPTY: AddMemberValues = { email: "", role: "" };
@@ -17,19 +17,19 @@ const EMPTY: AddMemberValues = { email: "", role: "" };
 type AddMemberDialogProps = {
   open: boolean;
   onClose: () => void;
-  onSubmit: (values: AddMemberValues) => Promise<void>;
+  onSubmit: (values: AddMemberOutput) => Promise<void>;
 };
 
 /** Adds an existing account by email. Every refusal reads the same on purpose, so it can't reveal who has an account. */
 export function AddMemberDialog({ open, onClose, onSubmit }: AddMemberDialogProps) {
-  const form = useForm<AddMemberValues>({ resolver: zodResolver(addMemberSchema), defaultValues: EMPTY });
+  const form = useForm<AddMemberValues, unknown, AddMemberOutput>({ resolver: zodResolver(addMemberSchema), defaultValues: EMPTY });
   const { reset } = form;
 
   useEffect(() => {
     if (open) reset(EMPTY);
   }, [open, reset]);
 
-  async function submit(values: AddMemberValues) {
+  async function submit(values: AddMemberOutput) {
     try {
       await onSubmit(values);
       onClose();

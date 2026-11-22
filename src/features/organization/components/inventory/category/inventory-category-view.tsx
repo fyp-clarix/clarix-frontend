@@ -6,17 +6,18 @@ import { FilterSortBar } from "@/components/table/filter-sort-bar";
 import { Pager } from "@/components/table/pager";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Category, InventoryItem } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { StockOutput } from "../../../form-schemas";
+import { useViewer } from "../../../hooks/use-viewer";
 import { categorySlug, compareQuantity, compareUrgency, formatQuantity, matchesStatus, needsAttention, plural, sitePins, stockBreakdown, stockSites, unitTotals, type StatusFilter } from "../../../lib/inventory-stock";
-import { MOCK_CATEGORIES, MOCK_LOCATIONS } from "../../../mock/mock-data";
 import { canEditInventory } from "../../../lib/permissions";
-import type { Category, InventoryItem } from "../../../types";
-import { useMockInventory } from "../../../mock/use-mock-inventory";
-import { useMockPreview, useViewer } from "../../../mock/use-mock-preview";
+import { useCreateInventory, useInventory, useLocations, useStockCategories, useUpdateInventory } from "../../../queries/inventory";
 import { AddStockDialog } from "../dialogs/add-stock-dialog";
 import { EditQuantityDialog } from "../dialogs/edit-quantity-dialog";
 import { ItemCard } from "./item-card";
@@ -39,10 +40,30 @@ const sectionBar = "flex min-h-12.75 items-center border-b border-border px-3";
 /** Workspace → Inventory → one category. Finds the category in the URL. */
 export function InventoryCategoryView() {
   const { categoryCode, orgId } = useParams<{ categoryCode: string; orgId: string }>();
-  const { as } = useMockPreview();
-  // TODO(backend): GET /api/v1/categories → { items }, then match on the code in the URL.
-  const category = MOCK_CATEGORIES.find((c) => c.supportedType !== "FUNDS" && categorySlug(c.code) === categoryCode);
-  const backHref = `/organizations/${orgId}/workspace/inventory${as ? `?as=${as}` : ""}`;
+  const categories = useStockCategories();
+  const category = categories.data?.find((c) => categorySlug(c.code) === categoryCode);
+  const backHref = `/organizations/${orgId}/workspace/inventory`;
+
+  if (categories.isLoading) {
+    return (
+      <div className="grid gap-4.5" aria-busy="true">
+        <Skeleton className="h-12 w-72" />
+        <Skeleton className="h-22 w-full" />
+        <Skeleton className="h-95 w-full" />
+      </div>
+    );
+  }
+
+  if (categories.isError) {
+    return (
+      <div className="grid justify-items-center gap-3 rounded-sm border border-border bg-card px-4 py-14 text-center">
+        <p className="text-sm text-muted-foreground">Couldn&apos;t load this category.</p>
+        <Button variant="outline" size="sm" className="rounded-sm" onClick={() => categories.refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   if (!category) {
     return (
@@ -55,12 +76,21 @@ export function InventoryCategoryView() {
     );
   }
   // Keyed so moving between categories starts with clean filters.
-  return <CategoryBody key={category.id} category={category} orgId={orgId} backHref={backHref} />;
+  return <CategoryBody key={category.id} category={category} categories={categories.data ?? []} orgId={orgId} backHref={backHref} />;
 }
 
-function CategoryBody({ category, orgId, backHref }: { category: Category; orgId: string; backHref: string }) {
-  const viewer = useViewer(orgId);
-  const { rows, isLoading, isError, retry, addStock, updateQuantity, setThreshold, reload } = useMockInventory();
+type CategoryBodyProps = { category: Category; categories: Category[]; orgId: string; backHref: string };
+
+function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyProps) {
+  const viewer = useViewer();
+  const inventory = useInventory(orgId);
+  const locationQuery = useLocations();
+  const create = useCreateInventory(orgId);
+  const update = useUpdateInventory(orgId);
+  const rows = inventory.data?.items;
+  const locations = useMemo(() => locationQuery.data ?? [], [locationQuery.data]);
+  const isLoading = inventory.isLoading || locationQuery.isLoading;
+  const isError = inventory.isError || locationQuery.isError;
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_FILTERS);
   const [sort, setSort] = useState("urgent");
@@ -72,9 +102,29 @@ function CategoryBody({ category, orgId, backHref }: { category: Category; orgId
   const canEdit = Boolean(viewer.membership && canEditInventory(viewer.membership.role));
   const inCategory = useMemo(() => (rows ?? []).filter((r) => r.category.id === category.id), [rows, category.id]);
   const sites = useMemo(() => stockSites(inCategory), [inCategory]);
-  const pins = useMemo(() => sitePins(sites), [sites]);
+  const pins = useMemo(() => sitePins(sites, locations), [sites, locations]);
   const siteId = filters.site === "all" ? null : filters.site;
   const attention = inCategory.filter(needsAttention).length;
+
+  function retry() {
+    for (const query of [inventory, locationQuery]) if (query.isError) void query.refetch();
+  }
+
+  // Each dialog shows its own 400s and 409s; these only report success.
+  async function addStock(values: StockOutput) {
+    await create.mutateAsync(values);
+    toast.success("Stock added");
+  }
+
+  async function updateQuantity(row: InventoryItem, availableQuantity: string) {
+    await update.mutateAsync({ row, body: { availableQuantity } });
+    toast.success("Quantity updated");
+  }
+
+  async function setThreshold(row: InventoryItem, lowStockThreshold: string | null) {
+    await update.mutateAsync({ row, body: { lowStockThreshold } });
+    toast.success(lowStockThreshold === null ? "Alert level cleared" : "Alert level saved");
+  }
 
   function changeFilter(key: string, value: string) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -259,8 +309,11 @@ function CategoryBody({ category, orgId, backHref }: { category: Category; orgId
         <Pager page={currentPage} pageSize={PAGE_SIZE} total={visible.length} onPage={setPage} />
       </section>
 
-      <AddStockDialog open={adding} categories={MOCK_CATEGORIES.filter((c) => c.supportedType !== "FUNDS")} locations={MOCK_LOCATIONS} presetCategoryId={category.id} onClose={() => setAdding(false)} onSubmit={addStock} />
-      <EditQuantityDialog row={editing} onClose={() => setEditing(null)} onSubmit={updateQuantity} onReload={() => { reload(); setEditing(null); }} />
+      <AddStockDialog open={adding} categories={categories} locations={locations} presetCategoryId={category.id} onClose={() => setAdding(false)} onSubmit={addStock} />
+      <EditQuantityDialog row={editing} onClose={() => setEditing(null)} onSubmit={updateQuantity} onReload={() => {
+          void inventory.refetch();
+          setEditing(null);
+        }} />
       <SetAlertDialog row={alerting} onClose={() => setAlerting(null)} onSubmit={setThreshold} />
     </div>
   );

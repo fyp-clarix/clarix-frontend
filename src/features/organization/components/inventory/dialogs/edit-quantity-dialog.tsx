@@ -3,13 +3,12 @@
 import { FormDialog } from "@/components/forms/form-dialog";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/features/auth/components/form-parts";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ApiError, errorMessage, type InventoryItem } from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { quantityFormSchema, type QuantityValues } from "../../../form-schemas";
-import type { InventoryItem } from "../../../types";
 
 type EditQuantityDialogProps = {
   /** The row to edit; null keeps the dialog closed. */

@@ -4,29 +4,27 @@ import { Pager } from "@/components/table/pager";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 import { BadgeCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { MOCK_ORGANIZATIONS } from "../../mock/mock-data";
 import { TYPE_LABEL } from "../../constants";
-import { useMockRows, useViewer } from "../../mock/use-mock-preview";
-
-const PAGE_SIZE = 20;
+import { PAGE_SIZE, useOrganizations } from "../../queries/organization";
 
 /** /organizations: the public register of verified organizations. */
 export function OrganizationList() {
-  // TODO(backend): GET /api/v1/organizations?limit=&offset= → { items, total, limit, offset }. The server pages; drop the slice below.
-  const { rows, isLoading, isError, retry } = useMockRows(MOCK_ORGANIZATIONS);
-  const viewer = useViewer();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
-  const visible = rows?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const { data, isLoading, isError, isPlaceholderData, refetch } = useOrganizations({ page, pageSize: PAGE_SIZE });
+  const { account, isLoading: sessionLoading } = useAuth();
+  const hydrated = useHydrated();
 
   // Signed-out visitors see it too: the protected page sends them to sign in first.
-  const canRegister = !viewer.isLoading && !viewer.membership && !viewer.isSystemAdmin;
+  const canRegister = hydrated && !sessionLoading && !account?.membership && account?.platformRole !== "SYSTEM_ADMIN";
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-5 pt-26 pb-16">
@@ -55,15 +53,15 @@ export function OrganizationList() {
         ) : isError ? (
           <div className="px-5 py-14 text-center">
             <p className="text-sm text-muted-foreground">Couldn&apos;t load organizations.</p>
-            <Button variant="outline" size="sm" className="mt-3 rounded-sm" onClick={retry}>
+            <Button variant="outline" size="sm" className="mt-3 rounded-sm" onClick={() => refetch()}>
               Retry
             </Button>
           </div>
-        ) : !visible?.length ? (
+        ) : !data?.items.length ? (
           <p className="px-5 py-14 text-center text-sm text-muted-foreground">No verified organizations yet.</p>
         ) : (
-          <ul>
-            {visible.map((org) => (
+          <ul className={cn("transition-opacity", isPlaceholderData && "opacity-60")} aria-busy={isPlaceholderData}>
+            {data.items.map((org) => (
               <li key={org.id} className="flex flex-col gap-1.5 border-b border-border px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <span className="min-w-0 font-medium text-foreground">{org.name}</span>
                 <span className="flex shrink-0 items-center gap-3">
@@ -79,7 +77,7 @@ export function OrganizationList() {
         )}
       </div>
 
-      <Pager page={page} pageSize={PAGE_SIZE} total={rows?.length ?? 0} onPage={(next) => router.replace(next > 1 ? `${pathname}?page=${next}` : pathname, { scroll: false })} />
+      <Pager page={page} pageSize={PAGE_SIZE} total={data?.total ?? 0} onPage={(next) => router.replace(next > 1 ? `${pathname}?page=${next}` : pathname, { scroll: false })} />
     </main>
   );
 }

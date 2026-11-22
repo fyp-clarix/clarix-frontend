@@ -1,5 +1,4 @@
-import type { OrganizationType } from "@/lib/api";
-import type { MembershipRole } from "./types";
+import type { MembershipRole, OrganizationType } from "@/lib/api";
 
 export const ROLE_LABEL: Record<MembershipRole, string> = {
   ORG_ADMIN: "Org admin",

@@ -21,7 +21,7 @@ export const applySchema = z.object({
 
 export const addMemberSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")),
-  role: choose("Choose a role"),
+  role: choose("Choose a role").pipe(z.enum(["ORG_ADMIN", "LEAD_COORDINATOR", "COORDINATOR", "STAFF"])),
 });
 
 export const stockSchema = z.object({
@@ -30,7 +30,12 @@ export const stockSchema = z.object({
   unit: choose("Choose a unit"),
   locationId: choose("Choose a location"),
   availableQuantity: quantitySchema,
-  lowStockThreshold: z.string().trim().refine((v) => v === "" || isThreshold(v), thresholdMessage),
+  // Empty means no alert level, which the API takes as null.
+  lowStockThreshold: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || isThreshold(v), thresholdMessage)
+    .transform((v) => (v === "" ? null : v)),
 });
 
 export const quantityFormSchema = z.object({ availableQuantity: quantitySchema });
@@ -44,7 +49,9 @@ export const reviewSchema = z.object({
 export type ApplyValues = z.input<typeof applySchema>;
 export type ApplyOutput = z.output<typeof applySchema>;
 export type AddMemberValues = z.input<typeof addMemberSchema>;
+export type AddMemberOutput = z.output<typeof addMemberSchema>;
 export type StockValues = z.input<typeof stockSchema>;
+export type StockOutput = z.output<typeof stockSchema>;
 export type QuantityValues = z.input<typeof quantityFormSchema>;
 export type ThresholdValues = z.input<typeof thresholdFormSchema>;
 export type ReviewValues = z.input<typeof reviewSchema>;
