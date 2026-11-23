@@ -15,8 +15,8 @@ export function useEventDetail(eventId: string) {
 }
 
 /** The organization's open invitations and participations. One page of 100 covers a simulation's events. */
-export function useParticipations(orgId: string, params: ListParticipationsParams = { pageSize: 100 }) {
-  return useQuery({ queryKey: queryKeys.event.participations(orgId, params), queryFn: () => eventApi.listParticipations(orgId, params) });
+export function useParticipations(orgId: string, params: ListParticipationsParams = { pageSize: 100 }, enabled = true) {
+  return useQuery({ queryKey: queryKeys.event.participations(orgId, params), queryFn: () => eventApi.listParticipations(orgId, params), enabled });
 }
 
 /**

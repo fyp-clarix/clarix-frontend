@@ -1,0 +1,126 @@
+"use client";
+
+import { CategoryChip } from "@/components/display/category-chip";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useParticipations } from "@/features/event/queries";
+import { useMyRequests } from "@/features/request/queries";
+import { progressShares } from "@/features/request/lib/progress";
+import type { Account, AidRequest } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import { ArrowRightIcon, CheckIcon, HandCoinsIcon, InboxIcon, MailIcon } from "lucide-react";
+import Link from "next/link";
+import { sectionTitle } from "../lib/event-colors";
+
+const card = "grid min-w-0 snap-start grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-sm border border-border bg-card p-3.5";
+
+// The average share completed across the request's items: items differ in unit, so shares, not quantities.
+function completion(request: AidRequest) {
+  if (request.status === "TARGET_MET") return 100;
+  const shares = request.items.filter((item) => item.status !== "CLOSED").map((item) => progressShares(item.progress, item.targetQuantity).completed);
+  return shares.length ? Math.round(shares.reduce((a, b) => a + b, 0) / shares.length) : 0;
+}
+
+function Ring({ percent }: { percent: number }) {
+  const r = 19;
+  const c = 2 * Math.PI * r;
+  return (
+    <span className="relative grid size-11.5 place-items-center" role="img" aria-label={`${percent}% completed`}>
+      <svg viewBox="0 0 46 46" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx="23" cy="23" r={r} fill="none" stroke="var(--border)" strokeWidth="4" />
+        <circle cx="23" cy="23" r={r} fill="none" stroke="var(--chart-2)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(c * percent) / 100} ${c}`} />
+      </svg>
+      {percent >= 100 ? <CheckIcon className="size-4 text-chart-2" aria-hidden="true" /> : <span className="font-mono text-[11px] font-semibold tabular-nums">{percent}%</span>}
+    </span>
+  );
+}
+
+/** Your own requests with how close each is, and for organization staff the invitations waiting for their organization. */
+export function ActivityStrip({ account }: { account: Account }) {
+  const membership = account.membership;
+  const requests = useMyRequests({ page: 1, pageSize: 8 });
+  const invitations = useParticipations(membership?.organizationId ?? "", { status: "PENDING", pageSize: 20 }, !!membership);
+  const pending = membership ? (invitations.data?.items ?? []) : [];
+  const items = requests.data?.items ?? [];
+  const loading = requests.isLoading || (!!membership && invitations.isLoading);
+
+  return (
+    <section aria-labelledby="home-activity" className="grid gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+        <div>
+          <h2 id="home-activity" className={sectionTitle}>Your activity</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {membership ? `Your requests, and what's waiting for ${membership.organizationName}.` : "Requests you've made and how close each one is."}
+          </p>
+        </div>
+        <Link href="/requests" className="inline-flex items-center gap-1 text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+          My requests <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-20 rounded-sm" />
+          ))}
+        </div>
+      ) : requests.isError ? (
+        <p className="rounded-sm border border-border bg-card px-4 py-5 text-sm text-muted-foreground">
+          Couldn&apos;t load your activity.{" "}
+          <button type="button" className="text-foreground underline underline-offset-4" onClick={() => requests.refetch()}>
+            Retry
+          </button>
+        </p>
+      ) : items.length === 0 && pending.length === 0 ? (
+        <div className="grid justify-items-center gap-2 rounded-sm border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
+          <InboxIcon className="size-6" aria-hidden="true" />
+          <p className="font-medium text-foreground">You haven&apos;t asked for anything yet</p>
+          <p>Open an event to request supplies or help for a place you know.</p>
+          <a href="#browse" className="text-foreground underline underline-offset-4">
+            Browse events
+          </a>
+        </div>
+      ) : (
+        <ul className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-1.5 sm:auto-cols-[minmax(15.5rem,1fr)]">
+          {pending.map((invitation) => (
+            <li key={invitation.id} className="contents">
+              <Link href={`/organizations/${membership!.organizationId}/workspace/events`} className={cn(card, "border-primary/50 transition-colors hover:border-primary")}>
+                <span className="grid size-11.5 place-items-center rounded-full bg-primary/15 text-primary">
+                  <MailIcon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold">{invitation.event.title} invites your organization</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{invitation.role === "LEAD" ? "To lead · " : ""}Respond in your workspace</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {items.map((request) => (
+            <li key={request.id} className="contents">
+              <Link href={`/requests/${request.id}`} className={cn(card, "transition-colors hover:border-foreground/40")}>
+                <Ring percent={completion(request)} />
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold">{request.title}</span>
+                  <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                    {request.items[0] && <CategoryChip code={request.items[0].category.code} size="sm" />}
+                    <span className="truncate">
+                      {request.status === "TARGET_MET" ? "Target met" : "Open"} · {request.event.title}
+                    </span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+          <li className={cn(card, "border-dashed bg-transparent text-muted-foreground")}>
+            <span className="grid size-11.5 place-items-center rounded-full border border-dashed border-border">
+              <HandCoinsIcon className="size-4.5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 text-sm">
+              <span className="block font-semibold text-foreground">Your donations</span>
+              <span className="text-xs">Show here once giving opens.</span>
+            </span>
+          </li>
+        </ul>
+      )}
+    </section>
+  );
+}

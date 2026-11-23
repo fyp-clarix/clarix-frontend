@@ -10,6 +10,11 @@
   cursor: pointer;
   transition: box-shadow 0.15s, background-color 0.15s;
 }
+.pin[data-colored] {
+  background: var(--pin);
+  border-color: var(--card);
+  color: var(--background);
+}
 .pin:hover {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--foreground) 18%, transparent);
 }

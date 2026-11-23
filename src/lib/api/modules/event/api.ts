@@ -83,3 +83,9 @@ export async function uploadCover(eventId: string, file: File): Promise<Uploaded
 export async function removeCover(eventId: string): Promise<void> {
   unwrap(await api.DELETE("/api/v1/admin/events/{eventId}/cover", { params: { path: { eventId } } }));
 }
+
+// SYSTEM_ADMIN. Features or unfeatures the event on the home page hero. ApiError 409 for an event awaiting
+// its lead or closed, or when five are already featured.
+export async function setFeatured(eventId: string, featured: boolean): Promise<CreatedEvent> {
+  return unwrap(await api.PUT("/api/v1/admin/events/{eventId}/featured", { params: { path: { eventId } }, body: { featured } }));
+}

@@ -6,7 +6,9 @@ import type {
   CreateRequestBody,
   ListPublicEventsParams,
   ListRequestsParams,
+  FeaturedEvents,
   PublicEventDetail,
+  PublicPlace,
   PublicEventList,
   RequestItem,
   RequestList,
@@ -59,8 +61,19 @@ export async function updateItem(requestId: string, itemId: string, body: Update
 }
 
 // Public, no session needed: events that have their lead.
-export async function listPublicEvents(params: ListPublicEventsParams = {}): Promise<PublicEventList> {
-  return unwrap(await api.GET("/api/v1/public/events", { params: { query: page(params) } }));
+export async function listPublicEvents({ status, categories, q, ...params }: ListPublicEventsParams = {}): Promise<PublicEventList> {
+  const query = { ...page(params), status, categories: categories?.length ? categories.join(",") : undefined, q: q?.trim() || undefined };
+  return unwrap(await api.GET("/api/v1/public/events", { params: { query } }));
+}
+
+// Public. Up to five featured events; with none featured, the newest active ones (source "NEWEST").
+export async function getFeaturedEvents(): Promise<FeaturedEvents> {
+  return unwrap(await api.GET("/api/v1/public/events/featured"));
+}
+
+// Public. One row per place in each active event, with whether something there still needs help.
+export async function listPublicPlaces(): Promise<PublicPlace[]> {
+  return (await unwrap(await api.GET("/api/v1/public/events/places"))).items;
 }
 
 // Public. ApiError 404 for a missing event or one still awaiting its lead.

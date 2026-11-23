@@ -6,6 +6,11 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-event-1: var(--event-1);
+  --color-event-2: var(--event-2);
+  --color-event-3: var(--event-3);
+  --color-event-4: var(--event-4);
+  --color-event-5: var(--event-5);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
@@ -85,6 +90,12 @@
   --sidebar-border: #d6d1c5;
   --sidebar-ring: #7e5f2a;
   /* Category identity; validated for contrast and colour-blind separation in this order */
+  /* One colour per active event on the home map and in the transparency flow. */
+  --event-1: #4a6a5c;
+  --event-2: #4f667b;
+  --event-3: #8a5e3f;
+  --event-4: #6f5a7e;
+  --event-5: #3f6f73;
   --cat-teal: #008a7a;
   --cat-violet: #7e52c4;
   --cat-orange: #b05a1e;
@@ -128,6 +139,11 @@
   --sidebar-accent-foreground: #e4e2dc;
   --sidebar-border: #2e3740;
   --sidebar-ring: #c9a66b;
+  --event-1: #7f9a8e;
+  --event-2: #7c93a8;
+  --event-3: #b58a6b;
+  --event-4: #a08cb4;
+  --event-5: #74a3a6;
   --cat-teal: #14a08f;
   --cat-violet: #9a6bd8;
   --cat-orange: #c2743b;
@@ -145,5 +161,19 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* The home hero's progress tick fills over one slide. */
+@keyframes hero-tick {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* A new ledger row's text briefly takes the confirmed colour. */
+@keyframes ledger-flash {
+  0%,
+  30% {
+    color: var(--chart-2);
   }
 }

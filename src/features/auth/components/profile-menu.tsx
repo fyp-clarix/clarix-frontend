@@ -28,7 +28,8 @@ export function ProfileMenu() {
   const [editingPicture, setEditingPicture] = useState(false);
   if (!account) return null;
   const wallet = account.walletAddress;
-  // Same order as homeFor(). Convenience only: the backend enforces every rule.
+  // Admins to their console, organization members to their workspace, everyone else to registering one.
+  // Convenience only: the backend enforces every rule.
   const destination =
     account.platformRole === "SYSTEM_ADMIN"
       ? { href: "/admin", label: "Admin", icon: ShieldIcon }

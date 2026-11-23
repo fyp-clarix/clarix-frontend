@@ -1,8 +1,10 @@
 "use client";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { homeFor } from "@/features/auth/hooks/use-signed-in-redirect";
 import Link from "next/link";
-import { Fragment, useCallback, useRef, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./landing.module.css";
 import { MagneticLink } from "./magnetic-link";
 import { SplitFlap } from "@/components/display/split-flap";
@@ -21,7 +23,12 @@ const reduceMotion = () => typeof window !== "undefined" && matchMedia("(prefers
 export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const { account } = useAuth();
+  const router = useRouter();
   const [eventTitle, setEventTitle] = useState("");
+  // Signed in, the landing page has done its job: go to Home (or the admin console).
+  useEffect(() => {
+    if (account) router.replace(homeFor(account));
+  }, [account, router]);
   const onAgentsEnter = useCallback(() => setEventTitle("BANJIR PANTAI TIMUR"), []);
   useWorldLoop(rootRef, onAgentsEnter);
 

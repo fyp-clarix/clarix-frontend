@@ -8,6 +8,8 @@ type AddItem = paths["/api/v1/requests/{requestId}/items"]["post"];
 type UpdateItem = paths["/api/v1/requests/{requestId}/items/{itemId}"]["patch"];
 type ListPublicEvents = paths["/api/v1/public/events"]["get"];
 type PublicEvent = paths["/api/v1/public/events/{eventId}"]["get"];
+type FeaturedEventsOp = paths["/api/v1/public/events/featured"]["get"];
+type PublicPlacesOp = paths["/api/v1/public/events/places"]["get"];
 
 /** The managing view of a request: for its requester, the requesting organization's members and the admin. */
 export type AidRequest = Json<CreateRequest["responses"][201]>;
@@ -45,4 +47,18 @@ export type ListRequestsParams = {
 export type ListPublicEventsParams = {
   page?: number;
   pageSize?: number;
+  /** Any public status; omitted: all of them. */
+  status?: PublicEventStatus;
+  /** Category codes; an event matches when one of its open items needs any of them. */
+  categories?: string[];
+  /** Matches the event title or its lead organization's name. */
+  q?: string;
 };
+
+/** Item counts, never quantities: met, with something committed or completed, and with nothing yet. */
+export type EventItemCounts = PublicEventSummary["itemCounts"];
+export type PublicEventStatus = keyof PublicEventList["statusCounts"];
+/** The home hero: featured events, or the newest active ones when none are featured. */
+export type FeaturedEvents = Json<FeaturedEventsOp["responses"][200]>;
+/** One place in one active event, for the home map. */
+export type PublicPlace = Json<PublicPlacesOp["responses"][200]>["items"][number];

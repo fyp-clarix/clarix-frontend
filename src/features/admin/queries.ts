@@ -95,3 +95,16 @@ export function useCoverChange(eventId: string) {
     remove: useMutation({ mutationFn: () => eventApi.removeCover(eventId), onSuccess }),
   };
 }
+
+/** SYSTEM_ADMIN: features an event on the home page hero, or stops featuring it. The admin pages and Home refresh. */
+export function useSetFeatured(eventId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (featured: boolean) => eventApi.setFeatured(eventId, featured),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.request.all }),
+      ]),
+  });
+}

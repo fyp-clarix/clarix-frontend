@@ -50,6 +50,8 @@ export const queryKeys = {
     detail: (requestId: string) => [...queryKeys.request.all, "detail", requestId] as const,
     publicEvents: (params: ListPublicEventsParams = {}) => [...queryKeys.request.all, "public-events", params] as const,
     publicEvent: (eventId: string) => [...queryKeys.request.all, "public-event", eventId] as const,
+    featured: () => [...queryKeys.request.all, "featured"] as const,
+    places: () => [...queryKeys.request.all, "places"] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

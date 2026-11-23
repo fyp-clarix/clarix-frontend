@@ -19,6 +19,8 @@ export type MapPin = {
   count: number;
   /** Adds the breathing red ring. */
   attention: boolean;
+  /** Fills the pin, e.g. with its event's colour; any CSS colour. Omitted: the neutral pin. */
+  color?: string;
   ariaLabel: string;
 };
 
@@ -140,6 +142,10 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       el.className = cn(styles.pin, pin.attention && styles.attention);
       el.style.width = size;
       el.style.height = size;
+      if (pin.color) {
+        el.style.setProperty("--pin", pin.color);
+        el.dataset.colored = "";
+      }
       el.setAttribute("aria-pressed", String(pin.id === selectedId));
       el.textContent = String(pin.count);
       const name = document.createElement("span");

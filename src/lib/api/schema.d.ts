@@ -452,6 +452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/events/{eventId}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminEventController_setFeatured_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/events/{eventId}/cover": {
         parameters: {
             query?: never;
@@ -652,6 +668,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["PublicEventController_listEvents_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicEventController_featuredEvents_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicEventController_places_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2411,6 +2459,8 @@ export interface operations {
                             name: string;
                             /** @example Jalan Stadium, Kuantan, Pahang */
                             publicAddress: string;
+                            /** @example Kuantan */
+                            area: string | null;
                             latitude: number;
                             longitude: number;
                         }[];
@@ -2446,6 +2496,8 @@ export interface operations {
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
                             coverUrl: string | null;
+                            /** Format: date-time */
+                            featuredAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
                             pendingLead: {
@@ -2506,6 +2558,8 @@ export interface operations {
                         /** @enum {string} */
                         status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
                         coverUrl: string | null;
+                        /** Format: date-time */
+                        featuredAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -2610,6 +2664,81 @@ export interface operations {
                 content?: never;
             };
             /** @description The event is not awaiting its lead, or already has a pending lead invitation */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminEventController_setFeatured_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example true */
+                    featured: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        description: string | null;
+                        /** @enum {string} */
+                        status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                        coverUrl: string | null;
+                        /** Format: date-time */
+                        featuredAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a SYSTEM_ADMIN, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is awaiting its lead or closed, or five events are already featured */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2753,6 +2882,8 @@ export interface operations {
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
                             coverUrl: string | null;
+                            /** Format: date-time */
+                            featuredAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -3212,6 +3343,7 @@ export interface operations {
                             id: string;
                             name: string;
                             publicAddress: string;
+                            area: string | null;
                             latitude: number;
                             longitude: number;
                         };
@@ -3340,6 +3472,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                area: string | null;
                                 latitude: number;
                                 longitude: number;
                             };
@@ -3441,6 +3574,7 @@ export interface operations {
                             id: string;
                             name: string;
                             publicAddress: string;
+                            area: string | null;
                             latitude: number;
                             longitude: number;
                         };
@@ -3554,6 +3688,7 @@ export interface operations {
                             id: string;
                             name: string;
                             publicAddress: string;
+                            area: string | null;
                             latitude: number;
                             longitude: number;
                         };
@@ -3874,6 +4009,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                area: string | null;
                                 latitude: number;
                                 longitude: number;
                             };
@@ -3959,6 +4095,9 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                status?: "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                categories?: string;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -3989,10 +4128,119 @@ export interface operations {
                                 logoUrl: string | null;
                             } | null;
                             requestCount: number;
+                            featured: boolean;
+                            areas: string[];
+                            placeCount: number;
+                            neededCategories: string[];
+                            itemCounts: {
+                                /** @description Items whose target is met */
+                                met: number;
+                                /** @description Open items with something committed or completed */
+                                underway: number;
+                                /** @description Open items with nothing committed yet */
+                                open: number;
+                            };
                         }[];
                         total: number;
                         limit: number;
                         offset: number;
+                        statusCounts: {
+                            ACTIVE: number;
+                            PAUSED_AWAITING_LEAD: number;
+                            RECOVERY: number;
+                            CLOSED: number;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    PublicEventController_featuredEvents_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        source: "FEATURED" | "NEWEST";
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            coverUrl: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            leadOrganization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                            requestCount: number;
+                            featured: boolean;
+                            areas: string[];
+                            placeCount: number;
+                            neededCategories: string[];
+                            itemCounts: {
+                                /** @description Items whose target is met */
+                                met: number;
+                                /** @description Open items with something committed or completed */
+                                underway: number;
+                                /** @description Open items with nothing committed yet */
+                                open: number;
+                            };
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    PublicEventController_places_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                area: string | null;
+                                latitude: number;
+                                longitude: number;
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            requestCount: number;
+                            openRequestCount: number;
+                            needsHelp: boolean;
+                            neededCategories: string[];
+                        }[];
                     };
                 };
             };
@@ -4054,6 +4302,7 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                area: string | null;
                                 latitude: number;
                                 longitude: number;
                             };

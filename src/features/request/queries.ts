@@ -18,6 +18,16 @@ export function usePublicEvents(params: ListPublicEventsParams) {
   return useQuery({ queryKey: queryKeys.request.publicEvents(params), queryFn: () => requestApi.listPublicEvents(params), placeholderData: keepPreviousData });
 }
 
+/** The home hero's events: featured ones, or the newest active ones. */
+export function useFeaturedEvents() {
+  return useQuery({ queryKey: queryKeys.request.featured(), queryFn: requestApi.getFeaturedEvents });
+}
+
+/** Places of active events, for the home map. */
+export function usePublicPlaces() {
+  return useQuery({ queryKey: queryKeys.request.places(), queryFn: requestApi.listPublicPlaces });
+}
+
 /** One public event with its organizations and every request's needs. */
 export function usePublicEvent(eventId: string) {
   return useQuery({ queryKey: queryKeys.request.publicEvent(eventId), queryFn: () => requestApi.getPublicEvent(eventId) });

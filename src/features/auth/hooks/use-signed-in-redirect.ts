@@ -3,11 +3,9 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "./use-auth";
 
-/** Where a signed-in account goes when no page was asked for: administrators to /admin, members to their workspace, everyone else to /. */
+/** Where a signed-in account goes when no page was asked for: administrators to /admin, everyone else to /home. */
 export function homeFor(account: Account) {
-  if (account.platformRole === "SYSTEM_ADMIN") return "/admin";
-  if (account.membership) return `/organizations/${account.membership.organizationId}/workspace`;
-  return "/"; // the universal home page, until a separate one exists
+  return account.platformRole === "SYSTEM_ADMIN" ? "/admin" : "/home";
 }
 
 const WORKSPACE = /^\/organizations\/([^/?#]+)\/workspace(?:[/?#]|$)/;
