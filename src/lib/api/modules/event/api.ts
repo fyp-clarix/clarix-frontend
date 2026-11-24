@@ -39,7 +39,7 @@ export async function getEvent(eventId: string): Promise<EventDetail> {
   return unwrap(await api.GET("/api/v1/events/{eventId}", { params: { path: { eventId } } }));
 }
 
-// The event's named lead only (ApiError 403 otherwise). Throws 400 for an unknown or unverified
+// A LEAD_COORDINATOR of the event's lead organization (ApiError 403 otherwise). Throws 400 for an unknown or unverified
 // organization, 409 if the event isn't active or the organization is already invited or taking part.
 export async function inviteParticipant(eventId: string, body: InviteOrganizationBody): Promise<Participation> {
   return unwrap(await api.POST("/api/v1/events/{eventId}/participants", { params: { path: { eventId } }, body }));

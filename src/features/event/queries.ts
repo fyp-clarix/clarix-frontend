@@ -54,7 +54,7 @@ export function useDeclineInvitation(orgId: string) {
   });
 }
 
-/** The named lead invites another verified organization. */
+/** A lead coordinator of the lead organization invites another verified organization. */
 export function useInviteParticipant(eventId: string) {
   const queryClient = useQueryClient();
   return useMutation({

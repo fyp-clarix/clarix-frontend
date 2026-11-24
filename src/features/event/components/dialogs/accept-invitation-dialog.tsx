@@ -86,7 +86,7 @@ export function AcceptInvitationDialog({ orgId, invitation, onClose, onSubmit }:
       description={
         shown &&
         (isLead
-          ? `You become the named lead of ${shown.event.title}, and it becomes active. You can then invite other organizations.`
+          ? `Your organization leads ${shown.event.title}, and it becomes active. Its lead coordinators can then invite other organizations.`
           : `Your organization joins ${shown.event.title}.`)
       }
       submitLabel={declared.length ? `Accept and declare ${declared.length}` : "Accept"}

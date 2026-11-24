@@ -3026,7 +3026,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not the event's named lead, or a bad Origin/CSRF token */
+            /** @description Not an active LEAD_COORDINATOR of the event's lead organization, or a bad Origin/CSRF token */
             403: {
                 headers: {
                     [name: string]: unknown;

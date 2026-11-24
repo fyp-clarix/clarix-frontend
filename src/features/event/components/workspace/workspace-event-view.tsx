@@ -18,13 +18,12 @@ import { InviteOrganizationDialog } from "../dialogs/invite-organization-dialog"
 const REQUESTER_ROLES: readonly MembershipRole[] = ["ORG_ADMIN", "LEAD_COORDINATOR", "COORDINATOR"];
 
 /**
- * Workspace → Events → one event. Its named lead can invite other organizations from here, and a
+ * Workspace → Events → one event. The lead organization's lead coordinators can invite other organizations from here, and a
  * requester role of an organization taking part can request for it. Convenience only; the backend decides.
  */
 export function WorkspaceEventView() {
   const { orgId, eventId } = useParams<{ orgId: string; eventId: string }>();
   const { account } = useAuth();
-  const accountId = account?.id ?? null;
   const role = account?.membership?.role;
   const invite = useInviteParticipant(eventId);
   const [inviting, setInviting] = useState<EventDetail | null>(null);
@@ -61,7 +60,7 @@ export function WorkspaceEventView() {
                   New request
                 </Link>
               )}
-              {canInviteParticipants(event, accountId) && (
+              {canInviteParticipants(event, account) && (
                 <Button className="h-10 rounded-sm px-4" onClick={() => setInviting(event)}>
                   <PlusIcon aria-hidden="true" />
                   Invite organization

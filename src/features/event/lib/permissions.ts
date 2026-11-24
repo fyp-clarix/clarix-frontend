@@ -1,4 +1,4 @@
-import type { EventDetail, MembershipRole, ParticipationRole } from "@/lib/api";
+import type { Account, EventDetail, MembershipRole, ParticipationRole } from "@/lib/api";
 
 // Convenience only: these hide controls, and the backend enforces every rule.
 
@@ -8,6 +8,8 @@ export const canAcceptInvitation = (memberRole: MembershipRole, invitationRole: 
 
 export const canDeclineInvitation = (memberRole: MembershipRole) => memberRole === "ORG_ADMIN" || memberRole === "LEAD_COORDINATOR";
 
-/** Only the account that accepted leadership can invite organizations, and only while the event is active. */
-export const canInviteParticipants = (event: EventDetail, accountId: string | null) =>
-  event.event.status === "ACTIVE" && accountId !== null && event.lead?.accountId === accountId;
+/** The lead organization acts through its role holders: any of its LEAD_COORDINATORs invites, while the event is active. */
+export const canInviteParticipants = (event: EventDetail, account: Account | null) =>
+  event.event.status === "ACTIVE" &&
+  account?.membership?.role === "LEAD_COORDINATOR" &&
+  account.membership.organizationId === event.lead?.organizationId;
