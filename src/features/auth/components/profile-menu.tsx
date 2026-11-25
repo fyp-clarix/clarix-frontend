@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { PlatformRole } from "@/lib/api";
-import { Building2Icon, CopyIcon, ExternalLinkIcon, HandHeartIcon, ImageIcon, LogOutIcon, ShieldIcon } from "lucide-react";
+import { Building2Icon, CopyIcon, ExternalLinkIcon, HandHeartIcon, ImageIcon, LogOutIcon, RouteIcon, ShieldIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -83,10 +83,16 @@ export function ProfileMenu() {
           </DropdownMenuItem>
           {/* The system admin doesn't submit requests */}
           {account.platformRole !== "SYSTEM_ADMIN" && (
-            <DropdownMenuItem render={<Link href="/requests" />}>
-              <HandHeartIcon />
-              My requests
-            </DropdownMenuItem>
+            <>
+              <DropdownMenuItem render={<Link href="/requests" />}>
+                <HandHeartIcon />
+                My requests
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/volunteer" />}>
+                <RouteIcon />
+                My missions
+              </DropdownMenuItem>
+            </>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuGroup>

@@ -3,11 +3,12 @@
 import { CategoryChip } from "@/components/display/category-chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParticipations } from "@/features/event/queries";
+import { useMyVolunteerAssignments } from "@/features/mission/queries/volunteer";
 import { useMyRequests } from "@/features/request/queries";
 import { progressShares } from "@/features/request/lib/progress";
 import type { Account, AidRequest } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { ArrowRightIcon, CheckIcon, HandCoinsIcon, InboxIcon, MailIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, HandCoinsIcon, HandHelpingIcon, InboxIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
 import { sectionTitle } from "../lib/event-colors";
 
@@ -34,12 +35,17 @@ function Ring({ percent }: { percent: number }) {
   );
 }
 
-/** Your own requests with how close each is, and for organization staff the invitations waiting for their organization. */
+/**
+ * Your own requests with how close each is, mission offers waiting for your answer, and for organization staff the
+ * invitations waiting for their organization.
+ */
 export function ActivityStrip({ account }: { account: Account }) {
   const membership = account.membership;
   const requests = useMyRequests({ page: 1, pageSize: 8 });
   const invitations = useParticipations(membership?.organizationId ?? "", { status: "PENDING", pageSize: 20 }, !!membership);
+  const offers = useMyVolunteerAssignments({ status: "OFFERED", pageSize: 20 });
   const pending = membership ? (invitations.data?.items ?? []) : [];
+  const offered = offers.data?.items ?? [];
   const items = requests.data?.items ?? [];
   const loading = requests.isLoading || (!!membership && invitations.isLoading);
 
@@ -70,7 +76,7 @@ export function ActivityStrip({ account }: { account: Account }) {
             Retry
           </button>
         </p>
-      ) : items.length === 0 && pending.length === 0 ? (
+      ) : items.length === 0 && pending.length === 0 && offered.length === 0 ? (
         <div className="grid justify-items-center gap-2 rounded-sm border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
           <InboxIcon className="size-6" aria-hidden="true" />
           <p className="font-medium text-foreground">You haven&apos;t asked for anything yet</p>
@@ -81,6 +87,19 @@ export function ActivityStrip({ account }: { account: Account }) {
         </div>
       ) : (
         <ul className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-1.5 sm:auto-cols-[minmax(15.5rem,1fr)]">
+          {offered.map((offer) => (
+            <li key={offer.id} className="contents">
+              <Link href="/volunteer" className={cn(card, "border-primary/50 transition-colors hover:border-primary")}>
+                <span className="grid size-11.5 place-items-center rounded-full bg-primary/15 text-primary">
+                  <HandHelpingIcon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold">Mission offer: {offer.mission.item.description}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">{offer.mission.request.location.name} · Answer in My missions</span>
+                </span>
+              </Link>
+            </li>
+          ))}
           {pending.map((invitation) => (
             <li key={invitation.id} className="contents">
               <Link href={`/organizations/${membership!.organizationId}/workspace/events`} className={cn(card, "border-primary/50 transition-colors hover:border-primary")}>

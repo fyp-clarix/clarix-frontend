@@ -2,7 +2,7 @@
 
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { SectionShell, type ShellSection } from "@/components/layout/section-shell";
-import { BoxesIcon, CalendarRangeIcon, HandHeartIcon, UsersIcon } from "lucide-react";
+import { BoxesIcon, CalendarRangeIcon, HandHeartIcon, RouteIcon, UsersIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useViewer } from "../../hooks/use-viewer";
@@ -17,6 +17,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     { href: `${base}/inventory`, label: "Inventory", icon: BoxesIcon, matchChildren: true },
     { href: `${base}/events`, label: "Events", icon: CalendarRangeIcon, matchChildren: true },
     { href: `${base}/requests`, label: "Requests", icon: HandHeartIcon },
+    { href: `${base}/missions`, label: "Missions", icon: RouteIcon },
   ];
 
   return (

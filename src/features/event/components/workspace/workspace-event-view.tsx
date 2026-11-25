@@ -9,8 +9,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { canInviteParticipants } from "../../lib/permissions";
-import { useInviteParticipant } from "../../queries";
+import { AllocationSection } from "@/features/mission/components/allocation/allocation-section";
+import { canAllocate, canInviteParticipants, leadsEvent } from "../../lib/permissions";
+import { useEventDetail, useInviteParticipant } from "../../queries";
 import { EventDetailView } from "../detail/event-detail-view";
 import { InviteOrganizationDialog } from "../dialogs/invite-organization-dialog";
 
@@ -26,6 +27,8 @@ export function WorkspaceEventView() {
   const { account } = useAuth();
   const role = account?.membership?.role;
   const invite = useInviteParticipant(eventId);
+  // Same cache entry EventDetailView reads, so this costs no second request.
+  const detail = useEventDetail(eventId);
   const [inviting, setInviting] = useState<EventDetail | null>(null);
 
   // Already invited or taking part can't be invited again; declined ones can.
@@ -70,6 +73,11 @@ export function WorkspaceEventView() {
           );
         }}
       />
+      {detail.data && leadsEvent(detail.data, orgId) && detail.data.event.status !== "AWAITING_LEAD" && (
+        <div className="mt-10">
+          <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} />
+        </div>
+      )}
       <InviteOrganizationDialog
         open={inviting !== null}
         title="Invite an organization"

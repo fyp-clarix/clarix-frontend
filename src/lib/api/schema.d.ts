@@ -740,6 +740,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/events/{eventId}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventAssignmentController_list_v1"];
+        put?: never;
+        post: operations["EventAssignmentController_propose_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/events/{eventId}/assignments/{assignmentId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EventAssignmentController_withdraw_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/event-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OwnerEventAssignmentController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/event-assignments/{assignmentId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OwnerEventAssignmentController_accept_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/event-assignments/{assignmentId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OwnerEventAssignmentController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{missionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MissionController_getMission_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{missionId}/completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MissionController_complete_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{missionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MissionController_cancel_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/missions/{missionId}/proofs/{proofId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MissionController_getProof_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationMissionController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/missions/{missionId}/volunteers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizationMissionController_offer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/events/{eventId}/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventMissionController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{requestId}/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RequestMissionController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteer-assignments/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VolunteerAssignmentController_listMine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteer-assignments/{offerId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VolunteerAssignmentController_accept_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/volunteer-assignments/{offerId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VolunteerAssignmentController_decline_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3389,6 +3645,12 @@ export interface operations {
                                 /** @example 100.5 */
                                 availableQuantity: string;
                             };
+                            proof: {
+                                completedPortions: number;
+                                photoCount: number;
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            };
                         }[];
                         /** Format: date-time */
                         createdAt: string;
@@ -3518,6 +3780,12 @@ export interface operations {
                                     /** @example 100.5 */
                                     availableQuantity: string;
                                 };
+                                proof: {
+                                    completedPortions: number;
+                                    photoCount: number;
+                                    /** @enum {string} */
+                                    label: "contributor-submitted";
+                                };
                             }[];
                             /** Format: date-time */
                             createdAt: string;
@@ -3619,6 +3887,12 @@ export interface operations {
                                 committedQuantity: string;
                                 /** @example 100.5 */
                                 availableQuantity: string;
+                            };
+                            proof: {
+                                completedPortions: number;
+                                photoCount: number;
+                                /** @enum {string} */
+                                label: "contributor-submitted";
                             };
                         }[];
                         /** Format: date-time */
@@ -3734,6 +4008,12 @@ export interface operations {
                                 /** @example 100.5 */
                                 availableQuantity: string;
                             };
+                            proof: {
+                                completedPortions: number;
+                                photoCount: number;
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            };
                         }[];
                         /** Format: date-time */
                         createdAt: string;
@@ -3834,6 +4114,12 @@ export interface operations {
                             /** @example 100.5 */
                             availableQuantity: string;
                         };
+                        proof: {
+                            completedPortions: number;
+                            photoCount: number;
+                            /** @enum {string} */
+                            label: "contributor-submitted";
+                        };
                     };
                 };
             };
@@ -3927,6 +4213,12 @@ export interface operations {
                             committedQuantity: string;
                             /** @example 100.5 */
                             availableQuantity: string;
+                        };
+                        proof: {
+                            completedPortions: number;
+                            photoCount: number;
+                            /** @enum {string} */
+                            label: "contributor-submitted";
                         };
                     };
                 };
@@ -4054,6 +4346,12 @@ export interface operations {
                                     committedQuantity: string;
                                     /** @example 100.5 */
                                     availableQuantity: string;
+                                };
+                                proof: {
+                                    completedPortions: number;
+                                    photoCount: number;
+                                    /** @enum {string} */
+                                    label: "contributor-submitted";
                                 };
                             }[];
                             /** Format: date-time */
@@ -4341,6 +4639,12 @@ export interface operations {
                                     /** @example 100.5 */
                                     availableQuantity: string;
                                 };
+                                proof: {
+                                    completedPortions: number;
+                                    photoCount: number;
+                                    /** @enum {string} */
+                                    label: "contributor-submitted";
+                                };
                             }[];
                             /** Format: date-time */
                             createdAt: string;
@@ -4377,6 +4681,2021 @@ export interface operations {
             };
             /** @description No such image */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventAssignmentController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+                /** @description The lead organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                            /** @example 120.5 */
+                            quantity: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                                unit: string;
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                                request: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                };
+                            };
+                            stock: {
+                                /** Format: uuid */
+                                contributionId: string;
+                                /** @example 120.5 */
+                                remainingQuantity: string;
+                                owner: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                };
+                                inventory: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    unit: string;
+                                    imageUrl: string | null;
+                                };
+                            };
+                            /** Format: uuid */
+                            missionId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            ownerDecidedAt: string | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified or not the event's lead, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization or event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventAssignmentController_propose_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                /** @description The lead organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    stockContributionId: string;
+                    /** Format: uuid */
+                    itemId: string;
+                    /** @example 50 */
+                    quantity: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                        /** @example 120.5 */
+                        quantity: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                        };
+                        stock: {
+                            /** Format: uuid */
+                            contributionId: string;
+                            /** @example 120.5 */
+                            remainingQuantity: string;
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            inventory: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                unit: string;
+                                imageUrl: string | null;
+                            };
+                        };
+                        /** Format: uuid */
+                        missionId: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        ownerDecidedAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid body; stock or item not in this event; stock no longer available; a funds item, a closed item, or a category or unit that does not match */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified or not the event's lead, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization or event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is not active, or the quantity is more than the item still needs or the stock has left */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventAssignmentController_withdraw_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                assignmentId: string;
+                /** @description The lead organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                        /** @example 120.5 */
+                        quantity: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                        };
+                        stock: {
+                            /** Format: uuid */
+                            contributionId: string;
+                            /** @example 120.5 */
+                            remainingQuantity: string;
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            inventory: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                unit: string;
+                                imageUrl: string | null;
+                            };
+                        };
+                        /** Format: uuid */
+                        missionId: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        ownerDecidedAt: string | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified or not the event's lead, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization or event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The event is not active, or the proposal was already decided or withdrawn */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerEventAssignmentController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The organization that owns the stock */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                            /** @example 120.5 */
+                            quantity: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                                unit: string;
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                                request: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                };
+                            };
+                            stock: {
+                                /** Format: uuid */
+                                contributionId: string;
+                                /** @example 120.5 */
+                                remainingQuantity: string;
+                                owner: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                };
+                                inventory: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    unit: string;
+                                    imageUrl: string | null;
+                                };
+                            };
+                            /** Format: uuid */
+                            missionId: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            ownerDecidedAt: string | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found, or a proposal for another organization’s stock */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerEventAssignmentController_accept_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+                /** @description The organization that owns the stock */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                        /** @example 120.5 */
+                        quantity: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                        };
+                        stock: {
+                            /** Format: uuid */
+                            contributionId: string;
+                            /** @example 120.5 */
+                            remainingQuantity: string;
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            inventory: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                unit: string;
+                                imageUrl: string | null;
+                            };
+                        };
+                        /** Format: uuid */
+                        missionId: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        ownerDecidedAt: string | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found, or a proposal for another organization’s stock */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided or withdrawn, the event is not active, the item is no longer open, or the item no longer needs this much or the stock has run short */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerEventAssignmentController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignmentId: string;
+                /** @description The organization that owns the stock */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PROPOSED" | "OWNER_ACCEPTED" | "OWNER_REJECTED" | "CANCELLED";
+                        /** @example 120.5 */
+                        quantity: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                        };
+                        stock: {
+                            /** Format: uuid */
+                            contributionId: string;
+                            /** @example 120.5 */
+                            remainingQuantity: string;
+                            owner: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            inventory: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                unit: string;
+                                imageUrl: string | null;
+                            };
+                        };
+                        /** Format: uuid */
+                        missionId: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        ownerDecidedAt: string | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found, or a proposal for another organization’s stock */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided or withdrawn */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MissionController_getMission_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                missionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                        /** Format: uuid */
+                        eventId: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        contributor: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                        };
+                        commitment: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                            /** @example 120.5 */
+                            acceptedQuantity: string;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            cancellationReason: string | null;
+                        };
+                        /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                        volunteerCap: number | null;
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                        };
+                        request: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                            };
+                        };
+                        volunteers: {
+                            /**
+                             * Format: uuid
+                             * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                             */
+                            id: string;
+                            /** Format: uuid */
+                            membershipId: string;
+                            displayName: string;
+                            avatarUrl: string | null;
+                            /** @enum {string} */
+                            status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            /** Format: date-time */
+                            offeredAt: string;
+                            /** Format: date-time */
+                            acceptedAt: string | null;
+                        }[];
+                        completion: {
+                            /** Format: date-time */
+                            submittedAt: string;
+                            /** @example 120.5 */
+                            claimedQuantity: string;
+                            photoCount: number;
+                            photos: {
+                                /** Format: uuid */
+                                id: string;
+                                url: string;
+                            }[];
+                            /** @enum {string} */
+                            label: "contributor-submitted";
+                        } | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        viewer: {
+                            canSeePhotos: boolean;
+                            canCancel: boolean;
+                            /** @description May offer the mission to its own volunteers */
+                            canOffer: boolean;
+                            /** @description An accepted volunteer of a mission in progress */
+                            canComplete: boolean;
+                            myOffer: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Mission not found, or not linked to you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MissionController_complete_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                missionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @description 1–5 JPEG, PNG or WebP images, each at most 5 MB */
+                    photos: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                        /** Format: uuid */
+                        eventId: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        contributor: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                        };
+                        commitment: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                            /** @example 120.5 */
+                            acceptedQuantity: string;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            cancellationReason: string | null;
+                        };
+                        /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                        volunteerCap: number | null;
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                        };
+                        request: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                            };
+                        };
+                        volunteers: {
+                            /**
+                             * Format: uuid
+                             * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                             */
+                            id: string;
+                            /** Format: uuid */
+                            membershipId: string;
+                            displayName: string;
+                            avatarUrl: string | null;
+                            /** @enum {string} */
+                            status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            /** Format: date-time */
+                            offeredAt: string;
+                            /** Format: date-time */
+                            acceptedAt: string | null;
+                        }[];
+                        completion: {
+                            /** Format: date-time */
+                            submittedAt: string;
+                            /** @example 120.5 */
+                            claimedQuantity: string;
+                            photoCount: number;
+                            photos: {
+                                /** Format: uuid */
+                                id: string;
+                                url: string;
+                            }[];
+                            /** @enum {string} */
+                            label: "contributor-submitted";
+                        } | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        viewer: {
+                            canSeePhotos: boolean;
+                            canCancel: boolean;
+                            /** @description May offer the mission to its own volunteers */
+                            canOffer: boolean;
+                            /** @description An accepted volunteer of a mission in progress */
+                            canComplete: boolean;
+                            myOffer: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description No image, more than 5 files, or a file that is not a JPEG, PNG or WebP image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of the mission's accepted volunteers, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Mission not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The mission is not in progress, or the portion was already completed or cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MissionController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                missionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example The road to the relief point is closed by flooding. */
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                        /** Format: uuid */
+                        eventId: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        contributor: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                        };
+                        commitment: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                            /** @example 120.5 */
+                            acceptedQuantity: string;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            cancellationReason: string | null;
+                        };
+                        /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                        volunteerCap: number | null;
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                        };
+                        request: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                            };
+                        };
+                        volunteers: {
+                            /**
+                             * Format: uuid
+                             * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                             */
+                            id: string;
+                            /** Format: uuid */
+                            membershipId: string;
+                            displayName: string;
+                            avatarUrl: string | null;
+                            /** @enum {string} */
+                            status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            /** Format: date-time */
+                            offeredAt: string;
+                            /** Format: date-time */
+                            acceptedAt: string | null;
+                        }[];
+                        completion: {
+                            /** Format: date-time */
+                            submittedAt: string;
+                            /** @example 120.5 */
+                            claimedQuantity: string;
+                            photoCount: number;
+                            photos: {
+                                /** Format: uuid */
+                                id: string;
+                                url: string;
+                            }[];
+                            /** @enum {string} */
+                            label: "contributor-submitted";
+                        } | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        viewer: {
+                            canSeePhotos: boolean;
+                            canCancel: boolean;
+                            /** @description May offer the mission to its own volunteers */
+                            canOffer: boolean;
+                            /** @description An accepted volunteer of a mission in progress */
+                            canComplete: boolean;
+                            myOffer: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid body: a reason of 1–1000 characters is required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the requester, a lead coordinator of the event lead, or a coordinator of the contributing organization; or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Mission not found, or not linked to you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The portion was already completed or cancelled */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MissionController_getProof_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                missionId: string;
+                proofId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proof photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Proof not found, or you may not see it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationMissionController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The contributing organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                            /** Format: uuid */
+                            eventId: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            contributor: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            commitment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                                /** @example 120.5 */
+                                acceptedQuantity: string;
+                                /** Format: date-time */
+                                cancelledAt: string | null;
+                                cancellationReason: string | null;
+                            };
+                            /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                            volunteerCap: number | null;
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                                unit: string;
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                location: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    publicAddress: string;
+                                };
+                            };
+                            volunteers: {
+                                /**
+                                 * Format: uuid
+                                 * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                                 */
+                                id: string;
+                                /** Format: uuid */
+                                membershipId: string;
+                                displayName: string;
+                                avatarUrl: string | null;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                                /** Format: date-time */
+                                offeredAt: string;
+                                /** Format: date-time */
+                                acceptedAt: string | null;
+                            }[];
+                            completion: {
+                                /** Format: date-time */
+                                submittedAt: string;
+                                /** @example 120.5 */
+                                claimedQuantity: string;
+                                photoCount: number;
+                                photos: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                }[];
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            viewer: {
+                                canSeePhotos: boolean;
+                                canCancel: boolean;
+                                /** @description May offer the mission to its own volunteers */
+                                canOffer: boolean;
+                                /** @description An accepted volunteer of a mission in progress */
+                                canComplete: boolean;
+                                myOffer: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                                } | null;
+                            };
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found, or a mission of another organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationMissionController_offer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                missionId: string;
+                /** @description The contributing organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    membershipId: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                        /** Format: uuid */
+                        eventId: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        };
+                        contributor: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                        };
+                        commitment: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                            /** @example 120.5 */
+                            acceptedQuantity: string;
+                            /** Format: date-time */
+                            cancelledAt: string | null;
+                            cancellationReason: string | null;
+                        };
+                        /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                        volunteerCap: number | null;
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            unit: string;
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                        };
+                        request: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                            };
+                        };
+                        volunteers: {
+                            /**
+                             * Format: uuid
+                             * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                             */
+                            id: string;
+                            /** Format: uuid */
+                            membershipId: string;
+                            displayName: string;
+                            avatarUrl: string | null;
+                            /** @enum {string} */
+                            status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            /** Format: date-time */
+                            offeredAt: string;
+                            /** Format: date-time */
+                            acceptedAt: string | null;
+                        }[];
+                        completion: {
+                            /** Format: date-time */
+                            submittedAt: string;
+                            /** @example 120.5 */
+                            claimedQuantity: string;
+                            photoCount: number;
+                            photos: {
+                                /** Format: uuid */
+                                id: string;
+                                url: string;
+                            }[];
+                            /** @enum {string} */
+                            label: "contributor-submitted";
+                        } | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        completedAt: string | null;
+                        viewer: {
+                            canSeePhotos: boolean;
+                            canCancel: boolean;
+                            /** @description May offer the mission to its own volunteers */
+                            canOffer: boolean;
+                            /** @description An accepted volunteer of a mission in progress */
+                            canComplete: boolean;
+                            myOffer: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid body, or not an active, volunteer-enabled member of this organization */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found, or a mission of another organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The mission is not open, the member was already offered it, or it already has all the volunteers it needs */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventMissionController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+                /** @description The lead organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                            /** Format: uuid */
+                            eventId: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            contributor: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            commitment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                                /** @example 120.5 */
+                                acceptedQuantity: string;
+                                /** Format: date-time */
+                                cancelledAt: string | null;
+                                cancellationReason: string | null;
+                            };
+                            /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                            volunteerCap: number | null;
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                                unit: string;
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                location: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    publicAddress: string;
+                                };
+                            };
+                            volunteers: {
+                                /**
+                                 * Format: uuid
+                                 * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                                 */
+                                id: string;
+                                /** Format: uuid */
+                                membershipId: string;
+                                displayName: string;
+                                avatarUrl: string | null;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                                /** Format: date-time */
+                                offeredAt: string;
+                                /** Format: date-time */
+                                acceptedAt: string | null;
+                            }[];
+                            completion: {
+                                /** Format: date-time */
+                                submittedAt: string;
+                                /** @example 120.5 */
+                                claimedQuantity: string;
+                                photoCount: number;
+                                photos: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                }[];
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            viewer: {
+                                canSeePhotos: boolean;
+                                canCancel: boolean;
+                                /** @description May offer the mission to its own volunteers */
+                                canOffer: boolean;
+                                /** @description An accepted volunteer of a mission in progress */
+                                canComplete: boolean;
+                                myOffer: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                                } | null;
+                            };
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member, organization not verified, or not the event's lead organization */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization or event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestMissionController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                            /** Format: uuid */
+                            eventId: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            contributor: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            commitment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "COMPLETED" | "CANCELLED";
+                                /** @example 120.5 */
+                                acceptedQuantity: string;
+                                /** Format: date-time */
+                                cancelledAt: string | null;
+                                cancellationReason: string | null;
+                            };
+                            /** @description Most volunteers who may accept: the head count of a "person" service portion; null means no limit */
+                            volunteerCap: number | null;
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                                unit: string;
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                location: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    publicAddress: string;
+                                };
+                            };
+                            volunteers: {
+                                /**
+                                 * Format: uuid
+                                 * @description Volunteer assignment id, used in /volunteer-assignments/{id} routes
+                                 */
+                                id: string;
+                                /** Format: uuid */
+                                membershipId: string;
+                                displayName: string;
+                                avatarUrl: string | null;
+                                /** @enum {string} */
+                                status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                                /** Format: date-time */
+                                offeredAt: string;
+                                /** Format: date-time */
+                                acceptedAt: string | null;
+                            }[];
+                            completion: {
+                                /** Format: date-time */
+                                submittedAt: string;
+                                /** @example 120.5 */
+                                claimedQuantity: string;
+                                photoCount: number;
+                                photos: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                }[];
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            completedAt: string | null;
+                            viewer: {
+                                canSeePhotos: boolean;
+                                canCancel: boolean;
+                                /** @description May offer the mission to its own volunteers */
+                                canOffer: boolean;
+                                /** @description An accepted volunteer of a mission in progress */
+                                canComplete: boolean;
+                                myOffer: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                                } | null;
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request not found, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolunteerAssignmentController_listMine_v1: {
+        parameters: {
+            query?: {
+                status?: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                            /** Format: date-time */
+                            offeredAt: string;
+                            /** Format: date-time */
+                            acceptedAt: string | null;
+                            mission: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                                /** @example 120.5 */
+                                quantity: string;
+                                item: {
+                                    description: string;
+                                    unit: string;
+                                };
+                                request: {
+                                    title: string;
+                                    location: {
+                                        name: string;
+                                        publicAddress: string;
+                                    };
+                                };
+                                event: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                };
+                            };
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolunteerAssignmentController_accept_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                        /** Format: date-time */
+                        offeredAt: string;
+                        /** Format: date-time */
+                        acceptedAt: string | null;
+                        mission: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                            /** @example 120.5 */
+                            quantity: string;
+                            item: {
+                                description: string;
+                                unit: string;
+                            };
+                            request: {
+                                title: string;
+                                location: {
+                                    name: string;
+                                    publicAddress: string;
+                                };
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Offer not found, not yours, or your membership is no longer active */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already answered, the mission is no longer open, or it already has all the volunteers it needs */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VolunteerAssignmentController_decline_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
+                        /** Format: date-time */
+                        offeredAt: string;
+                        /** Format: date-time */
+                        acceptedAt: string | null;
+                        mission: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+                            /** @example 120.5 */
+                            quantity: string;
+                            item: {
+                                description: string;
+                                unit: string;
+                            };
+                            request: {
+                                title: string;
+                                location: {
+                                    name: string;
+                                    publicAddress: string;
+                                };
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Offer not found, not yours, or your membership is no longer active */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already answered, or the mission is no longer open */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

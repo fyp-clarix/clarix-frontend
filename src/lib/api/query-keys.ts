@@ -4,6 +4,9 @@ import type { ListInventoryParams } from "./modules/inventory/types";
 import type { ListMembersParams } from "./modules/membership/types";
 import type { ListPublicEventsParams, ListRequestsParams } from "./modules/request/types";
 import type { ListApplicationsParams, ListOrganizationsParams } from "./modules/organization/types";
+import type { ListEventAssignmentsParams } from "./modules/event-assignment/types";
+import type { ListMissionsParams } from "./modules/mission/types";
+import type { ListMyVolunteerAssignmentsParams } from "./modules/volunteer-assignment/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -52,6 +55,25 @@ export const queryKeys = {
     publicEvent: (eventId: string) => [...queryKeys.request.all, "public-event", eventId] as const,
     featured: () => [...queryKeys.request.all, "featured"] as const,
     places: () => [...queryKeys.request.all, "places"] as const,
+  },
+  // Proposals of event stock: the lead's list per event and the owner's list across events.
+  eventAssignment: {
+    all: (orgId: string) => ["eventAssignment", orgId] as const,
+    event: (orgId: string, eventId: string, params: ListEventAssignmentsParams = {}) => [...queryKeys.eventAssignment.all(orgId), "event", eventId, params] as const,
+    owner: (orgId: string, params: ListEventAssignmentsParams = {}) => [...queryKeys.eventAssignment.all(orgId), "owner", params] as const,
+  },
+  // One group, so any mission change refreshes the mission page, the workspace lists and the request's portions together.
+  mission: {
+    all: ["mission"] as const,
+    detail: (missionId: string) => [...queryKeys.mission.all, "detail", missionId] as const,
+    organization: (orgId: string, params: ListMissionsParams = {}) => [...queryKeys.mission.all, "organization", orgId, params] as const,
+    event: (orgId: string, eventId: string, params: ListMissionsParams = {}) => [...queryKeys.mission.all, "event", orgId, eventId, params] as const,
+    request: (requestId: string) => [...queryKeys.mission.all, "request", requestId] as const,
+  },
+  // The signed-in account's own offers.
+  volunteer: {
+    all: ["volunteer"] as const,
+    mine: (params: ListMyVolunteerAssignmentsParams = {}) => [...queryKeys.volunteer.all, "mine", params] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

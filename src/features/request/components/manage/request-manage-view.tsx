@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { StatusLabel } from "@/features/event/components/status-label";
+import { RequestPortions } from "@/features/mission/components/missions/request-portions";
 import { ApiError, type AddItemBody, type RequestItem, type UpdateItemBody, type UpdateRequestBody } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
 import { LockIcon, MapPinIcon, PencilIcon, PlusIcon } from "lucide-react";
@@ -156,7 +157,9 @@ export function RequestManageView() {
                   </Button>
                 )
               }
-            />
+            >
+              {item.type !== "FUNDS" && <RequestPortions requestId={requestId} itemId={item.id} />}
+            </ItemRow>
           ))}
         </ul>
       </section>

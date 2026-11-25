@@ -8,6 +8,12 @@ export const canAcceptInvitation = (memberRole: MembershipRole, invitationRole: 
 
 export const canDeclineInvitation = (memberRole: MembershipRole) => memberRole === "ORG_ADMIN" || memberRole === "LEAD_COORDINATOR";
 
+/** The viewing organization leads this event: its members see the allocation area. */
+export const leadsEvent = (event: EventDetail, orgId: string) => event.lead?.organizationId === orgId;
+
+/** Any LEAD_COORDINATOR of the lead organization allocates stock and withdraws proposals, while the event is active. */
+export const canAllocate = (event: EventDetail, account: Account | null) => canInviteParticipants(event, account);
+
 /** The lead organization acts through its role holders: any of its LEAD_COORDINATORs invites, while the event is active. */
 export const canInviteParticipants = (event: EventDetail, account: Account | null) =>
   event.event.status === "ACTIVE" &&

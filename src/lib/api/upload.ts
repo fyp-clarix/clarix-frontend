@@ -12,6 +12,18 @@ export function imageBody(file: File) {
   };
 }
 
+// The same for a route that takes several files under one field (POST /missions/{id}/completion: "photos").
+export function imagesBody(files: File[], field = "photos") {
+  return {
+    body: { [field]: files as unknown as string[] } as { photos: string[] },
+    bodySerializer: () => {
+      const form = new FormData();
+      for (const file of files) form.append(field, file);
+      return form;
+    },
+  };
+}
+
 /** What an upload returns: the new picture's public URL. */
 export type UploadedImage = { url: string };
 
