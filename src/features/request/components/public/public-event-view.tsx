@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusLabel } from "@/features/event/components/status-label";
 import { EVENT_STATUS } from "@/features/event/constants";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { DonateButton } from "@/features/donation/components/donate-button";
 import { TYPE_LABEL } from "@/features/organization/constants";
 import { ApiError, type PublicRequest } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
@@ -240,7 +241,7 @@ export function PublicEventView() {
                 </div>
                 <ul className="divide-y divide-border border-t border-border pt-3">
                   {request.items.map((item) => (
-                    <ItemRow key={item.id} item={item} />
+                    <ItemRow key={item.id} item={item} action={<DonateButton request={request} item={item} eventStatus={event.status} />} />
                   ))}
                 </ul>
               </li>

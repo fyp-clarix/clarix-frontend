@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { PlatformRole } from "@/lib/api";
-import { Building2Icon, CopyIcon, ExternalLinkIcon, HandHeartIcon, ImageIcon, LogOutIcon, RouteIcon, ShieldIcon } from "lucide-react";
+import { Building2Icon, CopyIcon, ExternalLinkIcon, HandHeartIcon, ImageIcon, LogOutIcon, RouteIcon, ShieldIcon, WalletIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -100,6 +100,13 @@ export function ProfileMenu() {
               <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">Wallet · Sepolia testnet</span>
               <span className="font-mono text-xs break-all text-foreground select-all">{wallet}</span>
             </DropdownMenuLabel>
+            {/* The system admin has no wallet page: the backend refuses it the on-ramp, off-ramp and donating */}
+            {account.platformRole !== "SYSTEM_ADMIN" && (
+              <DropdownMenuItem render={<Link href="/wallet" />}>
+                <WalletIcon />
+                Wallet
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={copyWallet}>
               <CopyIcon />
               Copy address

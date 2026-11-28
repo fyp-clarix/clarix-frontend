@@ -3,10 +3,12 @@
 import { CategoryChip } from "@/components/display/category-chip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParticipations } from "@/features/event/queries";
+import { useMyDonations } from "@/features/donation/queries";
 import { useMyVolunteerAssignments } from "@/features/mission/queries/volunteer";
 import { useMyRequests } from "@/features/request/queries";
 import { progressShares } from "@/features/request/lib/progress";
 import type { Account, AidRequest } from "@/lib/api";
+import { formatAmount } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import { ArrowRightIcon, CheckIcon, HandCoinsIcon, HandHelpingIcon, InboxIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
@@ -44,6 +46,8 @@ export function ActivityStrip({ account }: { account: Account }) {
   const requests = useMyRequests({ page: 1, pageSize: 8 });
   const invitations = useParticipations(membership?.organizationId ?? "", { status: "PENDING", pageSize: 20 }, !!membership);
   const offers = useMyVolunteerAssignments({ status: "OFFERED", pageSize: 20 });
+  const donations = useMyDonations({ pageSize: 3 });
+  const given = donations.data?.items ?? [];
   const pending = membership ? (invitations.data?.items ?? []) : [];
   const offered = offers.data?.items ?? [];
   const items = requests.data?.items ?? [];
@@ -76,7 +80,7 @@ export function ActivityStrip({ account }: { account: Account }) {
             Retry
           </button>
         </p>
-      ) : items.length === 0 && pending.length === 0 && offered.length === 0 ? (
+      ) : items.length === 0 && pending.length === 0 && offered.length === 0 && given.length === 0 ? (
         <div className="grid justify-items-center gap-2 rounded-sm border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
           <InboxIcon className="size-6" aria-hidden="true" />
           <p className="font-medium text-foreground">You haven&apos;t asked for anything yet</p>
@@ -129,15 +133,34 @@ export function ActivityStrip({ account }: { account: Account }) {
               </Link>
             </li>
           ))}
-          <li className={cn(card, "border-dashed bg-transparent text-muted-foreground")}>
-            <span className="grid size-11.5 place-items-center rounded-full border border-dashed border-border">
-              <HandCoinsIcon className="size-4.5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 text-sm">
-              <span className="block font-semibold text-foreground">Your donations</span>
-              <span className="text-xs">Show here once giving opens.</span>
-            </span>
-          </li>
+          {given.length > 0 && (
+            <li className="contents">
+              <Link href="/wallet" className={cn(card, "transition-colors hover:border-foreground/40")}>
+                <span className="grid size-11.5 place-items-center rounded-full bg-chart-2/15 text-chart-2">
+                  <HandCoinsIcon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">Your donations · {donations.data?.total}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">See them all in your wallet</span>
+                </span>
+              </Link>
+            </li>
+          )}
+          {given.map((donation) => (
+            <li key={donation.id} className="contents">
+              <Link href={`/requests/${donation.item.request.id}`} className={cn(card, "transition-colors hover:border-foreground/40")}>
+                <span className="grid size-11.5 place-items-center rounded-full bg-secondary text-muted-foreground">
+                  <HandCoinsIcon className="size-4.5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="line-clamp-2 text-sm leading-snug font-semibold">{donation.item.description}</span>
+                  <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                    {formatAmount(donation.tokenAmount)} TRNSK · {donation.status === "CONFIRMED" ? "Received" : donation.status === "PENDING" ? "Confirming on Sepolia" : "Failed"}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
     </section>

@@ -1,3 +1,4 @@
+import { Receipts } from "@/features/donation/components/receipts";
 import { CategoryChip } from "@/features/organization/components/inventory/stock-parts";
 import type { PublicRequestItem } from "@/lib/api";
 import { plural } from "@/lib/quantity";
@@ -7,8 +8,9 @@ import { ITEM_TYPE_LABEL } from "../constants";
 import { ItemProgress } from "./item-progress";
 
 /**
- * One requested item: its category, what is needed, its progress, and whether proof is attached (a count only; the
- * photos stay on the mission page). The managing view adds an action and the item's portions below.
+ * One requested item: its category, what is needed, its progress, whether proof is attached (a count only; the photos
+ * stay on the mission page) and, for funds, the donations received. Callers add an action (Edit, Donate) and the item's
+ * portions below.
  */
 export function ItemRow({ item, action, children }: { item: PublicRequestItem; action?: ReactNode; children?: ReactNode }) {
   return (
@@ -32,6 +34,7 @@ export function ItemRow({ item, action, children }: { item: PublicRequestItem; a
           <span className="rounded-full border border-dashed border-border px-2 font-mono text-[10.5px] text-muted-foreground">{item.proof.label}</span>
         </p>
       )}
+      {item.type === "FUNDS" && <Receipts receipts={item.receipts} />}
       {children}
     </li>
   );

@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wallets/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WalletController_getMine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationWalletController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/{orgId}/members": {
         parameters: {
             query?: never;
@@ -996,6 +1028,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/requests/{requestId}/items/{itemId}/donations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RequestDonationController_donate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/donations/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DonationController_listMine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/donations/{donationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DonationController_getMine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallets/me/on-ramp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WalletRampController_startOnRamp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallets/me/off-ramp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WalletRampController_startOffRamp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/wallet/off-ramp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizationWalletRampController_startOffRamp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/provider-orders/{orderId}/deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProviderOrderController_sendDeposit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1565,6 +1709,232 @@ export interface operations {
             };
             /** @description Account is not SUSPENDED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WalletController_getMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        owner: {
+                            /** @enum {string} */
+                            type: "ACCOUNT";
+                        } | {
+                            /** @enum {string} */
+                            type: "ORGANIZATION";
+                            /** Format: uuid */
+                            organizationId: string;
+                        };
+                        address: string;
+                        /** @enum {string} */
+                        network: "SEPOLIA";
+                        balances: {
+                            /** @example 150.5 */
+                            trnsk: string;
+                            /** @example 150.5 */
+                            eth: string;
+                        };
+                        transfers: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            direction: "IN" | "OUT";
+                            counterpartyAddress: string;
+                            /** @example 150.5 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED";
+                            chainTxHash: string | null;
+                            donation: {
+                                /** Format: uuid */
+                                itemId: string;
+                                itemDescription: string;
+                                /** Format: uuid */
+                                requestId: string;
+                                requestTitle: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
+                        }[];
+                        providerOrders: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            purpose: "ON_RAMP" | "OFF_RAMP";
+                            /** @enum {string} */
+                            mode: "SANDBOX" | "SIMULATED_FALLBACK";
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                            providerStatus: string | null;
+                            /** @example 700.00 */
+                            fiatAmount: string | null;
+                            fiatCurrency: string;
+                            /** @example 150.5 */
+                            tokenAmount: string | null;
+                            depositTxHash: string | null;
+                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
+                            depositReady: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account has no wallet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The Sepolia network is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationWalletController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        owner: {
+                            /** @enum {string} */
+                            type: "ACCOUNT";
+                        } | {
+                            /** @enum {string} */
+                            type: "ORGANIZATION";
+                            /** Format: uuid */
+                            organizationId: string;
+                        };
+                        address: string;
+                        /** @enum {string} */
+                        network: "SEPOLIA";
+                        balances: {
+                            /** @example 150.5 */
+                            trnsk: string;
+                            /** @example 150.5 */
+                            eth: string;
+                        };
+                        transfers: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            direction: "IN" | "OUT";
+                            counterpartyAddress: string;
+                            /** @example 150.5 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED";
+                            chainTxHash: string | null;
+                            donation: {
+                                /** Format: uuid */
+                                itemId: string;
+                                itemDescription: string;
+                                /** Format: uuid */
+                                requestId: string;
+                                requestTitle: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
+                        }[];
+                        providerOrders: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            purpose: "ON_RAMP" | "OFF_RAMP";
+                            /** @enum {string} */
+                            mode: "SANDBOX" | "SIMULATED_FALLBACK";
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                            providerStatus: string | null;
+                            /** @example 700.00 */
+                            fiatAmount: string | null;
+                            fiatCurrency: string;
+                            /** @example 150.5 */
+                            tokenAmount: string | null;
+                            depositTxHash: string | null;
+                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
+                            depositReady: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active ORG_ADMIN or LEAD_COORDINATOR, or organization not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found, or it has no wallet yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The Sepolia network is unreachable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3651,6 +4021,17 @@ export interface operations {
                                 /** @enum {string} */
                                 label: "contributor-submitted";
                             };
+                            receipts: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example 150 */
+                                tokenAmount: string;
+                                /** @enum {string} */
+                                network: "SEPOLIA";
+                                chainTxHash: string;
+                                /** Format: date-time */
+                                confirmedAt: string;
+                            }[];
                         }[];
                         /** Format: date-time */
                         createdAt: string;
@@ -3786,6 +4167,17 @@ export interface operations {
                                     /** @enum {string} */
                                     label: "contributor-submitted";
                                 };
+                                receipts: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @example 150 */
+                                    tokenAmount: string;
+                                    /** @enum {string} */
+                                    network: "SEPOLIA";
+                                    chainTxHash: string;
+                                    /** Format: date-time */
+                                    confirmedAt: string;
+                                }[];
                             }[];
                             /** Format: date-time */
                             createdAt: string;
@@ -3894,6 +4286,17 @@ export interface operations {
                                 /** @enum {string} */
                                 label: "contributor-submitted";
                             };
+                            receipts: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example 150 */
+                                tokenAmount: string;
+                                /** @enum {string} */
+                                network: "SEPOLIA";
+                                chainTxHash: string;
+                                /** Format: date-time */
+                                confirmedAt: string;
+                            }[];
                         }[];
                         /** Format: date-time */
                         createdAt: string;
@@ -4014,6 +4417,17 @@ export interface operations {
                                 /** @enum {string} */
                                 label: "contributor-submitted";
                             };
+                            receipts: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example 150 */
+                                tokenAmount: string;
+                                /** @enum {string} */
+                                network: "SEPOLIA";
+                                chainTxHash: string;
+                                /** Format: date-time */
+                                confirmedAt: string;
+                            }[];
                         }[];
                         /** Format: date-time */
                         createdAt: string;
@@ -4120,6 +4534,17 @@ export interface operations {
                             /** @enum {string} */
                             label: "contributor-submitted";
                         };
+                        receipts: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @example 150 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            chainTxHash: string;
+                            /** Format: date-time */
+                            confirmedAt: string;
+                        }[];
                     };
                 };
             };
@@ -4220,6 +4645,17 @@ export interface operations {
                             /** @enum {string} */
                             label: "contributor-submitted";
                         };
+                        receipts: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @example 150 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            chainTxHash: string;
+                            /** Format: date-time */
+                            confirmedAt: string;
+                        }[];
                     };
                 };
             };
@@ -4353,6 +4789,17 @@ export interface operations {
                                     /** @enum {string} */
                                     label: "contributor-submitted";
                                 };
+                                receipts: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @example 150 */
+                                    tokenAmount: string;
+                                    /** @enum {string} */
+                                    network: "SEPOLIA";
+                                    chainTxHash: string;
+                                    /** Format: date-time */
+                                    confirmedAt: string;
+                                }[];
                             }[];
                             /** Format: date-time */
                             createdAt: string;
@@ -4645,6 +5092,17 @@ export interface operations {
                                     /** @enum {string} */
                                     label: "contributor-submitted";
                                 };
+                                receipts: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @example 150 */
+                                    tokenAmount: string;
+                                    /** @enum {string} */
+                                    network: "SEPOLIA";
+                                    chainTxHash: string;
+                                    /** Format: date-time */
+                                    confirmedAt: string;
+                                }[];
                             }[];
                             /** Format: date-time */
                             createdAt: string;
@@ -6696,6 +7154,618 @@ export interface operations {
             };
             /** @description Already answered, or the mission is no longer open */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RequestDonationController_donate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 150 */
+                    amount: string;
+                };
+            };
+        };
+        responses: {
+            /** @description CONFIRMED or FAILED, or PENDING if the receipt has not arrived yet */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "CONFIRMED" | "FAILED";
+                        /** @example 150 */
+                        tokenAmount: string;
+                        /** @enum {string} */
+                        network: "SEPOLIA";
+                        chainTxHash: string | null;
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                /** Format: uuid */
+                                eventId: string;
+                            };
+                        };
+                        recipient: {
+                            /** @enum {string} */
+                            type: "MEMBER";
+                        } | {
+                            /** @enum {string} */
+                            type: "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid amount, or not a funds item */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The system admin, or the requester donating to its own request */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Item not found in this request */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not active, item not open, more than the item still needs, or not enough TRNSK */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The Sepolia network is unreachable, or the gas wallet is empty */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonationController_listMine_v1: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "CONFIRMED" | "FAILED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED";
+                            /** @example 150 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            chainTxHash: string | null;
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                                request: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    /** Format: uuid */
+                                    eventId: string;
+                                };
+                            };
+                            recipient: {
+                                /** @enum {string} */
+                                type: "MEMBER";
+                            } | {
+                                /** @enum {string} */
+                                type: "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                };
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            confirmedAt: string | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonationController_getMine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                donationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "CONFIRMED" | "FAILED";
+                        /** @example 150 */
+                        tokenAmount: string;
+                        /** @enum {string} */
+                        network: "SEPOLIA";
+                        chainTxHash: string | null;
+                        item: {
+                            /** Format: uuid */
+                            id: string;
+                            description: string;
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                /** Format: uuid */
+                                eventId: string;
+                            };
+                        };
+                        recipient: {
+                            /** @enum {string} */
+                            type: "MEMBER";
+                        } | {
+                            /** @enum {string} */
+                            type: "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        confirmedAt: string | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not found, or not your donation */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WalletRampController_startOnRamp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 100.00 */
+                    fiatAmount: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A PENDING order and the widget link to open now */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        order: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            purpose: "ON_RAMP" | "OFF_RAMP";
+                            /** @enum {string} */
+                            mode: "SANDBOX" | "SIMULATED_FALLBACK";
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                            providerStatus: string | null;
+                            /** @example 700.00 */
+                            fiatAmount: string | null;
+                            fiatCurrency: string;
+                            /** @example 150.5 */
+                            tokenAmount: string | null;
+                            depositTxHash: string | null;
+                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
+                            depositReady: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                        /**
+                         * Format: uri
+                         * @example https://global-stg.transak.com/?apiKey=...&sessionId=...
+                         */
+                        widgetUrl: string;
+                        /** Format: date-time */
+                        widgetUrlExpiresAt: string;
+                    };
+                };
+            };
+            /** @description Invalid amount */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The system admin, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account has no wallet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Transak or the Sepolia network is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WalletRampController_startOffRamp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 50 */
+                    tokenAmount: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A PENDING order and the widget link to open now */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        order: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            purpose: "ON_RAMP" | "OFF_RAMP";
+                            /** @enum {string} */
+                            mode: "SANDBOX" | "SIMULATED_FALLBACK";
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                            providerStatus: string | null;
+                            /** @example 700.00 */
+                            fiatAmount: string | null;
+                            fiatCurrency: string;
+                            /** @example 150.5 */
+                            tokenAmount: string | null;
+                            depositTxHash: string | null;
+                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
+                            depositReady: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                        /**
+                         * Format: uri
+                         * @example https://global-stg.transak.com/?apiKey=...&sessionId=...
+                         */
+                        widgetUrl: string;
+                        /** Format: date-time */
+                        widgetUrlExpiresAt: string;
+                    };
+                };
+            };
+            /** @description Invalid amount */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The system admin, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account has no wallet, or not enough TRNSK in it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Transak or the Sepolia network is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationWalletRampController_startOffRamp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example 50 */
+                    tokenAmount: string;
+                };
+            };
+        };
+        responses: {
+            /** @description A PENDING order and the widget link to open now */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        order: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            purpose: "ON_RAMP" | "OFF_RAMP";
+                            /** @enum {string} */
+                            mode: "SANDBOX" | "SIMULATED_FALLBACK";
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                            providerStatus: string | null;
+                            /** @example 700.00 */
+                            fiatAmount: string | null;
+                            fiatCurrency: string;
+                            /** @example 150.5 */
+                            tokenAmount: string | null;
+                            depositTxHash: string | null;
+                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
+                            depositReady: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        };
+                        /**
+                         * Format: uri
+                         * @example https://global-stg.transak.com/?apiKey=...&sessionId=...
+                         */
+                        widgetUrl: string;
+                        /** Format: date-time */
+                        widgetUrlExpiresAt: string;
+                    };
+                };
+            };
+            /** @description Invalid amount */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active ORG_ADMIN or LEAD_COORDINATOR, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The organization has no wallet, or not enough TRNSK in it */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Transak or the Sepolia network is unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProviderOrderController_sendDeposit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The order with depositTxHash set */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        purpose: "ON_RAMP" | "OFF_RAMP";
+                        /** @enum {string} */
+                        mode: "SANDBOX" | "SIMULATED_FALLBACK";
+                        /** @enum {string} */
+                        status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                        providerStatus: string | null;
+                        /** @example 700.00 */
+                        fiatAmount: string | null;
+                        fiatCurrency: string;
+                        /** @example 150.5 */
+                        tokenAmount: string | null;
+                        depositTxHash: string | null;
+                        /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
+                        depositReady: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Order not found, or not one the caller may act on */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an off-ramp, no deposit address yet, no longer pending, already sent, or not enough TRNSK */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The Sepolia network is unreachable, or the gas wallet is empty */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

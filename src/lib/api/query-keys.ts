@@ -7,6 +7,7 @@ import type { ListApplicationsParams, ListOrganizationsParams } from "./modules/
 import type { ListEventAssignmentsParams } from "./modules/event-assignment/types";
 import type { ListMissionsParams } from "./modules/mission/types";
 import type { ListMyVolunteerAssignmentsParams } from "./modules/volunteer-assignment/types";
+import type { ListMyDonationsParams } from "./modules/donation/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -74,6 +75,18 @@ export const queryKeys = {
   volunteer: {
     all: ["volunteer"] as const,
     mine: (params: ListMyVolunteerAssignmentsParams = {}) => [...queryKeys.volunteer.all, "mine", params] as const,
+  },
+  // Custodied wallets. The organization's is scoped by orgId, like every organization-owned key.
+  wallet: {
+    all: ["wallet"] as const,
+    mine: () => [...queryKeys.wallet.all, "mine"] as const,
+    organization: (orgId: string) => [...queryKeys.wallet.all, "organization", orgId] as const,
+  },
+  // The signed-in account's own donations.
+  donation: {
+    all: ["donation"] as const,
+    mine: (params: ListMyDonationsParams = {}) => [...queryKeys.donation.all, "mine", params] as const,
+    detail: (donationId: string) => [...queryKeys.donation.all, "detail", donationId] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

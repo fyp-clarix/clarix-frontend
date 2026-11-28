@@ -10,6 +10,9 @@ export * as requestApi from "./modules/request/api";
 export * as eventAssignmentApi from "./modules/event-assignment/api";
 export * as missionApi from "./modules/mission/api";
 export * as volunteerApi from "./modules/volunteer-assignment/api";
+export * as walletApi from "./modules/wallet/api";
+export * as donationApi from "./modules/donation/api";
+export * as paymentApi from "./modules/payment/api";
 
 export type * from "./modules/auth/types";
 export type * from "./modules/account/types";
@@ -22,6 +25,9 @@ export type * from "./modules/request/types";
 export type * from "./modules/event-assignment/types";
 export type * from "./modules/mission/types";
 export type * from "./modules/volunteer-assignment/types";
+export type * from "./modules/wallet/types";
+export type * from "./modules/donation/types";
+export type * from "./modules/payment/types";
 
 export { ApiError, applyFieldErrors, errorMessage } from "./errors";
 export { queryKeys } from "./query-keys";

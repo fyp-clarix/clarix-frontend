@@ -50,8 +50,8 @@ export function NewRequestView() {
   const chosen = useWatch({ control, name: "items" });
 
   const organization = organizationToRequestFor(account, event.data?.organizations.map((org) => org.id) ?? []);
-  // Organizations have no wallet until S6, so they can't ask for funds yet.
-  const allowed = (categories.data ?? []).filter((c) => requester === "MEMBER" || c.supportedType !== "FUNDS");
+  // Members and organizations alike may ask for funds: they are paid to the requester's own wallet (S6).
+  const allowed = categories.data ?? [];
 
   async function submit({ requester: who, ...values }: CreateRequestOutput) {
     try {
@@ -120,17 +120,7 @@ export function NewRequestView() {
                 { value: "MEMBER", label: "Myself" },
                 { value: "ORGANIZATION", label: organization.name },
               ]}
-              onChosen={(value) => {
-                // A funds item already chosen would be refused for an organization
-                if (value !== "ORGANIZATION") return;
-                chosen.forEach((item, index) => {
-                  if (categories.data?.find((c) => c.id === item.categoryId)?.supportedType === "FUNDS") {
-                    setValue(`items.${index}.categoryId`, "");
-                    setValue(`items.${index}.unit`, "");
-                  }
-                });
-              }}
-              hint={requester === "ORGANIZATION" ? "Your organization's own shortfall. Organizations can ask for funds once their wallet is set up." : undefined}
+              hint={requester === "ORGANIZATION" ? "Your organization's own shortfall. Funds go to the organization's wallet." : undefined}
             />
           )}
           <TextField control={control} name="title" label="Title" autoComplete="off" hint="For example, Food packs for evacuees at the relief point." />
@@ -179,7 +169,7 @@ export function NewRequestView() {
                     disabled={!category}
                   />
                 </div>
-                <TextField control={control} name={`items.${index}.targetQuantity`} label="Target" inputMode="decimal" autoComplete="off" hint={category?.supportedType === "FUNDS" ? "In TRNSK, paid to your wallet." : "Up to 3 decimal places."} />
+                <TextField control={control} name={`items.${index}.targetQuantity`} label="Target" inputMode="decimal" autoComplete="off" hint={category?.supportedType === "FUNDS" ? (requester === "ORGANIZATION" ? "In TRNSK, paid to your organization's wallet." : "In TRNSK, paid to your wallet.") : "Up to 3 decimal places."} />
                 <TextField control={control} name={`items.${index}.description`} label="What exactly" autoComplete="off" hint="For example, Family food packs for 25 households." />
               </div>
             );

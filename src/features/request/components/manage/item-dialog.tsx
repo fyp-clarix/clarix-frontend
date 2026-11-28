@@ -45,8 +45,8 @@ export function ItemDialog({ open, item, requester, onClose, onAdd, onUpdate }: 
   }, [open, item, reset]);
 
   const locked = Boolean(editing?.hasContribution);
-  // Organizations have no wallet until S6, so they can't add funds; an existing funds item keeps its category.
-  const allowed = (categories.data ?? []).filter((c) => requester.type === "MEMBER" || c.supportedType !== "FUNDS" || c.id === editing?.category.id);
+  // Members and organizations alike may ask for funds: they are paid to the requester's own wallet (S6).
+  const allowed = categories.data ?? [];
   const category = categories.data?.find((c) => c.id === categoryId);
 
   async function submit(values: RequestItemValues) {
@@ -116,7 +116,13 @@ export function ItemDialog({ open, item, requester, onClose, onAdd, onUpdate }: 
         label="Target"
         inputMode="decimal"
         autoComplete="off"
-        hint={locked && editing ? `At least ${formatQuantity(editing.targetQuantity)} ${editing.unit}.` : "Up to 3 decimal places."}
+        hint={
+          locked && editing
+            ? `At least ${formatQuantity(editing.targetQuantity)} ${editing.unit}.`
+            : category?.supportedType === "FUNDS"
+              ? `In TRNSK, paid to ${requester.type === "ORGANIZATION" ? "your organization's" : "your"} wallet.`
+              : "Up to 3 decimal places."
+        }
       />
       <TextField control={control} name="description" label="What exactly" autoComplete="off" />
     </FormDialog>
