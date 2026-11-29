@@ -1791,6 +1791,7 @@ export interface operations {
                             /** @example 150.5 */
                             tokenAmount: string | null;
                             depositTxHash: string | null;
+                            deliveryTxHash: string | null;
                             /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
                             depositReady: boolean;
                             /** Format: date-time */
@@ -1902,6 +1903,7 @@ export interface operations {
                             /** @example 150.5 */
                             tokenAmount: string | null;
                             depositTxHash: string | null;
+                            deliveryTxHash: string | null;
                             /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
                             depositReady: boolean;
                             /** Format: date-time */
@@ -7459,6 +7461,7 @@ export interface operations {
                             /** @example 150.5 */
                             tokenAmount: string | null;
                             depositTxHash: string | null;
+                            deliveryTxHash: string | null;
                             /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
                             depositReady: boolean;
                             /** Format: date-time */
@@ -7550,6 +7553,7 @@ export interface operations {
                             /** @example 150.5 */
                             tokenAmount: string | null;
                             depositTxHash: string | null;
+                            deliveryTxHash: string | null;
                             /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
                             depositReady: boolean;
                             /** Format: date-time */
@@ -7644,6 +7648,7 @@ export interface operations {
                             /** @example 150.5 */
                             tokenAmount: string | null;
                             depositTxHash: string | null;
+                            deliveryTxHash: string | null;
                             /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
                             depositReady: boolean;
                             /** Format: date-time */
@@ -7729,6 +7734,7 @@ export interface operations {
                         /** @example 150.5 */
                         tokenAmount: string | null;
                         depositTxHash: string | null;
+                        deliveryTxHash: string | null;
                         /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
                         depositReady: boolean;
                         /** Format: date-time */

@@ -17,9 +17,10 @@ const LOOK: Record<TransactionKind, { icon: LucideIcon; tone: string }> = {
   received: { icon: ArrowDownLeftIcon, tone: "bg-chart-2/15 text-chart-2" },
 };
 
-function HashLink({ hash }: { hash: string }) {
+function HashLink({ hash, label }: { hash: string; label?: string }) {
   return (
     <a href={txUrl(hash)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-xs underline decoration-border underline-offset-4 hover:text-foreground">
+      {label && <span className="font-sans">{label}</span>}
       {shortHex(hash)}
       <ExternalLinkIcon className="size-3" aria-hidden="true" />
       <span className="sr-only">(opens Sepolia Etherscan)</span>
@@ -33,12 +34,20 @@ export function TransactionRow({ tx, onSendDeposit }: { tx: Transaction; onSendD
   const inbound = tx.kind === "add" || tx.kind === "received";
 
   let status, hash: string | null, amount: string, sub: string | null;
+  let hashLabel: string | undefined;
   let detail = null;
   let action = null;
   if ("order" in tx) {
     const { order } = tx;
     status = orderStatus(order);
-    hash = order.depositTxHash;
+    // The order's on-chain leg: Transak's delivery into this wallet, or our deposit to Transak for a cash-out.
+    if (order.purpose === "ON_RAMP") {
+      hash = order.deliveryTxHash;
+      hashLabel = "Delivered by Transak";
+    } else {
+      hash = order.depositTxHash;
+      hashLabel = "Sent to Transak";
+    }
     const fiat = order.fiatAmount ? `${order.fiatCurrency} ${formatAmount(order.fiatAmount)}` : null;
     if (order.tokenAmount) {
       amount = `${inbound ? "+" : "−"}${formatAmount(order.tokenAmount)} TRNSK`;
@@ -87,7 +96,7 @@ export function TransactionRow({ tx, onSendDeposit }: { tx: Transaction; onSendD
           <time dateTime={tx.at} className="font-mono tabular-nums">
             {dateTimeFormat.format(new Date(tx.at))}
           </time>
-          {hash && <HashLink hash={hash} />}
+          {hash && <HashLink hash={hash} label={hashLabel} />}
         </span>
       </span>
       <span className="grid justify-items-end gap-1 text-right">
