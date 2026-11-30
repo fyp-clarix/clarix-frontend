@@ -1,6 +1,6 @@
 "use client";
 
-import { openLiveStream, type LiveMessage } from "@/lib/api";
+import { emitLive, openLiveStream, type LiveEventName, type LiveMessage } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { useSignedIn } from "./hooks/use-signed-in";
@@ -17,10 +17,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (signedIn === null) return;
     const source = openLiveStream(signedIn);
-    for (const [name, write] of Object.entries(CACHE_WRITES)) {
+    for (const [name, write] of Object.entries(CACHE_WRITES) as [LiveEventName, (typeof CACHE_WRITES)[LiveEventName]][]) {
       source.addEventListener(name, (event) => {
         try {
-          write(client, JSON.parse((event as MessageEvent<string>).data) as LiveMessage);
+          const message = JSON.parse((event as MessageEvent<string>).data) as LiveMessage;
+          write?.(client, message);
+          emitLive(name, message);
         } catch {
           // A malformed event is dropped; the next page load has the data.
         }

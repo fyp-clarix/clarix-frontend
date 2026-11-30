@@ -3,8 +3,8 @@
 import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import type { LedgerEntry } from "../../lib/ledger";
-import { useReducedMotion } from "../hero-slider";
+import type { LedgerEntry } from "../lib/ledger";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { buildGraph, FlowEngine, type FlowNode, TIER_X, TIER_Y, toRGB } from "./flow-engine";
 
 const TIERS = ["Donors", "Organizations", "Events"];

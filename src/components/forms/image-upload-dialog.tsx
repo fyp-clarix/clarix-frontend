@@ -98,7 +98,7 @@ export function ImageUploadDialog({ open, onClose, title, description, currentUr
       <DialogContent className="rounded-sm sm:max-w-md" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">{title}</DialogTitle>
-          <DialogDescription>{description ?? "JPEG, PNG or WebP, up to 5 MB. Use a synthetic or non-personal image."}</DialogDescription>
+          <DialogDescription>{description ?? "JPEG, PNG or WebP, up to 5 MB. Avoid photos that show people or personal details."}</DialogDescription>
         </DialogHeader>
 
         <div className="grid justify-items-center gap-4">

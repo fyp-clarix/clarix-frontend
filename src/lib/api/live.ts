@@ -14,6 +14,7 @@ export type LiveEventName =
   | "request"
   | "event"
   | "public-event"
+  | "public-appeal"
   | "mission"
   | "assignment"
   | "participation"
@@ -29,4 +30,21 @@ export type LiveMessage<T = unknown> = { id: string | null; data: T };
 
 export function openLiveStream(signedIn: boolean): EventSource {
   return new EventSource(signedIn ? LIVE_URL.signedIn : LIVE_URL.signedOut);
+}
+
+// A tiny bus so a feature can react to a live event (a toast, say) without reaching into the live feature. The
+// provider emits every parsed message here after writing the cache.
+type Listener = (message: LiveMessage) => void;
+const listeners = new Map<LiveEventName, Set<Listener>>();
+
+/** Calls fn for each live event of that name; returns the unsubscribe. */
+export function onLive(name: LiveEventName, fn: Listener): () => void {
+  const set = listeners.get(name) ?? new Set<Listener>();
+  set.add(fn);
+  listeners.set(name, set);
+  return () => void set.delete(fn);
+}
+
+export function emitLive(name: LiveEventName, message: LiveMessage): void {
+  listeners.get(name)?.forEach((fn) => fn(message));
 }

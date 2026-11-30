@@ -10,6 +10,8 @@ type ListPublicEvents = paths["/api/v1/public/events"]["get"];
 type PublicEvent = paths["/api/v1/public/events/{eventId}"]["get"];
 type FeaturedEventsOp = paths["/api/v1/public/events/featured"]["get"];
 type PublicPlacesOp = paths["/api/v1/public/events/places"]["get"];
+type ListAppealsOp = paths["/api/v1/public/appeals"]["get"];
+type AppealOp = paths["/api/v1/public/appeals/{appealId}"]["get"];
 
 /** The managing view of a request: for its requester, the requesting organization's members and the admin. */
 export type AidRequest = Json<CreateRequest["responses"][201]>;
@@ -62,3 +64,17 @@ export type PublicEventStatus = keyof PublicEventList["statusCounts"];
 export type FeaturedEvents = Json<FeaturedEventsOp["responses"][200]>;
 /** One place in one active event, for the home map. */
 export type PublicPlace = Json<PublicPlacesOp["responses"][200]>["items"][number];
+
+/** Appeals (2026-12-01): funds-only requests outside any event. `funding` sums the items, all in one unit. */
+export type PublicAppealList = Json<ListAppealsOp["responses"][200]>;
+export type PublicAppeal = Json<AppealOp["responses"][200]>;
+export type AppealSort = NonNullable<NonNullable<ListAppealsOp["parameters"]["query"]>["sort"]>;
+
+export type ListPublicAppealsParams = {
+  page?: number;
+  pageSize?: number;
+  status?: AidRequestStatus;
+  sort?: AppealSort;
+  /** Matches the appeal title or the requesting organization's name. */
+  q?: string;
+};

@@ -1,6 +1,7 @@
 "use client";
 
 import { categoryColor, lookFor } from "@/components/display/category-chip";
+import { Pager } from "@/components/table/pager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EVENT_STATUS } from "@/features/event/constants";
 import { useCategories, usePublicEvents } from "@/features/request/queries";
@@ -13,40 +14,58 @@ import { sectionTitle } from "../lib/event-colors";
 import { EventCard } from "./event-card";
 
 const GRID_SIZE = 9;
+const FULL_SIZE = 12;
 const TABS: PublicEventStatus[] = ["ACTIVE", "PAUSED_AWAITING_LEAD", "RECOVERY", "CLOSED"];
 
-/** Status tabs, what-is-needed chips and search over event cards. The full list stays at /events. */
-export function BrowseEvents() {
+/**
+ * Status tabs, what-is-needed chips and search over event cards. On home it shows the first nine and links to
+ * /events; with `full` it is the /events page itself, paged.
+ */
+export function BrowseEvents({ full = false }: { full?: boolean }) {
   const [status, setStatus] = useState<PublicEventStatus>("ACTIVE");
   const [categories, setCategories] = useState<string[]>([]);
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
 
   // Search after a short pause in typing, not on every key.
   useEffect(() => {
-    const timer = window.setTimeout(() => setQ(text.trim()), 300);
+    const timer = window.setTimeout(() => {
+      setQ(text.trim());
+      setPage(1);
+    }, 300);
     return () => window.clearTimeout(timer);
   }, [text]);
 
-  const events = usePublicEvents({ page: 1, pageSize: GRID_SIZE, status, categories, q });
+  const events = usePublicEvents({ page: full ? page : 1, pageSize: full ? FULL_SIZE : GRID_SIZE, status, categories, q });
   const categoryList = useCategories();
   const counts = events.data?.statusCounts;
   // A paused tab only appears while some event is paused.
   const tabs = TABS.filter((tab) => tab !== "PAUSED_AWAITING_LEAD" || (counts?.[tab] ?? 0) > 0);
-  const toggle = (code: string) => setCategories((list) => (list.includes(code) ? list.filter((c) => c !== code) : [...list, code]));
+  const toggle = (code: string) => {
+    setCategories((list) => (list.includes(code) ? list.filter((c) => c !== code) : [...list, code]));
+    setPage(1);
+  };
   const filtered = categories.length > 0 || q !== "";
 
   return (
     <section id="browse" aria-labelledby="home-browse" className="grid scroll-mt-24 gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      {full ? (
         <div>
-          <h2 id="home-browse" className={sectionTitle}>Browse events</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Every simulated event that has its lead organization.</p>
+          <h1 id="home-browse" className="font-heading text-6xl leading-[0.9] font-extrabold text-foreground uppercase">Events</h1>
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">Every relief operation that has its lead organization, with where it is and what it still needs.</p>
         </div>
-        <Link href="/events" className="inline-flex items-center gap-1 text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-          View all events <ArrowRightIcon className="size-3.5" aria-hidden="true" />
-        </Link>
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <div>
+            <h2 id="home-browse" className={sectionTitle}>Browse events</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">Every relief operation that has its lead organization.</p>
+          </div>
+          <Link href="/events" className="inline-flex items-center gap-1 text-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+            View all events <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div role="tablist" aria-label="Event status" className="flex max-w-full gap-0.5 overflow-x-auto border-b border-border">
@@ -56,7 +75,10 @@ export function BrowseEvents() {
               type="button"
               role="tab"
               aria-selected={status === tab}
-              onClick={() => setStatus(tab)}
+              onClick={() => {
+                setStatus(tab);
+                setPage(1);
+              }}
               className={cn(
                 "-mb-px inline-flex items-baseline gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 status === tab ? "border-foreground font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
@@ -146,6 +168,7 @@ export function BrowseEvents() {
           ))}
         </ul>
       )}
+      {full && events.data && <Pager page={page} pageSize={FULL_SIZE} total={events.data.total} onPage={setPage} />}
     </section>
   );
 }

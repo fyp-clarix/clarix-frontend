@@ -1,14 +1,14 @@
 "use client";
 
-import { tableHeadClass, TableMessageRow, TableSkeletonRows } from "@/components/table/table-parts";
+import { EventCover } from "@/components/display/event-cover";
+import { InvitationsLink, InvitationsModal } from "@/components/display/list-modal";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { errorMessage, type AcceptInvitationBody, type OrganizationParticipation } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ArrowRightIcon, CrownIcon } from "lucide-react";
+import { CrownIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -31,6 +31,7 @@ export function EventsView() {
   const decline = useDeclineInvitation(orgId);
   const [accepting, setAccepting] = useState<OrganizationParticipation | null>(null);
   const [declining, setDeclining] = useState<OrganizationParticipation | null>(null);
+  const [showInvitations, setShowInvitations] = useState(false);
 
   const items = participations.data?.items ?? [];
   const invitations = items.filter((p) => p.status === "PENDING");
@@ -67,99 +68,96 @@ export function EventsView() {
 
   return (
     <div className="grid gap-8">
-      <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Events</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Events</h1>
+        <InvitationsLink count={invitations.length} loading={participations.isLoading} onOpen={() => setShowInvitations(true)} />
+      </div>
 
-      <section aria-labelledby="invitations-heading" className="grid gap-3">
-        <h2 id="invitations-heading" className={sectionHeading}>
-          Invitations
-        </h2>
-        {participations.isLoading ? (
-          <Skeleton className="h-28 w-full" />
-        ) : invitations.length === 0 ? (
-          <p className="rounded-sm border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">No invitations waiting.</p>
-        ) : (
-          <ul className="grid gap-3">
-            {invitations.map((invitation) => {
-              const isLead = invitation.role === "LEAD";
-              const mayAccept = role !== undefined && canAcceptInvitation(role, invitation.role);
-              const mayDecline = role !== undefined && canDeclineInvitation(role);
-              return (
-                <li
-                  key={invitation.id}
-                  className={cn("grid gap-4 rounded-sm border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5", isLead ? "border-primary/50" : "border-border")}
-                >
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                      {isLead && <CrownIcon className="size-3.5 text-primary" aria-hidden="true" />}
-                      {isLead ? "Invited to lead" : "Invited to take part"} · {dateFormat.format(new Date(invitation.invitedAt))}
-                    </p>
-                    <Link href={`${base}/${invitation.event.id}`} className="mt-1.5 block truncate font-heading text-2xl leading-tight font-extrabold text-foreground uppercase hover:underline">
-                      {invitation.event.title}
-                    </Link>
-                    {isLead && !mayAccept && <p className="mt-1 text-sm text-muted-foreground">Only a lead coordinator can accept leadership.</p>}
+      <InvitationsModal open={showInvitations} onClose={() => setShowInvitations(false)} count={invitations.length}>
+        <ul className="grid gap-3">
+          {invitations.map((invitation) => {
+            const isLead = invitation.role === "LEAD";
+            const mayAccept = role !== undefined && canAcceptInvitation(role, invitation.role);
+            const mayDecline = role !== undefined && canDeclineInvitation(role);
+            return (
+              <li key={invitation.id} className={cn("grid gap-3 rounded-sm border bg-card p-4", isLead ? "border-primary/50" : "border-border")}>
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                    {isLead && <CrownIcon className="size-3.5 text-primary" aria-hidden="true" />}
+                    {isLead ? "Invited to lead" : "Invited to take part"} · {dateFormat.format(new Date(invitation.invitedAt))}
+                  </p>
+                  <Link href={`${base}/${invitation.event.id}`} className="mt-1.5 block truncate font-heading text-2xl leading-tight font-extrabold text-foreground uppercase hover:underline">
+                    {invitation.event.title}
+                  </Link>
+                  {isLead && !mayAccept && <p className="mt-1 text-sm text-muted-foreground">Only a lead coordinator can accept leadership.</p>}
+                </div>
+                {(mayAccept || mayDecline) && (
+                  <div className="flex gap-2">
+                    {mayAccept && (
+                      <Button className="h-10 rounded-sm px-4" onClick={() => setAccepting(invitation)}>
+                        {isLead ? "Accept leadership" : "Accept"}
+                      </Button>
+                    )}
+                    {mayDecline && (
+                      <Button variant="ghost" className="h-10 rounded-sm px-4 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeclining(invitation)}>
+                        Decline
+                      </Button>
+                    )}
                   </div>
-                  {(mayAccept || mayDecline) && (
-                    <div className="flex gap-2 sm:justify-end">
-                      {mayAccept && (
-                        <Button className="h-10 rounded-sm px-4" onClick={() => setAccepting(invitation)}>
-                          {isLead ? "Accept leadership" : "Accept"}
-                        </Button>
-                      )}
-                      {mayDecline && (
-                        <Button variant="ghost" className="h-10 rounded-sm px-4 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeclining(invitation)}>
-                          Decline
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </InvitationsModal>
 
       <section aria-labelledby="taking-part-heading" className="grid gap-3">
-        <h2 id="taking-part-heading" className={sectionHeading}>
-          Taking part
-        </h2>
-        <div className="overflow-x-auto rounded-sm border border-border bg-card">
-          <Table className="min-w-[600px]">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className={cn(tableHeadClass, "pl-5")}>Event</TableHead>
-                <TableHead className={tableHeadClass}>Your role</TableHead>
-                <TableHead className={tableHeadClass}>Event status</TableHead>
-                <TableHead className={cn(tableHeadClass, "pr-5")}>Joined</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {participations.isLoading ? (
-                <TableSkeletonRows columns={4} rows={3} />
-              ) : active.length === 0 ? (
-                <TableMessageRow colSpan={4}>
-                  <p className="text-sm text-muted-foreground">Your organization isn&apos;t taking part in any event yet.</p>
-                </TableMessageRow>
-              ) : (
-                active.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="max-w-80 py-3 pl-5">
-                      <Link href={`${base}/${p.event.id}`} className="group inline-flex max-w-full items-center gap-1.5 font-medium text-foreground hover:underline">
-                        <span className="truncate">{p.event.title}</span>
-                        <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                      </Link>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">{PARTICIPATION_ROLE_LABEL[p.role]}</TableCell>
-                    <TableCell>
-                      <StatusLabel status={EVENT_STATUS[p.event.status]} />
-                    </TableCell>
-                    <TableCell className="pr-5 font-mono text-xs text-muted-foreground tabular-nums">{p.acceptedAt ? dateFormat.format(new Date(p.acceptedAt)) : "—"}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="taking-part-heading" className={sectionHeading}>
+            Taking part
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">{active.length} events</span>
         </div>
+        {participations.isLoading ? (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-60 rounded-sm" />
+            ))}
+          </div>
+        ) : active.length === 0 ? (
+          <p className="rounded-sm border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">Your organization isn&apos;t taking part in any event yet.</p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {active.map((p) => (
+              <li key={p.id} className="grid">
+                <Link
+                  href={`${base}/${p.event.id}`}
+                  className="group grid overflow-hidden rounded-sm border border-border bg-card no-underline transition-[border-color,transform] hover:-translate-y-0.5 hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <span className="relative">
+                    <EventCover url={p.event.coverUrl} title={p.event.title} className="aspect-[16/8]" />
+                    {p.role === "LEAD" && (
+                      <span className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow" title="Your organization leads this event">
+                        <CrownIcon className="size-4" aria-hidden="true" />
+                        <span className="sr-only">You lead this event</span>
+                      </span>
+                    )}
+                  </span>
+                  <span className="grid gap-2 p-4">
+                    <span className="line-clamp-2 font-heading text-2xl leading-none font-extrabold text-foreground uppercase">{p.event.title}</span>
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <StatusLabel status={EVENT_STATUS[p.event.status]} />
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {PARTICIPATION_ROLE_LABEL[p.role]}
+                        {p.acceptedAt && ` · since ${dateFormat.format(new Date(p.acceptedAt))}`}
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <AcceptInvitationDialog orgId={orgId} invitation={accepting} onClose={() => setAccepting(null)} onSubmit={acceptInvitation} />

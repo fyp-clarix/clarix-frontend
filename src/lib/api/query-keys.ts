@@ -2,14 +2,15 @@ import type { ListAccountsParams } from "./modules/account/types";
 import type { ListEventsParams, ListParticipationsParams } from "./modules/event/types";
 import type { ListInventoryParams } from "./modules/inventory/types";
 import type { ListMembersParams } from "./modules/membership/types";
-import type { ListPublicEventsParams, ListRequestsParams } from "./modules/request/types";
-import type { ListApplicationsParams, ListOrganizationsParams } from "./modules/organization/types";
+import type { ListPublicAppealsParams, ListPublicEventsParams, ListRequestsParams } from "./modules/request/types";
+import type { DirectoryParams, ListApplicationsParams } from "./modules/organization/types";
 import type { ListEventAssignmentsParams } from "./modules/event-assignment/types";
 import type { ListMissionsParams } from "./modules/mission/types";
 import type { ListMyVolunteerAssignmentsParams } from "./modules/volunteer-assignment/types";
 import type { ListMyDonationsParams } from "./modules/donation/types";
-import type { ListMoneyTrailParams } from "./modules/audit/types";
+import type { ListAnchorBatchesParams, ListMoneyTrailParams } from "./modules/audit/types";
 import type { ListPublicLedgerParams } from "./modules/report/types";
+import type { ListNotificationsParams } from "./modules/notification/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -28,7 +29,7 @@ export const queryKeys = {
   },
   organization: {
     all: ["organization"] as const,
-    list: (params: ListOrganizationsParams = {}) => [...queryKeys.organization.all, "list", params] as const,
+    list: (params: DirectoryParams = {}) => [...queryKeys.organization.all, "list", params] as const,
     mine: () => [...queryKeys.organization.all, "mine"] as const,
     applications: (params: ListApplicationsParams = {}) => [...queryKeys.organization.all, "applications", params] as const,
   },
@@ -58,6 +59,8 @@ export const queryKeys = {
     publicEvent: (eventId: string) => [...queryKeys.request.all, "public-event", eventId] as const,
     featured: () => [...queryKeys.request.all, "featured"] as const,
     places: () => [...queryKeys.request.all, "places"] as const,
+    publicAppeals: (params: ListPublicAppealsParams = {}) => [...queryKeys.request.all, "public-appeals", params] as const,
+    publicAppeal: (appealId: string) => [...queryKeys.request.all, "public-appeal", appealId] as const,
   },
   // Proposals of event stock: the lead's list per event and the owner's list across events.
   eventAssignment: {
@@ -95,11 +98,30 @@ export const queryKeys = {
     mine: (params: ListMyDonationsParams = {}) => [...queryKeys.donation.all, "mine", params] as const,
     detail: (donationId: string) => [...queryKeys.donation.all, "detail", donationId] as const,
   },
-  // The public record: the money trail (S7) and the activity ledger's aid movements, shown in the home Transparency section.
+  // The public record on /transparency: the money trail (S7), the activity ledger, its blockchain batches and proofs.
   transparency: {
     all: ["transparency"] as const,
     moneyTrail: (params: ListMoneyTrailParams = {}) => [...queryKeys.transparency.all, "money-trail", params] as const,
     ledger: (params: ListPublicLedgerParams = {}) => [...queryKeys.transparency.all, "ledger", params] as const,
+    batches: (params: ListAnchorBatchesParams = {}) => [...queryKeys.transparency.all, "batches", params] as const,
+    proof: (activityId: string) => [...queryKeys.transparency.all, "proof", activityId] as const,
+  },
+  // S8 reports: snapshots, refetched when a page opens them again.
+  report: {
+    all: ["report"] as const,
+    event: (orgId: string, eventId: string) => [...queryKeys.report.all, "event", orgId, eventId] as const,
+    adminEvent: (eventId: string) => [...queryKeys.report.all, "admin-event", eventId] as const,
+    contribution: (orgId: string) => [...queryKeys.report.all, "contribution", orgId] as const,
+    inventory: (orgId: string) => [...queryKeys.report.all, "inventory", orgId] as const,
+    statement: (orgId: string | null) => [...queryKeys.report.all, "statement", orgId ?? "mine"] as const,
+    publicEvent: (eventId: string) => [...queryKeys.report.all, "public-event", eventId] as const,
+    organization: (orgId: string) => [...queryKeys.report.all, "organization", orgId] as const,
+  },
+  // The signed-in account's notifications (S8); live pushes keep them current.
+  notification: {
+    all: ["notification"] as const,
+    list: (params: ListNotificationsParams = {}) => [...queryKeys.notification.all, "list", params] as const,
+    unreadCount: () => [...queryKeys.notification.all, "unread-count"] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

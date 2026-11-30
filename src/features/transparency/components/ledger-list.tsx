@@ -3,9 +3,10 @@
 import { cn } from "@/lib/utils";
 import { shortHex, txUrl } from "@/lib/etherscan";
 import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
-import { ExternalLinkIcon, FlagIcon, HandCoinsIcon, LandmarkIcon, ListXIcon, PackageCheckIcon, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2Icon, ClockIcon, ExternalLinkIcon, FlagIcon, HandCoinsIcon, LandmarkIcon, ListXIcon, PackageCheckIcon, type LucideIcon } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
-import type { LedgerEntry, LedgerKind, LedgerParty, LedgerTone } from "../../lib/ledger";
+import type { LedgerEntry, LedgerKind, LedgerParty, LedgerTone } from "../lib/ledger";
 
 const LOOK: Record<LedgerKind, { icon: LucideIcon; label: string }> = {
   DONATION: { icon: HandCoinsIcon, label: "Donation" },
@@ -73,7 +74,29 @@ function sentence(e: LedgerEntry): ReactNode {
 }
 
 /** The ledger rows. New rows slide in with a brief highlight; the hash opens the transaction on Sepolia Etherscan. */
-export function LedgerList({ entries, fresh }: { entries: LedgerEntry[]; fresh: Set<string> }) {
+/** Where the record stands on the blockchain: recorded (with its batch), waiting, or not a public record (cash-outs). */
+function ChainState({ entry }: { entry: LedgerEntry }) {
+  // Cash-outs go to a bank, off the public record; seeded donations predate the record.
+  if (!entry.activityId) return <span className="text-xs text-muted-foreground max-sm:hidden">{entry.kind === "CASH_OUT" ? "Bank payout" : ""}</span>;
+  if (entry.anchor)
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-chart-2">
+        <CheckCircle2Icon className="size-3.5" aria-hidden="true" />
+        Recorded on blockchain
+      </span>
+    );
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+      <ClockIcon className="size-3.5" aria-hidden="true" />
+      {entry.anchor === null ? "Recording soon" : "On the record"}
+    </span>
+  );
+}
+
+/** "Mission completed · Family food pack (40 pack) · 28 Nov 2026, 2:05 pm": the check's one-line subject. */
+export const checkLine = (e: LedgerEntry) => [LOOK[e.kind].label, e.item ?? (e.amount ? `${formatAmount(e.amount)} ${TOKEN_SYMBOL}` : null), new Date(e.occurredAt).toLocaleString("en-MY", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ");
+
+export function LedgerList({ entries, fresh, onCheck }: { entries: LedgerEntry[]; fresh: Set<string>; onCheck: (entry: LedgerEntry) => void }) {
   const current = useNow();
 
   if (!entries.length) {
@@ -94,7 +117,7 @@ export function LedgerList({ entries, fresh }: { entries: LedgerEntry[]; fresh: 
           <li
             key={e.key}
             className={cn(
-              "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 px-3.5 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]",
+              "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-1 px-3.5 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:grid-cols-[auto_minmax(0,1fr)_7rem_8rem_11rem_auto]",
               fresh.has(e.key) && "animate-in duration-700 fade-in slide-in-from-top-3 motion-reduce:animate-none",
             )}
           >
@@ -127,6 +150,16 @@ export function LedgerList({ entries, fresh }: { entries: LedgerEntry[]; fresh: 
             ) : (
               <span className="text-xs text-muted-foreground max-sm:hidden" aria-hidden="true" />
             )}
+            <span className="max-sm:col-start-2 sm:max-lg:col-start-2">
+              <ChainState entry={e} />
+            </span>
+            <span className="max-sm:col-start-2 sm:max-lg:col-start-3 lg:justify-self-end">
+              {e.activityId && (
+                <Button size="sm" variant="outline" className="h-7 rounded-sm" onClick={() => onCheck(e)}>
+                  Check
+                </Button>
+              )}
+            </span>
           </li>
         );
       })}

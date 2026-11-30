@@ -10,31 +10,20 @@ import { progressShares } from "@/features/request/lib/progress";
 import type { Account, AidRequest } from "@/lib/api";
 import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
-import { ArrowRightIcon, CheckIcon, HandCoinsIcon, HandHelpingIcon, InboxIcon, MailIcon } from "lucide-react";
+import { ArrowRightIcon, HandCoinsIcon, HandHelpingIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
 import { sectionTitle } from "../lib/event-colors";
 
-const card = "grid min-w-0 snap-start grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-sm border border-border bg-card p-3.5";
+const card = "relative grid min-w-0 snap-start grid-cols-[auto_minmax(0,1fr)] items-center gap-3 overflow-hidden rounded-sm border border-border bg-card p-3.5";
+
+// Where a request or donation is seen by others: its event page window, or the appeal page.
+const publicHref = (requestId: string, eventId: string | null | undefined) => (eventId ? `/events/${eventId}?request=${requestId}` : `/appeals/${requestId}`);
 
 // The average share completed across the request's items: items differ in unit, so shares, not quantities.
 function completion(request: AidRequest) {
   if (request.status === "TARGET_MET") return 100;
   const shares = request.items.filter((item) => item.status !== "CLOSED").map((item) => progressShares(item.progress, item.targetQuantity).completed);
   return shares.length ? Math.round(shares.reduce((a, b) => a + b, 0) / shares.length) : 0;
-}
-
-function Ring({ percent }: { percent: number }) {
-  const r = 19;
-  const c = 2 * Math.PI * r;
-  return (
-    <span className="relative grid size-11.5 place-items-center" role="img" aria-label={`${percent}% completed`}>
-      <svg viewBox="0 0 46 46" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="23" cy="23" r={r} fill="none" stroke="var(--border)" strokeWidth="4" />
-        <circle cx="23" cy="23" r={r} fill="none" stroke="var(--chart-2)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(c * percent) / 100} ${c}`} />
-      </svg>
-      {percent >= 100 ? <CheckIcon className="size-4 text-chart-2" aria-hidden="true" /> : <span className="font-mono text-[11px] font-semibold tabular-nums">{percent}%</span>}
-    </span>
-  );
 }
 
 /**
@@ -52,6 +41,8 @@ export function ActivityStrip({ account }: { account: Account }) {
   const offered = offers.data?.items ?? [];
   const items = requests.data?.items ?? [];
   const loading = requests.isLoading || (!!membership && invitations.isLoading);
+  // Nothing to show: the section stays out of the way entirely.
+  if (!loading && !requests.isError && items.length === 0 && pending.length === 0 && offered.length === 0 && given.length === 0) return null;
 
   return (
     <section aria-labelledby="home-activity" className="grid gap-4">
@@ -80,15 +71,6 @@ export function ActivityStrip({ account }: { account: Account }) {
             Retry
           </button>
         </p>
-      ) : items.length === 0 && pending.length === 0 && offered.length === 0 && given.length === 0 ? (
-        <div className="grid justify-items-center gap-2 rounded-sm border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
-          <InboxIcon className="size-6" aria-hidden="true" />
-          <p className="font-medium text-foreground">You haven&apos;t asked for anything yet</p>
-          <p>Open an event to request supplies or help for a place you know.</p>
-          <a href="#browse" className="text-foreground underline underline-offset-4">
-            Browse events
-          </a>
-        </div>
       ) : (
         <ul className="grid snap-x snap-mandatory auto-cols-[85%] grid-flow-col gap-3 overflow-x-auto pb-1.5 sm:auto-cols-[minmax(15.5rem,1fr)]">
           {offered.map((offer) => (
@@ -119,36 +101,37 @@ export function ActivityStrip({ account }: { account: Account }) {
           ))}
           {items.map((request) => (
             <li key={request.id} className="contents">
-              <Link href={`/requests/${request.id}`} className={cn(card, "transition-colors hover:border-foreground/40")}>
-                <Ring percent={completion(request)} />
+              <Link href={`/requests/${request.id}`} className={cn(card, "pb-4 transition-colors hover:border-foreground/40")}>
+                {request.items[0] ? <CategoryChip code={request.items[0].category.code} size="lg" /> : <span className="size-13" />}
                 <span className="min-w-0">
                   <span className="line-clamp-2 text-sm leading-snug font-semibold">{request.title}</span>
-                  <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                    {request.items[0] && <CategoryChip code={request.items[0].category.code} size="sm" />}
-                    <span className="truncate">
-                      {request.status === "TARGET_MET" ? "Target met" : "Open"} · {request.event.title}
-                    </span>
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    <span className="font-mono font-semibold text-foreground tabular-nums">{completion(request)}%</span> ·{" "}
+                    {request.status === "TARGET_MET" ? "Target met" : "Open"} · {request.event?.title ?? "Appeal"}
                   </span>
+                </span>
+                <span className="absolute inset-x-0 bottom-0 h-1 bg-secondary" aria-hidden="true">
+                  <span className="block h-full bg-chart-2 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${completion(request)}%` }} />
                 </span>
               </Link>
             </li>
           ))}
           {given.length > 0 && (
             <li className="contents">
-              <Link href="/wallet" className={cn(card, "transition-colors hover:border-foreground/40")}>
+              <Link href="/profile" className={cn(card, "transition-colors hover:border-foreground/40")}>
                 <span className="grid size-11.5 place-items-center rounded-full bg-chart-2/15 text-chart-2">
                   <HandCoinsIcon className="size-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">Your donations · {donations.data?.total}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">See them all in your wallet</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">See them all on your profile</span>
                 </span>
               </Link>
             </li>
           )}
           {given.map((donation) => (
             <li key={donation.id} className="contents">
-              <Link href={`/requests/${donation.item.request.id}`} className={cn(card, "transition-colors hover:border-foreground/40")}>
+              <Link href={publicHref(donation.item.request.id, donation.item.request.eventId)} className={cn(card, "transition-colors hover:border-foreground/40")}>
                 <span className="grid size-11.5 place-items-center rounded-full bg-secondary text-muted-foreground">
                   <HandCoinsIcon className="size-4.5" aria-hidden="true" />
                 </span>

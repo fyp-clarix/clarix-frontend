@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveFlashLi } from "@/components/display/live-flash-li";
 import { CategoryChip } from "@/components/display/category-chip";
 import { Button } from "@/components/ui/button";
 import { errorMessage, type EventAssignment } from "@/lib/api";
@@ -44,7 +45,7 @@ export function ProposalsToDecide({ orgId, proposals, busy, canDecide }: { orgId
     <>
       <RowList busy={busy}>
         {proposals.map((p) => (
-          <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+          <LiveFlashLi key={p.id} value={`${p.status}:${p.stock.remainingQuantity}`} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
             <CategoryChip code={p.item.category.code} />
             <div className="grid min-w-0 gap-1">
               <span className="text-sm font-semibold text-foreground">
@@ -81,7 +82,7 @@ export function ProposalsToDecide({ orgId, proposals, busy, canDecide }: { orgId
                 <span className="text-xs text-muted-foreground">Coordinators decide</span>
               )}
             </div>
-          </li>
+          </LiveFlashLi>
         ))}
       </RowList>
       <ConfirmDialog

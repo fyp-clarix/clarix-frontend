@@ -1,8 +1,8 @@
 import type { MoneyTrailEntry, MoneyTrailParty, PublicLedgerItem } from "@/lib/api";
-import { formatAmount } from "@/lib/token-amount";
+import { displayUnit, formatAmount } from "@/lib/token-amount";
 import { formatQuantity } from "@/lib/quantity";
 
-// The public record shown in the home Transparency section: the money trail (S7: confirmed donations and recipients'
+// The public record shown on /transparency: the money trail (S7: confirmed donations and recipients'
 // cash-outs, each with its Sepolia transaction) and the aid movements of the public activity ledger (accepted stock
 // and completed missions). Only the public projection: organizations by name, a member never named, donors never shown.
 
@@ -23,6 +23,10 @@ export type LedgerEntry = {
   kind: LedgerKind;
   occurredAt: string;
   status: { label: string; tone: LedgerTone };
+  /** The activity-log record anyone can check against the blockchain; cash-outs have none. */
+  activityId: string | null;
+  /** When that record was written to the blockchain (its batch); null while waiting; undefined when unknown. */
+  anchor: { batchNumber: number; anchoredAt: string } | null | undefined;
   /** The donation's transfer, or the cash-out's deposit to Transak. Aid movements have none. */
   txHash: string | null;
   /** Null for a cash-out: a wallet holds money from every event it took part in. */
@@ -55,10 +59,14 @@ const CASH_OUT_STATUS: Record<string, LedgerEntry["status"]> = {
   CANCELLED: { label: "Cancelled", tone: "neutral" },
 };
 
-export function fromMoneyTrail(entry: MoneyTrailEntry): LedgerEntry {
+export type AnchorOf = Map<string, LedgerEntry["anchor"]>;
+
+export function fromMoneyTrail(entry: MoneyTrailEntry, anchors: AnchorOf = new Map()): LedgerEntry {
   if (entry.kind === "DONATION") {
     return {
       key: `DONATION:${entry.id}`,
+      activityId: entry.activityId,
+      anchor: entry.activityId ? anchors.get(entry.activityId) : null,
       kind: "DONATION",
       occurredAt: entry.at,
       status: { label: "Confirmed", tone: "done" },
@@ -73,6 +81,8 @@ export function fromMoneyTrail(entry: MoneyTrailEntry): LedgerEntry {
   }
   return {
     key: `CASH_OUT:${entry.id}`,
+    activityId: null,
+    anchor: null,
     kind: "CASH_OUT",
     occurredAt: entry.at,
     status: CASH_OUT_STATUS[entry.status] ?? CASH_OUT_STATUS.PENDING,
@@ -86,29 +96,41 @@ export function fromMoneyTrail(entry: MoneyTrailEntry): LedgerEntry {
   };
 }
 
-/** An aid movement, or null for what the money trail already shows (donations) or a record without its parties. */
+/** An organization whose name the record doesn't carry (older seeded records); never in the party filter. */
+const UNNAMED: LedgerParty = { kind: "ORGANIZATION", id: "", name: "An organization" };
+
+/**
+ * An aid movement, or null for what the money trail already shows (donations). A record missing its organization or
+ * event is still listed, since anyone may check it; without an event it stays out of the Flow.
+ */
 export function fromActivity(item: PublicLedgerItem): LedgerEntry | null {
-  if (item.action === "DONATION_CONFIRMED" || !item.organization || !item.event) return null;
-  const quantity = item.quantity ? ` (${formatQuantity(item.quantity.value)} ${item.quantity.unit})` : "";
+  if (item.action === "DONATION_CONFIRMED") return null;
+  const quantity = item.quantity ? ` (${formatQuantity(item.quantity.value)} ${displayUnit(item.quantity.unit)})` : "";
   return {
     key: `${item.action}:${item.activityId}`,
+    activityId: item.activityId,
+    anchor: item.anchor,
     kind: item.action,
     occurredAt: item.occurredAt,
-    status: { label: "Recorded", tone: "neutral" },
+    status: { label: item.action === "MISSION_COMPLETED" ? "Completed" : "Accepted", tone: "done" },
     txHash: null,
     event: item.event,
     amount: null,
     fiat: null,
     item: item.itemDescription ? `${item.itemDescription}${quantity}` : null,
-    from: { kind: "ORGANIZATION", id: item.organization.id, name: item.organization.name },
-    to: { kind: "EVENT", id: item.event.id, name: item.event.title },
+    from: item.organization ? { kind: "ORGANIZATION", id: item.organization.id, name: item.organization.name } : UNNAMED,
+    to: item.event ? { kind: "EVENT", id: item.event.id, name: item.event.title } : { kind: "PAYOUT" },
   };
 }
 
-/** Both sources as one list, newest first. */
+/**
+ * Both sources as one list, newest first. Donation records from the public ledger aren't listed twice: they only lend
+ * each money-trail donation its blockchain state, matched by activity id.
+ */
 export function mergeLedger(trail: MoneyTrailEntry[], activity: PublicLedgerItem[]): LedgerEntry[] {
+  const anchors: AnchorOf = new Map(activity.filter((i) => i.action === "DONATION_CONFIRMED").map((i) => [i.activityId, i.anchor]));
   const aid = activity.map(fromActivity).filter((e): e is LedgerEntry => e !== null);
-  return [...trail.map(fromMoneyTrail), ...aid].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || b.key.localeCompare(a.key));
+  return [...trail.map((t) => fromMoneyTrail(t, anchors)), ...aid].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || b.key.localeCompare(a.key));
 }
 
 const DAY = 86_400_000;
@@ -131,4 +153,4 @@ export function summarize(entries: LedgerEntry[], now: number): LedgerSummary {
 }
 
 /** The organizations an entry names, for the ledger's party filter. */
-export const organizationsOf = (e: LedgerEntry) => [e.from, e.to].flatMap((p) => (p.kind === "ORGANIZATION" ? [p.name] : []));
+export const organizationsOf = (e: LedgerEntry) => [e.from, e.to].flatMap((p) => (p.kind === "ORGANIZATION" && p.id ? [p.name] : []));

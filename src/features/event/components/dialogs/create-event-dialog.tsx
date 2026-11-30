@@ -47,13 +47,13 @@ export function CreateEventDialog({ open, onClose, onSubmit }: CreateEventDialog
       open={open}
       onClose={onClose}
       title="New event"
-      description="A simulated scenario. It waits for its lead organization until one accepts."
+      description="It waits for its lead organization until one accepts."
       submitLabel="Create event"
       pending={form.formState.isSubmitting}
       rootError={form.formState.errors.root?.message}
       onSubmit={form.handleSubmit(submit)}
     >
-      <TextField control={form.control} name="title" label="Title" autoComplete="off" hint="For example, Simulated flood relief: Kota Bharu." />
+      <TextField control={form.control} name="title" label="Title" autoComplete="off" hint="For example, Flood relief: Kota Bharu." />
       <TextareaField control={form.control} name="description" label="Description (optional)" />
     </FormDialog>
   );

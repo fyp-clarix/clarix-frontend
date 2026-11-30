@@ -23,7 +23,7 @@ import { useAnswerOffer } from "../../queries/volunteer";
 import { CancelPortionDialog } from "../dialogs/cancel-portion-dialog";
 import { CompleteMissionDialog } from "../dialogs/complete-mission-dialog";
 import { OfferVolunteerDialog } from "../dialogs/offer-volunteer-dialog";
-import { MissionTimeline } from "./mission-timeline";
+import { RequestProgress } from "./request-progress";
 import { ProofGallery } from "./proof-gallery";
 import { VolunteersList } from "./volunteers-list";
 
@@ -115,7 +115,7 @@ function MissionContent() {
             </div>
             <StatusLabel status={MISSION_STATUS[mission.status]} />
           </header>
-          <MissionTimeline mission={mission} />
+          <RequestProgress mission={mission} />
           <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2">
             <Fact title="Contributor">
               <EntityAvatar url={mission.contributor.logoUrl} id={mission.contributor.id} name={mission.contributor.name} size={26} kind="organization" />
@@ -129,8 +129,10 @@ function MissionContent() {
               </span>
             </Fact>
             <Fact title="Request">
-              {/* Plain text: only the requester can open the request page; everyone sees it on the event's public page. */}
-              <span className="min-w-0">{mission.request.title}</span>
+              {/* The event page's request window: anyone can open it; the manage page is the requester's alone. */}
+              <Link href={`/events/${mission.eventId}?request=${mission.request.id}`} className="min-w-0 underline decoration-border underline-offset-4 hover:decoration-foreground">
+                {mission.request.title}
+              </Link>
             </Fact>
             <Fact title="Place">
               <MapPinIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

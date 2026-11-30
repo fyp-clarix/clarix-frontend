@@ -5,7 +5,7 @@ import type {
   ApplicationList,
   ApplyBody,
   ListApplicationsParams,
-  ListOrganizationsParams,
+  DirectoryParams,
   OrganizationList,
   OrgApplication,
   ReviewBody,
@@ -14,10 +14,10 @@ import type {
 // OrganizationController (/organizations) and AdminOrganizationController (/admin/organizations).
 
 // Public, no session needed: verified organizations only. Converts page numbers to limit and offset.
-export async function listOrganizations({ page = 1, pageSize = 20 }: ListOrganizationsParams = {}): Promise<OrganizationList> {
+export async function listOrganizations({ page = 1, pageSize = 20, type, sort, q }: DirectoryParams = {}): Promise<OrganizationList> {
   return unwrap(
     await api.GET("/api/v1/organizations", {
-      params: { query: { limit: pageSize, offset: (page - 1) * pageSize } },
+      params: { query: { limit: pageSize, offset: (page - 1) * pageSize, type, sort, q: q?.trim() || undefined } },
     }),
   );
 }

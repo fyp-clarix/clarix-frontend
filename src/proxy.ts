@@ -4,9 +4,10 @@ import { NextResponse, type NextRequest } from "next/server";
 const SESSION_COOKIE = "clarix_session";
 
 // Pages anyone may open. Every other page needs a session, so a new page is protected by default.
-const PUBLIC_PATHS = new Set(["/", "/login", "/register", "/organizations", "/events"]);
-// Public pages with an id in the path: one public event, but not /events/{id}/requests/new below it.
-const PUBLIC_PATTERNS = [/^\/events\/[^/]+$/];
+const PUBLIC_PATHS = new Set(["/", "/login", "/register", "/organizations", "/events", "/appeals", "/transparency"]);
+// Public pages with an id in the path: one public event and its report, and an organization's public profile, but not
+// /events/{id}/requests/new, /organizations/apply or the workspace.
+const PUBLIC_PATTERNS = [/^\/events\/[^/]+$/, /^\/appeals\/(?!new$)[^/]+$/, /^\/events\/[^/]+\/report$/, /^\/organizations\/(?!apply$)[^/]+$/];
 
 const isPublic = (path: string) => PUBLIC_PATHS.has(path) || PUBLIC_PATTERNS.some((pattern) => pattern.test(path));
 

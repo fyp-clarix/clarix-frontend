@@ -4,6 +4,9 @@
  */
 export const TOKEN_SYMBOL = "USDC";
 
+/** A funds item's unit arrives as the token's name (TRNSK); screens show the display symbol instead. */
+export const displayUnit = (unit: string) => (unit === "TRNSK" ? TOKEN_SYMBOL : unit);
+
 // TRNSK and fiat amounts are decimal strings with up to 18 places (TRNSK) or 2 (fiat). They are compared as whole
 // smallest units in bigint, never as floating-point numbers, so "0.1" + "0.2" stays exact.
 

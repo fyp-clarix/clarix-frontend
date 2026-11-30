@@ -4,13 +4,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { EventDetail, MembershipRole } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { ExternalLinkIcon, HandHeartIcon, PlusIcon } from "lucide-react";
+import { ChartPieIcon, ExternalLinkIcon, HandHeartIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AllocationSection } from "@/features/mission/components/allocation/allocation-section";
-import { canAllocate, canInviteParticipants, leadsEvent } from "../../lib/permissions";
+import { canAllocate, canInviteParticipants, canSeeEventReport, leadsEvent } from "../../lib/permissions";
 import { useEventDetail, useInviteParticipant } from "../../queries";
 import { EventDetailView } from "../detail/event-detail-view";
 import { InviteOrganizationDialog } from "../dialogs/invite-organization-dialog";
@@ -58,9 +58,15 @@ export function WorkspaceEventView() {
                 </Link>
               )}
               {canRequest && (
-                <Link href={`/events/${event.event.id}/requests/new`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                <Link href={`/events/${event.event.id}/requests/new?from=workspace`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
                   <HandHeartIcon aria-hidden="true" />
                   New request
+                </Link>
+              )}
+              {canSeeEventReport(event, account) && (
+                <Link href={`/organizations/${orgId}/workspace/events/${event.event.id}/report`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                  <ChartPieIcon aria-hidden="true" />
+                  Report
                 </Link>
               )}
               {canInviteParticipants(event, account) && (
@@ -72,12 +78,12 @@ export function WorkspaceEventView() {
             </div>
           );
         }}
+        beforeOrganizations={
+          detail.data && leadsEvent(detail.data, orgId) && detail.data.event.status !== "AWAITING_LEAD" ? (
+            <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} />
+          ) : null
+        }
       />
-      {detail.data && leadsEvent(detail.data, orgId) && detail.data.event.status !== "AWAITING_LEAD" && (
-        <div className="mt-10">
-          <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} />
-        </div>
-      )}
       <InviteOrganizationDialog
         open={inviting !== null}
         title="Invite an organization"

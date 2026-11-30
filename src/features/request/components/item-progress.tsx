@@ -1,12 +1,14 @@
 import type { ItemProgress as Progress } from "@/lib/api";
 import { formatQuantity } from "@/lib/quantity";
+import { displayUnit } from "@/lib/token-amount";
 import { progressShares } from "../lib/progress";
 
 /**
  * An item's progress toward its target: completed (solid) and committed (lighter, reserved but not yet
  * delivered) are kept apart, as the fulfilment journey requires, with what is still available below.
  */
-export function ItemProgress({ progress, target, unit }: { progress: Progress; target: string; unit: string }) {
+export function ItemProgress({ progress, target, unit: rawUnit }: { progress: Progress; target: string; unit: string }) {
+  const unit = displayUnit(rawUnit);
   const { completed, committed } = progressShares(progress, target);
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveFlashLi } from "@/components/display/live-flash-li";
 import { CategoryChip } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export function ProposalsList({ orgId, eventId, proposals, busy, canWithdraw }: 
     <>
       <RowList busy={busy}>
         {proposals.map((p) => (
-          <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+          <LiveFlashLi key={p.id} value={`${p.status}:${p.missionId}`} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
             <CategoryChip code={p.item.category.code} />
             <div className="grid min-w-0 gap-0.5">
               <span className="truncate text-sm font-semibold text-foreground">{p.item.description}</span>
@@ -73,7 +74,7 @@ export function ProposalsList({ orgId, eventId, proposals, busy, canWithdraw }: 
                 </Link>
               )}
             </div>
-          </li>
+          </LiveFlashLi>
         ))}
       </RowList>
       <ConfirmDialog

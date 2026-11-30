@@ -25,7 +25,8 @@ export function isRequester(request: AidRequest, account: Account | null) {
 
 /** Why a request can't change any more, or null while it still can. */
 export function lockedReason(request: AidRequest): string | null {
-  if (request.event.status !== "ACTIVE") return "The event is no longer active, so this request can't change.";
+  // An appeal has no event; only its own status locks it.
+  if (request.event && request.event.status !== "ACTIVE") return "The event is no longer active, so this request can't change.";
   if (request.status !== "OPEN") return "This request has met its target, so it can't change.";
   return null;
 }

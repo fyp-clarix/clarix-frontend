@@ -1,4 +1,4 @@
-import { membershipApi, missionApi, queryKeys, type CancelMissionBody, type ListMissionsParams, type OfferVolunteerBody } from "@/lib/api";
+import { inventoryApi, lookupApi, membershipApi, missionApi, queryKeys, requestApi, type CancelMissionBody, type ListMissionsParams, type OfferVolunteerBody } from "@/lib/api";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 // One mission, the organization's missions, a request's portions, and what changes them.
@@ -53,4 +53,19 @@ export function useCompleteMission(missionId: string) {
 export function useCancelMission(missionId: string) {
   const client = useQueryClient();
   return useMutation({ mutationFn: (body: CancelMissionBody) => missionApi.cancelMission(missionId, body), onSettled: () => refreshOutcome(client) });
+}
+
+// The organization's stock sites and every public place, for the missions map. Same keys as the inventory pages,
+// so the cache is shared; read here directly because features don't import each other's hooks.
+export function useStockRows(orgId: string) {
+  return useQuery({ queryKey: queryKeys.inventory.list(orgId), queryFn: () => inventoryApi.listInventory(orgId) });
+}
+
+export function usePlaces() {
+  return useQuery({ queryKey: queryKeys.lookup.locations(), queryFn: lookupApi.listLocations, staleTime: Infinity, select: (data) => data.items });
+}
+
+// The event's public view (shared cache with the event page): the mission page reads its request item's progress.
+export function usePublicEventForMission(eventId: string) {
+  return useQuery({ queryKey: queryKeys.request.publicEvent(eventId), queryFn: () => requestApi.getPublicEvent(eventId), enabled: !!eventId });
 }

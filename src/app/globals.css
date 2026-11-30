@@ -169,11 +169,86 @@
   from { width: 0; }
   to { width: 100%; }
 }
+/* The hero's event progress: the met part glows, light flows along it, and the underway stripes drift. */
+@keyframes need-glow {
+  0%, 100% { box-shadow: 0 0 6px 0 rgb(125 196 160 / 0.45); }
+  50% { box-shadow: 0 0 16px 3px rgb(125 196 160 / 0.8); }
+}
+@keyframes need-flow {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@keyframes grow {
+  from { width: 0; }
+}
+/* Organizations: the logo wall drifts, tiles rise in one after another. */
+@keyframes logo-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+/* Inventory → Review: the cards that need attention pulse twice. */
+@keyframes review-flash {
+  0%, 50%, 100% { box-shadow: 0 0 0 0 transparent; }
+  20%, 70% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--destructive) 45%, transparent); }
+}
+/* Mission page: this mission's see-through slice of the request bar breathes. Opacity and glow only, so it also runs with reduced motion. */
+@keyframes portion-breathe {
+  0%, 100% { opacity: 0.35; box-shadow: 0 0 0 0 transparent; }
+  50% { opacity: 1; box-shadow: 0 0 14px 3px color-mix(in oklab, var(--primary) 55%, transparent); }
+}
+@keyframes tank-fill {
+  from { height: 0; }
+}
+@keyframes tile-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
 
 /* A new ledger row's text briefly takes the confirmed colour. */
 @keyframes ledger-flash {
   0%,
   30% {
     color: var(--chart-2);
+  }
+}
+
+/* A live update briefly tints what changed (useLiveFlash); two copies so a second change restarts it. */
+@keyframes live-flash-a {
+  from { background-color: color-mix(in oklab, var(--primary) 16%, transparent); }
+}
+@keyframes live-flash-b {
+  from { background-color: color-mix(in oklab, var(--primary) 16%, transparent); }
+}
+
+/* The record check: the beam to the blockchain flows while it waits, and the result lands like a stamp. */
+@keyframes check-beam {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes check-stamp {
+  from { transform: scale(1.18); opacity: 0.4; }
+}
+
+/* Reports print (and save as PDF) on paper colours, without the app chrome (print:hidden on the nav and rails). */
+@media print {
+  .dark {
+    --background: #ffffff;
+    --foreground: #1a2026;
+    --card: #ffffff;
+    --card-foreground: #1a2026;
+    --popover: #ffffff;
+    --primary: #7e5f2a;
+    --primary-foreground: #fbfaf6;
+    --secondary: #e6e2d8;
+    --muted: #e9e5dc;
+    --muted-foreground: #566169;
+    --destructive: #9a4638;
+    --border: #d6d1c5;
+    --chart-1: #7e5f2a;
+    --chart-2: #4a6a5c;
+    --chart-3: #4f667b;
+    --chart-4: #8a5e3f;
+    --chart-5: #566169;
+  }
+  body {
+    background: #ffffff;
   }
 }

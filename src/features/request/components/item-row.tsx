@@ -2,6 +2,7 @@ import { Receipts } from "@/features/donation/components/receipts";
 import { CategoryChip } from "@/features/organization/components/inventory/stock-parts";
 import type { PublicRequestItem } from "@/lib/api";
 import { plural } from "@/lib/quantity";
+import { LiveFlashLi } from "@/components/display/live-flash-li";
 import { ImageIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { ITEM_TYPE_LABEL } from "../constants";
@@ -14,7 +15,10 @@ import { ItemProgress } from "./item-progress";
  */
 export function ItemRow({ item, action, children }: { item: PublicRequestItem; action?: ReactNode; children?: ReactNode }) {
   return (
-    <li className="grid gap-2.5 py-3 first:pt-0 last:pb-0">
+    <LiveFlashLi
+      value={`${item.status}:${item.progress.completedQuantity}:${item.progress.committedQuantity}:${item.proof.completedPortions}`}
+      className="-mx-2 grid gap-2.5 rounded-sm px-2 py-3 first:pt-0 last:pb-0"
+    >
       <div className="flex items-start gap-2.5">
         <CategoryChip code={item.category.code} size="sm" />
         <div className="min-w-0 flex-1">
@@ -36,6 +40,6 @@ export function ItemRow({ item, action, children }: { item: PublicRequestItem; a
       )}
       {item.type === "FUNDS" && <Receipts receipts={item.receipts} />}
       {children}
-    </li>
+    </LiveFlashLi>
   );
 }

@@ -676,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AppealController_createAppeal_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/requests/mine": {
         parameters: {
             query?: never;
@@ -812,6 +828,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["PublicEventController_getEvent_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicAppealController_listAppeals_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/appeals/{appealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicAppealController_getAppeal_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2678,6 +2726,9 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
+                type?: "NGO" | "GOVERNMENT_AGENCY";
+                sort?: "ACTIVE" | "NAME" | "NEWEST";
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -2698,10 +2749,21 @@ export interface operations {
                             /** @enum {string} */
                             type: "NGO" | "GOVERNMENT_AGENCY";
                             logoUrl: string | null;
+                            /** Format: date-time */
+                            verifiedAt: string | null;
+                            eventsLed: number;
+                            eventsJoined: number;
+                            activeEvents: number;
+                            missionsCompleted: number;
                         }[];
                         total: number;
                         limit: number;
                         offset: number;
+                        totals: {
+                            verified: number;
+                            activeNow: number;
+                            missionsCompleted: number;
+                        };
                     };
                 };
             };
@@ -4404,7 +4466,7 @@ export interface operations {
                             title: string;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
-                        };
+                        } | null;
                         title: string;
                         description: string;
                         /** @enum {string} */
@@ -4522,6 +4584,162 @@ export interface operations {
             };
         };
     };
+    AppealController_createAppeal_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Food packs for evacuees at the stadium relief point */
+                    title: string;
+                    description: string;
+                    /** Format: uuid */
+                    locationId: string;
+                    /** @default false */
+                    asOrganization?: boolean;
+                    items: {
+                        /** Format: uuid */
+                        categoryId: string;
+                        /** @example Family food packs for evacuees */
+                        description: string;
+                        /** @example 50 */
+                        targetQuantity: string;
+                        /** @example pack */
+                        unit: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                        } | null;
+                        title: string;
+                        description: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET";
+                        location: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            publicAddress: string;
+                            area: string | null;
+                            latitude: number;
+                            longitude: number;
+                        };
+                        requester: {
+                            /** @enum {string} */
+                            type: "MEMBER" | "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                        };
+                        submittedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            avatarUrl: string | null;
+                        };
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "GOODS" | "SERVICE" | "FUNDS";
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            description: string;
+                            /** @example 100.5 */
+                            targetQuantity: string;
+                            unit: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET" | "CLOSED";
+                            hasContribution: boolean;
+                            progress: {
+                                /** @example 100.5 */
+                                completedQuantity: string;
+                                /** @example 100.5 */
+                                committedQuantity: string;
+                                /** @example 100.5 */
+                                availableQuantity: string;
+                            };
+                            proof: {
+                                completedPortions: number;
+                                photoCount: number;
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            };
+                            receipts: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example 150 */
+                                tokenAmount: string;
+                                /** @enum {string} */
+                                network: "SEPOLIA";
+                                chainTxHash: string;
+                                /** Format: date-time */
+                                confirmedAt: string;
+                            }[];
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid body, unknown location, a category that is not funds, or a unit the category does not allow */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The system admin; for an organization appeal, a role other than ORG_ADMIN, LEAD_COORDINATOR or COORDINATOR; or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The organization or account has no wallet to receive funds */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     RequestController_listMine_v1: {
         parameters: {
             query?: {
@@ -4550,7 +4768,7 @@ export interface operations {
                                 title: string;
                                 /** @enum {string} */
                                 status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
-                            };
+                            } | null;
                             title: string;
                             description: string;
                             /** @enum {string} */
@@ -4669,7 +4887,7 @@ export interface operations {
                             title: string;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
-                        };
+                        } | null;
                         title: string;
                         description: string;
                         /** @enum {string} */
@@ -4800,7 +5018,7 @@ export interface operations {
                             title: string;
                             /** @enum {string} */
                             status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
-                        };
+                        } | null;
                         title: string;
                         description: string;
                         /** @enum {string} */
@@ -5172,7 +5390,7 @@ export interface operations {
                                 title: string;
                                 /** @enum {string} */
                                 status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
-                            };
+                            } | null;
                             title: string;
                             description: string;
                             /** @enum {string} */
@@ -5556,6 +5774,223 @@ export interface operations {
                 };
             };
             /** @description No such event, or it is still awaiting its lead */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicAppealController_listAppeals_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                status?: "OPEN" | "TARGET_MET";
+                sort?: "NEWEST" | "MOST_NEEDED" | "NEARLY_FUNDED";
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET";
+                            location: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                publicAddress: string;
+                                area: string | null;
+                                latitude: number;
+                                longitude: number;
+                            };
+                            requester: {
+                                /** @enum {string} */
+                                type: "MEMBER" | "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                } | null;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "GOODS" | "SERVICE" | "FUNDS";
+                                category: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                };
+                                description: string;
+                                /** @example 100.5 */
+                                targetQuantity: string;
+                                unit: string;
+                                /** @enum {string} */
+                                status: "OPEN" | "TARGET_MET" | "CLOSED";
+                                progress: {
+                                    /** @example 100.5 */
+                                    completedQuantity: string;
+                                    /** @example 100.5 */
+                                    committedQuantity: string;
+                                    /** @example 100.5 */
+                                    availableQuantity: string;
+                                };
+                                proof: {
+                                    completedPortions: number;
+                                    photoCount: number;
+                                    /** @enum {string} */
+                                    label: "contributor-submitted";
+                                };
+                                receipts: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @example 150 */
+                                    tokenAmount: string;
+                                    /** @enum {string} */
+                                    network: "SEPOLIA";
+                                    chainTxHash: string;
+                                    /** Format: date-time */
+                                    confirmedAt: string;
+                                }[];
+                            }[];
+                            /** Format: date-time */
+                            createdAt: string;
+                            funding: {
+                                /** @description Confirmed donations across the appeal, a decimal string */
+                                raised: string;
+                                /** @description Sum of the appeal items’ targets, a decimal string */
+                                target: string;
+                            };
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        statusCounts: {
+                            OPEN: number;
+                            TARGET_MET: number;
+                        };
+                        raised: string;
+                    };
+                };
+            };
+        };
+    };
+    PublicAppealController_getAppeal_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        description: string;
+                        /** @enum {string} */
+                        status: "OPEN" | "TARGET_MET";
+                        location: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            publicAddress: string;
+                            area: string | null;
+                            latitude: number;
+                            longitude: number;
+                        };
+                        requester: {
+                            /** @enum {string} */
+                            type: "MEMBER" | "ORGANIZATION";
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                        };
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "GOODS" | "SERVICE" | "FUNDS";
+                            category: {
+                                /** Format: uuid */
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            description: string;
+                            /** @example 100.5 */
+                            targetQuantity: string;
+                            unit: string;
+                            /** @enum {string} */
+                            status: "OPEN" | "TARGET_MET" | "CLOSED";
+                            progress: {
+                                /** @example 100.5 */
+                                completedQuantity: string;
+                                /** @example 100.5 */
+                                committedQuantity: string;
+                                /** @example 100.5 */
+                                availableQuantity: string;
+                            };
+                            proof: {
+                                completedPortions: number;
+                                photoCount: number;
+                                /** @enum {string} */
+                                label: "contributor-submitted";
+                            };
+                            receipts: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example 150 */
+                                tokenAmount: string;
+                                /** @enum {string} */
+                                network: "SEPOLIA";
+                                chainTxHash: string;
+                                /** Format: date-time */
+                                confirmedAt: string;
+                            }[];
+                        }[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        funding: {
+                            /** @description Confirmed donations across the appeal, a decimal string */
+                            raised: string;
+                            /** @description Sum of the appeal items’ targets, a decimal string */
+                            target: string;
+                        };
+                    };
+                };
+            };
+            /** @description No such appeal */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7649,8 +8084,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 title: string;
-                                /** Format: uuid */
-                                eventId: string;
+                                /**
+                                 * Format: uuid
+                                 * @description null for an appeal
+                                 */
+                                eventId: string | null;
                             };
                         };
                         recipient: {
@@ -7754,8 +8192,11 @@ export interface operations {
                                     /** Format: uuid */
                                     id: string;
                                     title: string;
-                                    /** Format: uuid */
-                                    eventId: string;
+                                    /**
+                                     * Format: uuid
+                                     * @description null for an appeal
+                                     */
+                                    eventId: string | null;
                                 };
                             };
                             recipient: {
@@ -7825,8 +8266,11 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 title: string;
-                                /** Format: uuid */
-                                eventId: string;
+                                /**
+                                 * Format: uuid
+                                 * @description null for an appeal
+                                 */
+                                eventId: string | null;
                             };
                         };
                         recipient: {
@@ -8334,11 +8778,12 @@ export interface operations {
                                 id: string;
                                 title: string;
                             };
+                            /** @description null for an appeal */
                             event: {
                                 /** Format: uuid */
                                 id: string;
                                 title: string;
-                            };
+                            } | null;
                             recipient: {
                                 /** @enum {string} */
                                 type: "MEMBER";

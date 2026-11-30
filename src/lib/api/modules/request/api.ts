@@ -7,6 +7,9 @@ import type {
   ListPublicEventsParams,
   ListRequestsParams,
   FeaturedEvents,
+  ListPublicAppealsParams,
+  PublicAppeal,
+  PublicAppealList,
   PublicEventDetail,
   PublicPlace,
   PublicEventList,
@@ -79,4 +82,20 @@ export async function listPublicPlaces(): Promise<PublicPlace[]> {
 // Public. ApiError 404 for a missing event or one still awaiting its lead.
 export async function getPublicEvent(eventId: string): Promise<PublicEventDetail> {
   return unwrap(await api.GET("/api/v1/public/events/{eventId}", { params: { path: { eventId } } }));
+}
+
+// ── Appeals: funds-only requests outside any event (AppealController, PublicAppealController) ──
+
+// Funds items only (400 otherwise). A member for themselves, or asOrganization an ORG_ADMIN, LEAD_COORDINATOR or
+// COORDINATOR for the organization. Managed afterwards like any request, through /requests/{id}.
+export async function createAppeal(body: CreateRequestBody): Promise<AidRequest> {
+  return unwrap(await api.POST("/api/v1/appeals", { body }));
+}
+
+export async function listPublicAppeals({ status, sort, q, ...params }: ListPublicAppealsParams = {}): Promise<PublicAppealList> {
+  return unwrap(await api.GET("/api/v1/public/appeals", { params: { query: { ...page(params), status, sort, q: q?.trim() || undefined } } }));
+}
+
+export async function getPublicAppeal(appealId: string): Promise<PublicAppeal> {
+  return unwrap(await api.GET("/api/v1/public/appeals/{appealId}", { params: { path: { appealId } } }));
 }

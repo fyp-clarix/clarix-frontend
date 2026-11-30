@@ -24,6 +24,15 @@ export type MapPin = {
   ariaLabel: string;
 };
 
+/** A line drawn from one place to another, curved; `moving` sends a dot along it. Display only. */
+export type MapRoute = {
+  id: string;
+  from: [number, number]; // [longitude, latitude]
+  to: [number, number];
+  color: string;
+  moving: boolean;
+};
+
 export type MalaysiaMapHandle = {
   showAll: () => void;
   focusPin: (id: string) => void;
@@ -37,15 +46,32 @@ type MalaysiaMapProps = {
   /** Frames the pins once when the map opens, instead of showing the whole country. */
   fitToPins?: boolean;
   handleRef?: Ref<MalaysiaMapHandle>;
+  /** Curved lines between places, drawn under the pins. */
+  routes?: MapRoute[];
   className?: string;
 };
+
+const ROUTE_STEPS = 48;
+
+// A gentle arc between two points: a quadratic curve bowed to one side by a fifth of the distance.
+function arc(from: [number, number], to: [number, number]): [number, number][] {
+  const [x1, y1] = from;
+  const [x2, y2] = to;
+  const mx = (x1 + x2) / 2 - (y2 - y1) * 0.2;
+  const my = (y1 + y2) / 2 + (x2 - x1) * 0.2;
+  return Array.from({ length: ROUTE_STEPS + 1 }, (_, i) => {
+    const t = i / ROUTE_STEPS;
+    const u = 1 - t;
+    return [u * u * x1 + 2 * u * t * mx + t * t * x2, u * u * y1 + 2 * u * t * my + t * t * y2];
+  });
+}
 
 const NAMES_FROM_ZOOM = 6.6;
 const STREET_ZOOM = 16;
 const pinSize = (count: number) => Math.round(Math.min(44, 26 + count * 1.8));
 
 /** An interactive street map of Malaysia with numbered pins. Knows nothing about what the pins count. Browser only. */
-export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPins, handleRef, className }: MalaysiaMapProps) {
+export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPins, handleRef, routes, className }: MalaysiaMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -121,6 +147,54 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       setReady(false);
     };
   }, []);
+
+  // Routes: dashed arcs, and a dot running along each moving one. Re-added after a style change wipes the layers.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !routes?.length) return;
+    const lines = routes.map((route) => ({ route, points: arc(route.from, route.to) }));
+    const lineData = {
+      type: "FeatureCollection" as const,
+      features: lines.map(({ route, points }) => ({ type: "Feature" as const, properties: { color: route.color }, geometry: { type: "LineString" as const, coordinates: points } })),
+    };
+    const dotData = (t: number) => ({
+      type: "FeatureCollection" as const,
+      features: lines
+        .filter(({ route }) => route.moving)
+        .map(({ route, points }) => ({ type: "Feature" as const, properties: { color: route.color }, geometry: { type: "Point" as const, coordinates: points[Math.round(t * ROUTE_STEPS)] } })),
+    });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+
+    const add = () => {
+      if (!map.getSource("routes")) {
+        map.addSource("routes", { type: "geojson", data: lineData });
+        map.addLayer({ id: "routes", type: "line", source: "routes", layout: { "line-cap": "round" }, paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [2, 1.5], "line-opacity": 0.85 } });
+      } else (map.getSource("routes") as import("maplibre-gl").GeoJSONSource).setData(lineData);
+      if (!map.getSource("route-dots")) {
+        map.addSource("route-dots", { type: "geojson", data: dotData(still ? 0.6 : 0) });
+        map.addLayer({ id: "route-dots", type: "circle", source: "route-dots", paint: { "circle-radius": 6, "circle-color": ["get", "color"], "circle-stroke-color": "#fbfaf6", "circle-stroke-width": 2 } });
+      }
+    };
+    const run = (start: number) => (now: number) => {
+      const t = ((now - start) % 3000) / 3000;
+      (map.getSource("route-dots") as import("maplibre-gl").GeoJSONSource | undefined)?.setData(dotData(t));
+      frame = requestAnimationFrame(run(start));
+    };
+    const onStyle = () => add();
+    if (map.isStyleLoaded()) add();
+    map.on("style.load", onStyle);
+    if (!still) frame = requestAnimationFrame(run(performance.now()));
+
+    return () => {
+      cancelAnimationFrame(frame);
+      map.off("style.load", onStyle);
+      for (const id of ["route-dots", "routes"]) {
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      }
+    };
+  }, [routes, ready]);
 
   // Switch tiles when the theme changes; style.load then reapplies the colours.
   const appliedDark = useRef(dark);

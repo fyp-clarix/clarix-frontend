@@ -12,29 +12,36 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { ApiError, errorMessage } from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { REQUEST_LIMITS } from "../../constants";
 import { createRequestSchema, type CreateRequestOutput, type CreateRequestValues, type RequestItemValues } from "../../form-schemas";
 import { canRequestAsMember, organizationToRequestFor } from "../../lib/permissions";
-import { useCategories, useCreateRequest, useLocations, usePublicEvent } from "../../queries";
+import { useCategories, useCreateAppeal, useCreateRequest, useLocations, usePublicEvent } from "../../queries";
 
 const EMPTY_ITEM: RequestItemValues = { categoryId: "", unit: "", targetQuantity: "", description: "" };
 const legend = "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 
-/** /events/[eventId]/requests/new: a request inside the event, as a member or for the caller's organization. */
-export function NewRequestView() {
-  const { eventId } = useParams<{ eventId: string }>();
+/**
+ * /events/[eventId]/requests/new: a request inside the event, as a member or for the caller's organization.
+ * With `appeal`, /appeals/new: an appeal outside any event, funds only (2026-12-01).
+ */
+export function NewRequestView({ appeal = false }: { appeal?: boolean }) {
+  const { eventId = "" } = useParams<{ eventId?: string }>();
   const { account, isLoading: sessionLoading } = useAuth();
   const isLoading = useHydrated() ? sessionLoading : true;
   const router = useRouter();
   const pathname = usePathname();
-  const event = usePublicEvent(eventId);
+  // Opened from the workspace event page: go back there once published, not to the request.
+  const fromWorkspace = useSearchParams().get("from") === "workspace";
+  const event = usePublicEvent(eventId, !appeal);
   const categories = useCategories();
   const locations = useLocations();
-  const create = useCreateRequest(eventId);
+  const createInEvent = useCreateRequest(eventId);
+  const createAppeal = useCreateAppeal();
+  const create = appeal ? createAppeal : createInEvent;
 
   // The proxy only checks that a session cookie exists; an expired one lands here signed out
   useEffect(() => {
@@ -50,15 +57,18 @@ export function NewRequestView() {
   const requester = useWatch({ control, name: "requester" });
   const chosen = useWatch({ control, name: "items" });
 
-  const organization = organizationToRequestFor(account, event.data?.organizations.map((org) => org.id) ?? []);
-  // Members and organizations alike may ask for funds: they are paid to the requester's own wallet (S6).
-  const allowed = categories.data ?? [];
+  // An appeal has no participants to check: any requester role of the caller's organization may start one.
+  const organization = organizationToRequestFor(account, appeal ? [account?.membership?.organizationId ?? ""] : (event.data?.organizations.map((org) => org.id) ?? []));
+  // Members and organizations alike may ask for funds: they are paid to the requester's own wallet (S6). An appeal asks for funds only.
+  const allowed = (categories.data ?? []).filter((c) => !appeal || c.supportedType === "FUNDS");
 
   async function submit({ requester: who, ...values }: CreateRequestOutput) {
     try {
       const created = await create.mutateAsync({ ...values, asOrganization: who === "ORGANIZATION" });
-      toast.success("Request published");
-      router.push(`/requests/${created.id}`);
+      toast.success(appeal ? "Appeal published" : "Request published");
+      if (appeal) router.push(`/appeals/${created.id}`);
+      else if (fromWorkspace && account?.membership) router.push(`/organizations/${account.membership.organizationId}/workspace/events/${eventId}`);
+      else router.push(`/requests/${created.id}`);
     } catch (error) {
       // 400 (an item's category or unit, an unknown place), 403 (role or participation) and 409 (event no longer active)
       if (error instanceof ApiError && [400, 403, 409].includes(error.status)) {
@@ -69,9 +79,13 @@ export function NewRequestView() {
     }
   }
 
-  const back = <BackLink fallback={`/events/${eventId}`} label="Event" className="-ml-0.5 justify-self-start" />;
+  const back = appeal ? (
+    <BackLink fallback="/appeals" label="Appeals" className="-ml-0.5 justify-self-start" />
+  ) : (
+    <BackLink fallback={`/events/${eventId}`} label="Event" className="-ml-0.5 justify-self-start" />
+  );
 
-  if (isLoading || !account || event.isLoading) {
+  if (isLoading || !account || (!appeal && event.isLoading)) {
     return (
       <main className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-4 px-5 pt-26 pb-16" aria-busy="true">
         <Skeleton className="h-12 w-80" />
@@ -81,13 +95,15 @@ export function NewRequestView() {
     );
   }
 
-  const refusal = !event.data
-    ? "This event doesn't exist, or it is still waiting for its lead."
-    : event.data.event.status !== "ACTIVE"
-      ? "This event is no longer active, so it doesn't take new requests."
-      : !canRequestAsMember(account)
-        ? "The system administrator doesn't submit requests."
-        : null;
+  const refusal = !canRequestAsMember(account)
+    ? "The system administrator doesn't submit requests."
+    : appeal
+      ? null
+      : !event.data
+        ? "This event doesn't exist, or it is still waiting for its lead."
+        : event.data.event.status !== "ACTIVE"
+          ? "This event is no longer active, so it doesn't take new requests."
+          : null;
   if (refusal) {
     return (
       <main className="mx-auto grid w-full max-w-md flex-1 content-start gap-3 px-5 pt-26 pb-16">
@@ -102,10 +118,16 @@ export function NewRequestView() {
     <main className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-6 px-5 pt-26 pb-16">
       {back}
       <div>
-        <h1 className="font-heading text-5xl leading-[0.9] font-extrabold text-foreground uppercase">Request help</h1>
+        <h1 className="font-heading text-5xl leading-[0.9] font-extrabold text-foreground uppercase">{appeal ? "Start an appeal" : "Request help"}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          In <span className="font-medium text-foreground">{event.data!.event.title}</span>. Requests are public as soon as they&apos;re published; use synthetic details
-          only and a public place, never a home address.
+          {appeal ? (
+            <>Raise funds outside any event. Donations go straight to your wallet, or your organization&apos;s. </>
+          ) : (
+            <>
+              In <span className="font-medium text-foreground">{event.data!.event.title}</span>.{" "}
+            </>
+          )}
+          It is public as soon as it&apos;s published, so give a public place, never a home address, and no personal details.
         </p>
       </div>
 
@@ -188,7 +210,7 @@ export function NewRequestView() {
             {form.formState.errors.root.message}
           </p>
         )}
-        <SubmitButton pending={form.formState.isSubmitting}>Publish request</SubmitButton>
+        <SubmitButton pending={form.formState.isSubmitting}>{appeal ? "Publish appeal" : "Publish request"}</SubmitButton>
       </form>
     </main>
   );

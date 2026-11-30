@@ -1,8 +1,6 @@
-import { MyWalletView } from "@/features/wallet/components/my-wallet-view";
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Wallet · Clarix" };
-
+// The wallet lives on the profile page now (2026-12-01).
 export default function WalletPage() {
-  return <MyWalletView />;
+  redirect("/profile#wallet");
 }

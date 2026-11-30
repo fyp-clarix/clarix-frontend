@@ -22,7 +22,7 @@ import { useCreateEvent, useEvents, useInviteLead } from "../../queries";
 const PAGE_SIZE = 20;
 type Tab = "all" | Extract<EventStatus, "AWAITING_LEAD" | "ACTIVE">;
 const EMPTY: Record<Tab, string> = {
-  all: "No events yet. Create one to start a simulated relief operation.",
+  all: "No events yet. Create one to start a relief operation.",
   AWAITING_LEAD: "No event is waiting for a lead.",
   ACTIVE: "No active events.",
 };

@@ -11,7 +11,7 @@ import { NeedBar } from "./need-bar";
 
 const onImage = "rounded-sm bg-black/55 text-white/90 backdrop-blur-sm";
 
-/** A browse-grid card: the cover carries status and place, so the body keeps to title, lead, needs and progress. */
+/** A browse-grid card: the cover carries the status; the body has title, place, lead, needs and progress. */
 export function EventCard({ event }: { event: PublicEventSummary }) {
   const shown = event.neededCategories.slice(0, 4);
   const more = event.neededCategories.length - shown.length;
@@ -27,13 +27,16 @@ export function EventCard({ event }: { event: PublicEventSummary }) {
           <span className={`size-1.5 rounded-full ${EVENT_STATUS[event.status].dot}`} aria-hidden="true" />
           {EVENT_STATUS[event.status].label}
         </span>
-        <span className={`${onImage} absolute bottom-2.5 left-2.5 inline-flex max-w-[calc(100%-1.25rem)] items-center gap-1.5 px-2 py-0.5 text-xs`}>
-          <MapPinIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{areaLabel(event.areas)}</span>
-        </span>
       </div>
       <div className="grid grid-cols-1 content-start gap-3 p-4">
-        <h3 className="font-heading text-2xl leading-none text-balance font-extrabold text-foreground uppercase">{event.title}</h3>
+        <div className="grid gap-1.5">
+          <h3 className="font-heading text-2xl leading-none text-balance font-extrabold text-foreground uppercase">{event.title}</h3>
+          {/* Always the line under the title, so every card puts the place in the same spot. */}
+          <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPinIcon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{areaLabel(event.areas)}</span>
+          </p>
+        </div>
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           {event.leadOrganization && <EntityAvatar url={event.leadOrganization.logoUrl} id={event.leadOrganization.id} name={event.leadOrganization.name} size={20} kind="organization" />}
           <span className="min-w-0 flex-1 truncate">{event.leadOrganization?.name ?? "Lead to be confirmed"}</span>

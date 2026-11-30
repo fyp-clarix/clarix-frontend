@@ -1,16 +1,7 @@
-import { WorkspaceGate } from "@/features/organization/components/workspace/workspace-gate";
-import { OrganizationWalletView } from "@/features/wallet/components/organization-wallet-view";
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Wallet · Workspace · Clarix" };
-
-export default function WorkspaceWalletPage() {
-  return (
-    <Suspense>
-      <WorkspaceGate>
-        <OrganizationWalletView />
-      </WorkspaceGate>
-    </Suspense>
-  );
+// The organization wallet moved to the Organization page (2026-12-01).
+export default async function WorkspaceWalletPage({ params }: PageProps<"/organizations/[orgId]/workspace/wallet">) {
+  const { orgId } = await params;
+  redirect(`/organizations/${orgId}/workspace/organization#wallet`);
 }

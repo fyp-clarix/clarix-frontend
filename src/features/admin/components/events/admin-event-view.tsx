@@ -2,11 +2,13 @@
 
 import { EventCover } from "@/components/display/event-cover";
 import { ImageUploadDialog } from "@/components/forms/image-upload-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EventDetailView } from "@/features/event/components/detail/event-detail-view";
 import { InviteOrganizationDialog } from "@/features/event/components/dialogs/invite-organization-dialog";
 import { ApiError, type EventDetail } from "@/lib/api";
-import { CrownIcon, ImageIcon, StarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ChartPieIcon, CrownIcon, ImageIcon, StarIcon } from "lucide-react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -64,6 +66,12 @@ export function AdminEventView() {
                 <StarIcon aria-hidden="true" className={event.event.featuredAt !== null ? "fill-primary text-primary" : undefined} />
                 {event.event.featuredAt !== null ? "Featured on Home" : "Feature on Home"}
               </Button>
+            )}
+            {event.event.status !== "AWAITING_LEAD" && (
+              <Link href={`/admin/events/${event.event.id}/report`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                <ChartPieIcon aria-hidden="true" />
+                Report
+              </Link>
             )}
             {needsLead(event) && (
               <Button className="h-10 rounded-sm px-4" onClick={() => setInviting(true)}>

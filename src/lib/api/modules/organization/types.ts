@@ -30,6 +30,14 @@ export type ListOrganizationsParams = {
   pageSize?: number;
 };
 
+/** The public directory's options (2026-12-01). */
+export type DirectoryParams = ListOrganizationsParams & {
+  type?: OrganizationType;
+  /** ACTIVE: taking part in an active event first, then by missions completed. */
+  sort?: "ACTIVE" | "NAME" | "NEWEST";
+  q?: string;
+};
+
 export type ListApplicationsParams = ListOrganizationsParams & {
   /** Omitted: every status. */
   status?: VerificationStatus;

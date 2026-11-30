@@ -1,63 +1,36 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { BellIcon, ImageIcon } from "lucide-react";
-import { formatQuantity, stockLevel, stockStatus } from "../../../lib/inventory-stock";
-import { dateFormat } from "@/lib/format";
 import type { InventoryItem } from "@/lib/api";
+import { formatQuantity, stockLevel, stockStatus } from "../../../lib/inventory-stock";
 import { ItemImage } from "../item-image";
 import { categoryColor, StatusBadge, StockMeter } from "../stock-parts";
 
-type ItemCardProps = {
-  row: InventoryItem;
-  rows: InventoryItem[];
-  canEdit: boolean;
-  onEdit: (row: InventoryItem) => void;
-  onSetAlert: (row: InventoryItem) => void;
-  onPicture: (row: InventoryItem) => void;
-};
-
-/** One stock row, with a thin level bar along its bottom edge. */
-export function ItemCard({ row, rows, canEdit, onEdit, onSetAlert, onPicture }: ItemCardProps) {
+/** One stock row, compact: picture, name, site, quantity and status. Opens the item window. */
+export function ItemCard({ row, rows, onOpen }: { row: InventoryItem; rows: InventoryItem[]; onOpen: (row: InventoryItem) => void }) {
   const status = stockStatus(row);
-
   return (
-    <article style={categoryColor(row.category.code)} className="relative grid min-w-0 content-start gap-3 overflow-hidden rounded-sm border border-border bg-card p-3.5 pb-4.5">
-      <div className="flex min-w-0 items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <ItemImage url={row.imageUrl} categoryCode={row.category.code} name={row.name} size="lg" />
-          <div className="min-w-0">
-            <h3 className="leading-tight font-semibold text-foreground">{row.name}</h3>
-            <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">{row.location.name}</p>
-          </div>
-        </div>
-        <StatusBadge status={status} />
-      </div>
-      <p className="font-mono text-[28px] leading-none font-medium tracking-tight text-foreground tabular-nums">
-        {formatQuantity(row.availableQuantity)}
-        <small className="ml-1.25 text-[13px] font-normal tracking-normal text-muted-foreground">{row.unit}</small>
-      </p>
-      <div className="flex min-h-7.5 items-center justify-between gap-2">
-        <span className="min-w-0 font-mono text-[11.5px] leading-snug text-muted-foreground">
-          {row.lowStockThreshold !== null ? `Alert at ${formatQuantity(row.lowStockThreshold)}` : "No alert set"}
-          <br />
-          Updated {dateFormat.format(new Date(row.updatedAt))}
+    <button
+      type="button"
+      onClick={() => onOpen(row)}
+      aria-haspopup="dialog"
+      style={categoryColor(row.category.code)}
+      className="relative grid min-w-0 content-start gap-2.5 overflow-hidden rounded-sm border border-border bg-card p-3 pb-4 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      <span className="flex min-w-0 items-center gap-2.5">
+        <ItemImage url={row.imageUrl} categoryCode={row.category.code} name={row.name} size="md" />
+        <span className="grid min-w-0">
+          <span className="truncate text-sm leading-tight font-semibold text-foreground">{row.name}</span>
+          <span className="truncate text-xs text-muted-foreground">{row.location.name}</span>
         </span>
-        {canEdit && (
-          <span className="flex shrink-0 gap-1">
-            <Button variant="ghost" size="sm" className="rounded-sm" onClick={() => onEdit(row)} aria-label={`Edit quantity of ${row.name} at ${row.location.name}`}>
-              Edit
-            </Button>
-            <Button variant="ghost" size="icon-sm" className="rounded-sm" onClick={() => onSetAlert(row)} aria-label={`Set alert level for ${row.name} at ${row.location.name}`}>
-              <BellIcon aria-hidden="true" />
-            </Button>
-            <Button variant="ghost" size="icon-sm" className="rounded-sm" onClick={() => onPicture(row)} aria-label={`Picture of ${row.name} at ${row.location.name}`}>
-              <ImageIcon aria-hidden="true" />
-            </Button>
-          </span>
-        )}
-      </div>
+      </span>
+      <span className="flex flex-wrap items-end justify-between gap-x-2 gap-y-1.5">
+        <span className="font-mono text-xl leading-none font-medium text-foreground tabular-nums">
+          {formatQuantity(row.availableQuantity)}
+          <small className="ml-1 text-xs font-normal text-muted-foreground">{row.unit}</small>
+        </span>
+        <StatusBadge status={status} />
+      </span>
       <StockMeter value={stockLevel(row, rows)} bad={status === "low" || status === "out"} tick={row.lowStockThreshold !== null} />
-    </article>
+    </button>
   );
 }

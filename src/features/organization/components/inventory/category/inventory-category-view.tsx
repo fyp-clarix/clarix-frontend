@@ -16,7 +16,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { StockOutput } from "../../../form-schemas";
 import { useViewer } from "../../../hooks/use-viewer";
-import { categorySlug, compareQuantity, compareUrgency, formatQuantity, matchesStatus, needsAttention, plural, sitePins, stockBreakdown, stockSites, unitTotals, type StatusFilter } from "../../../lib/inventory-stock";
+import { categorySlug, compareQuantity, compareUrgency, matchesStatus, needsAttention, plural, sitePins, stockBreakdown, stockSites, type StatusFilter } from "../../../lib/inventory-stock";
 import { canEditInventory } from "../../../lib/permissions";
 import { useCreateInventory, useInventory, useItemImageChange, useLocations, useStockCategories, useUpdateInventory } from "../../../queries/inventory";
 import { ItemImage } from "../item-image";
@@ -25,10 +25,12 @@ import { EditQuantityDialog } from "../dialogs/edit-quantity-dialog";
 import { ItemCard } from "./item-card";
 import { SiteTooltip } from "../site-panel";
 import { SetAlertDialog } from "../dialogs/set-alert-dialog";
+import { ItemModal } from "./item-modal";
 import { StockBars } from "./stock-bars";
+import { StockTanks } from "./stock-tanks";
 import { CategoryChip, categoryColor, sectionLabel } from "../stock-parts";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 const SORTS = [
   { value: "urgent", label: "Most urgent" },
   { value: "name", label: "Name" },
@@ -93,6 +95,7 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
   const locations = useMemo(() => locationQuery.data ?? [], [locationQuery.data]);
   const isLoading = inventory.isLoading || locationQuery.isLoading;
   const isError = inventory.isError || locationQuery.isError;
+  const [opened, setOpened] = useState<InventoryItem | null>(null);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_FILTERS);
   const [sort, setSort] = useState("urgent");
@@ -163,7 +166,6 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
   }
 
   const summary = [
-    ...unitTotals(inCategory).map(({ unit, total }) => ({ label: `Total ${unit}`, value: formatQuantity(total), bad: false })),
     { label: "Items", value: String(inCategory.length), bad: false },
     { label: "Sites", value: String(sites.length), bad: false },
     { label: "Need attention", value: String(attention), bad: attention > 0 },
@@ -227,13 +229,16 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
             </div>
           </section>
 
-          <section aria-label="Breakdown by item" className="overflow-hidden rounded-sm border border-border bg-card">
-            <div className={sectionBar}>
-              <span className={sectionLabel}>Breakdown by item</span>
+          <section aria-label="Stock level" className="overflow-hidden rounded-sm border border-border bg-card">
+            <div className={cn(sectionBar, "flex-wrap justify-between gap-x-4 gap-y-1")}>
+              <span className={sectionLabel}>Stock level · the dashed line is the alert level</span>
+              <span className="flex gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-chart-2" aria-hidden="true" />Healthy</span>
+                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-[#b07a2a]" aria-hidden="true" />Low</span>
+                <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-destructive" aria-hidden="true" />Out</span>
+              </span>
             </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-x-7 gap-y-4.5 p-3.5">
-              {inCategory.length ? <StockBars groups={stockBreakdown(inCategory, (r) => r.name.toLowerCase(), (r) => r.name)} /> : <p className="text-sm text-muted-foreground">No stock yet.</p>}
-            </div>
+            <div className="p-3.5">{inCategory.length ? <StockTanks rows={inCategory} onOpen={setOpened} /> : <p className="text-sm text-muted-foreground">No stock yet.</p>}</div>
           </section>
         </>
       )}
@@ -304,9 +309,9 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
             )}
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {shown.map((row) => (
-              <ItemCard key={row.id} row={row} rows={inCategory} canEdit={canEdit} onEdit={setEditing} onSetAlert={setAlerting} onPicture={setPicturing} />
+              <ItemCard key={row.id} row={row} rows={inCategory} onOpen={setOpened} />
             ))}
           </div>
         )}
@@ -318,6 +323,14 @@ function CategoryBody({ category, categories, orgId, backHref }: CategoryBodyPro
           void inventory.refetch();
           setEditing(null);
         }} />
+      <ItemModal
+        row={opened && (inCategory.find((r) => r.id === opened.id) ?? opened)}
+        canEdit={canEdit}
+        onClose={() => setOpened(null)}
+        onEdit={setEditing}
+        onSetAlert={setAlerting}
+        onPicture={setPicturing}
+      />
       <SetAlertDialog row={alerting} onClose={() => setAlerting(null)} onSubmit={setThreshold} />
       <ImageUploadDialog
         open={picturing !== null}

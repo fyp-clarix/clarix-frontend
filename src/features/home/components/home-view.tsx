@@ -10,11 +10,12 @@ import { cn } from "@/lib/utils";
 import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { AppealsStrip } from "@/features/request/components/appeal/appeals-strip";
+import { sectionTitle } from "../lib/event-colors";
 import { ActivityStrip } from "./activity-strip";
 import { BrowseEvents } from "./browse-events";
 import { HelpMap } from "./help-map";
 import { HeroSlider } from "./hero-slider";
-import { TransparencySection } from "./transparency/transparency-section";
 
 const noop = () => () => {};
 // The visitor's own hour, read only in the browser; the server says a neutral hello.
@@ -50,7 +51,7 @@ export function HomeView() {
               <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">
                 {greeting}, {account.displayName}
               </h1>
-              <p className="mt-1.5 text-sm text-muted-foreground">Simulated relief operations across Malaysia · synthetic needs at real public places</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">Relief needs across Malaysia, updated live.</p>
             </div>
           )}
           {membership && (
@@ -67,7 +68,7 @@ export function HomeView() {
       {account && <ActivityStrip account={account} />}
       <HelpMap />
       <BrowseEvents />
-      <TransparencySection />
+      <AppealsStrip titleClassName={sectionTitle} />
     </main>
   );
 }

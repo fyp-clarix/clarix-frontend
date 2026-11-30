@@ -2,6 +2,8 @@
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StatementView } from "@/features/report/components/statement-view";
 import { errorMessage, queryKeys, type Wallet } from "@/lib/api";
 import { isPositive } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
@@ -24,10 +26,12 @@ type WalletViewProps = {
   orgId?: string;
   /** Shown instead of the wallet when the query fails (for example the backend's 403). */
   errorTitle?: string;
+  /** Inside a profile page: a smaller section heading instead of the page title. */
+  embedded?: boolean;
 };
 
 /** A wallet: its address, its balance with Add funds and Withdraw, and one list of its transactions. */
-export function WalletView({ query, orgId, errorTitle = "Couldn't load the wallet" }: WalletViewProps) {
+export function WalletView({ query, orgId, errorTitle = "Couldn't load the wallet", embedded = false }: WalletViewProps) {
   const popup = useTransakPopup();
   const onRamp = useStartOnRamp();
   const offRamp = useStartOffRamp(orgId);
@@ -42,6 +46,7 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
   }
   const settle = (orderId: string) => setFollowing((list) => list.filter((o) => o.orderId !== orderId));
   const personal = !orgId;
+  const [tab, setTab] = useState<"activity" | "statement">("activity");
 
   if (query.isLoading) {
     return (
@@ -68,9 +73,20 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Wallet</h1>
+        {embedded ? (
+          <h2 className="font-heading text-3xl leading-none font-extrabold text-foreground uppercase">Wallet</h2>
+        ) : (
+          <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Wallet</h1>
+        )}
         <AddressChip address={wallet.address} />
       </div>
+
+      <Tabs value={tab} onValueChange={(value) => setTab(value as "activity" | "statement")} className="print:hidden">
+        <TabsList variant="line">
+          <TabsTrigger value="activity">Activity</TabsTrigger>
+          <TabsTrigger value="statement">Statement</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       {popup.blocked && (
         <div className="flex flex-wrap items-center gap-3 rounded-sm border border-primary/45 bg-primary/5 px-4 py-3 text-sm" role="status">
@@ -85,6 +101,10 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
         </div>
       )}
 
+      {tab === "statement" ? (
+        <StatementView orgId={orgId ?? null} />
+      ) : (
+        <>
       <BalanceCard
         trnsk={wallet.balances.trnsk}
         actions={
@@ -104,6 +124,8 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
       />
 
       <TransactionList wallet={wallet} canAddFunds={personal} />
+        </>
+      )}
       {following.map((order) => (
         <OrderFollower key={order.orderId} order={order} onDone={settle} />
       ))}

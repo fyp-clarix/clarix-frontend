@@ -12,3 +12,9 @@ export function MyWalletView() {
     </main>
   );
 }
+
+/** The account's own wallet as a section of the profile page. */
+export function MyWalletPanel() {
+  const wallet = useMyWallet();
+  return <WalletView query={wallet} embedded />;
+}

@@ -27,13 +27,13 @@ export function SectionShell({ label, ariaLabel, sections, children }: SectionSh
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col pt-18 md:flex-row">
-      <aside className="border-b border-border px-5 md:w-56 md:shrink-0 md:border-r md:border-b-0 md:px-0 md:pt-8 md:pr-5 md:pl-5">
-        <span className="hidden truncate font-mono text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase md:block md:px-3 md:pb-3">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col pt-18 md:flex-row print:pt-0">
+      <aside className="min-w-0 print:hidden border-b border-border px-5 md:w-56 md:shrink-0 md:border-r md:border-b-0 md:px-0 md:pt-8 md:pr-5 md:pl-5">
+        <span className="block truncate pt-3 pb-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-muted-foreground uppercase md:px-3 md:pt-0 md:pb-3">
           {label}
         </span>
         <nav aria-label={ariaLabel}>
-          <ul className="flex gap-1 md:flex-col">
+          <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
             {sections.map(({ href, label: name, icon: Icon, matchChildren }) => {
               const path = href.split("?")[0];
               const active = pathname === path || Boolean(matchChildren && pathname.startsWith(`${path}/`));

@@ -60,7 +60,7 @@ export function RequestsList({ data, isLoading, isError, isPlaceholderData, page
                 className="group grid gap-1.5 rounded-sm border border-border bg-card p-4 transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                  <span className="truncate font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{request.event.title}</span>
+                  <span className="truncate font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{request.event?.title ?? "Appeal"}</span>
                   <StatusLabel status={REQUEST_STATUS[request.status]} />
                 </div>
                 <span className="flex items-center justify-between gap-3">

@@ -1,5 +1,6 @@
 "use client";
 
+import { LiveFlashLi } from "@/components/display/live-flash-li";
 import { Button } from "@/components/ui/button";
 import { StatusLabel } from "@/features/event/components/status-label";
 import { errorMessage, type MyVolunteerAssignment } from "@/lib/api";
@@ -28,7 +29,7 @@ export function OfferCard({ offer }: { offer: MyVolunteerAssignment }) {
   }
 
   return (
-    <li className={cn("grid content-start gap-3 rounded-sm border bg-card p-4", open ? "border-primary/55" : "border-border")}>
+    <LiveFlashLi value={`${offer.status}:${mission.status}`} className={cn("grid content-start gap-3 rounded-sm border bg-card p-4", open ? "border-primary/55" : "border-border")}>
       <div className="flex items-start justify-between gap-3">
         <div className="grid min-w-0 gap-0.5">
           <span className={cn("font-mono text-[11px] font-semibold tracking-[0.14em] uppercase", open ? "text-primary" : "text-muted-foreground")}>
@@ -67,6 +68,6 @@ export function OfferCard({ offer }: { offer: MyVolunteerAssignment }) {
           <ArrowRightIcon className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
-    </li>
+    </LiveFlashLi>
   );
 }

@@ -3,6 +3,7 @@ import { Big_Shoulders, Big_Shoulders_Stencil, IBM_Plex_Mono, IBM_Plex_Sans } fr
 import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteNav } from "@/components/layout/site-nav";
 
 // Monsoon Slate type: Plex for body and data, Big Shoulders for headlines and the wordmark.
@@ -33,7 +34,7 @@ const bigShouldersStencil = Big_Shoulders_Stencil({
 
 export const metadata: Metadata = {
   title: "Clarix",
-  description: "Relief teams, volunteers and donors, connected to people in need. A simulated disaster-relief command centre for Malaysia.",
+  description: "Relief teams, volunteers and donors, connected to people in need. Disaster-relief coordination for Malaysia, with every donation recorded on blockchain.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -50,6 +51,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteNav />
           </Suspense>
           {children}
+          <Suspense>
+            <SiteFooter />
+          </Suspense>
         </Providers>
       </body>
     </html>

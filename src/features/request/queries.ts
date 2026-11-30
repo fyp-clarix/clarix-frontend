@@ -4,6 +4,7 @@ import {
   requestApi,
   type AddItemBody,
   type CreateRequestBody,
+  type ListPublicAppealsParams,
   type ListPublicEventsParams,
   type ListRequestsParams,
   type UpdateItemBody,
@@ -29,8 +30,21 @@ export function usePublicPlaces() {
 }
 
 /** One public event with its organizations and every request's needs. */
-export function usePublicEvent(eventId: string) {
-  return useQuery({ queryKey: queryKeys.request.publicEvent(eventId), queryFn: () => requestApi.getPublicEvent(eventId) });
+export function usePublicAppeals(params: ListPublicAppealsParams) {
+  return useQuery({ queryKey: queryKeys.request.publicAppeals(params), queryFn: () => requestApi.listPublicAppeals(params), placeholderData: keepPreviousData });
+}
+
+export function usePublicAppeal(appealId: string) {
+  return useQuery({ queryKey: queryKeys.request.publicAppeal(appealId), queryFn: () => requestApi.getPublicAppeal(appealId) });
+}
+
+export function useCreateAppeal() {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: (body: CreateRequestBody) => requestApi.createAppeal(body), onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.request.all }) });
+}
+
+export function usePublicEvent(eventId: string, enabled = true) {
+  return useQuery({ queryKey: queryKeys.request.publicEvent(eventId), queryFn: () => requestApi.getPublicEvent(eventId), enabled: enabled && !!eventId });
 }
 
 export function useMyRequests(params: ListRequestsParams) {

@@ -66,7 +66,7 @@ export function ReliefBoard({ className }: { className?: string }) {
           );
         })}
       </div>
-      <figcaption className={styles.note}>Simulated relief board · * proof is contributor-submitted</figcaption>
+      <figcaption className={styles.note}>Relief board · * proof is contributor-submitted</figcaption>
     </figure>
   );
 }

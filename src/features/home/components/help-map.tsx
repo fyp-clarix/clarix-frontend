@@ -109,10 +109,10 @@ export function HelpMap() {
                 <button type="button" aria-label="Close" onClick={() => setSelected(null)} className="absolute top-2 right-2 grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-secondary hover:text-foreground">
                   <XIcon className="size-4" aria-hidden="true" />
                 </button>
-                <p className="pr-7 text-sm leading-snug font-semibold">{chosen.location.name}</p>
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="size-2 shrink-0 rounded-full" style={{ background: colors.get(chosen.event.id) }} aria-hidden="true" />
-                  <span className="truncate">{[chosen.location.area, chosen.event.title].filter(Boolean).join(" · ")}</span>
+                <p className="min-w-0 pr-7 text-sm leading-snug font-semibold wrap-break-word">{chosen.location.name}</p>
+                <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground">
+                  <span className="mt-1 size-2 shrink-0 rounded-full" style={{ background: colors.get(chosen.event.id) }} aria-hidden="true" />
+                  <span className="line-clamp-2 min-w-0 wrap-break-word">{[chosen.location.area, chosen.event.title].filter(Boolean).join(" · ")}</span>
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
                   <span className="mr-1">

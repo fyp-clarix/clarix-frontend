@@ -19,3 +19,9 @@ export const canInviteParticipants = (event: EventDetail, account: Account | nul
   event.event.status === "ACTIVE" &&
   account?.membership?.role === "LEAD_COORDINATOR" &&
   account.membership.organizationId === event.lead?.organizationId;
+
+/** The lead organization's ORG_ADMIN and LEAD_COORDINATOR read its event report (S8 R1). */
+export const canSeeEventReport = (event: EventDetail, account: Account | null) =>
+  event.event.status !== "AWAITING_LEAD" &&
+  account?.membership?.organizationId === event.lead?.organizationId &&
+  (account?.membership?.role === "ORG_ADMIN" || account?.membership?.role === "LEAD_COORDINATOR");

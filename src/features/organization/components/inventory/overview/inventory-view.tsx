@@ -8,6 +8,7 @@ import type { Category, InventoryItem } from "@/lib/api";
 import { ArrowRightIcon, PlusIcon, TriangleAlertIcon } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type { StockOutput } from "../../../form-schemas";
 import { useViewer } from "../../../hooks/use-viewer";
@@ -43,6 +44,7 @@ export function InventoryView() {
   const isLoading = inventory.isLoading || categoryQuery.isLoading || locationQuery.isLoading;
   const isError = inventory.isError || categoryQuery.isError || locationQuery.isError;
 
+  const [reviewTick, setReviewTick] = useState(0);
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState(NO_FILTERS);
   const [sort, setSort] = useState("urgent");
@@ -133,7 +135,13 @@ export function InventoryView() {
       {parts.length > 0 && (
         <button
           type="button"
-          onClick={() => setFilters((current) => ({ ...current, status: "attention" }))}
+          onClick={() => {
+            // Filter to what needs attention, bring it into view and make each card pulse once.
+            setFilters((current) => ({ ...current, status: "attention" }));
+            setReviewTick((n) => n + 1);
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.getElementById("inventory-categories")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          }}
           className="flex w-full items-center gap-3 rounded-sm border border-destructive/55 bg-destructive/10 px-3.5 py-2.75 text-left transition-colors hover:bg-destructive/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <TriangleAlertIcon className="size-4.5 shrink-0 text-destructive" aria-hidden="true" />
@@ -176,7 +184,7 @@ export function InventoryView() {
         </div>
       </section>
 
-      <section aria-label="Categories" className="grid min-w-0 gap-3">
+      <section id="inventory-categories" aria-label="Categories" className="grid min-w-0 scroll-mt-24 gap-3">
         <div className="flex items-baseline justify-between gap-2.5">
           <h2 className="font-heading text-2xl leading-none font-extrabold text-foreground uppercase">Categories</h2>
           <span className="font-mono text-xs text-muted-foreground" aria-live="polite">
@@ -230,7 +238,10 @@ export function InventoryView() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
+          <div
+            key={reviewTick}
+            className={cn("grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3", reviewTick > 0 && "motion-safe:[&>*]:animate-[review-flash_1.8s_ease-out]")}
+          >
             {cards.map(({ category, rows: inCategory }) => (
               <CategoryCard
                 key={category.id}

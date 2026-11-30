@@ -1,41 +1,58 @@
 "use client";
 
-import { EntityAvatar } from "@/components/display/entity-avatar";
+import { CategoryChip, lookFor } from "@/components/display/category-chip";
 import { EventCover } from "@/components/display/event-cover";
 import { MalaysiaMap, type MalaysiaMapHandle, type MapPin } from "@/components/display/malaysia-map";
+import { OrgTileGrid } from "@/components/display/org-tile-grid";
 import { BackLink } from "@/components/layout/back-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusLabel } from "@/features/event/components/status-label";
 import { EVENT_STATUS } from "@/features/event/constants";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { DonateButton } from "@/features/donation/components/donate-button";
 import { TYPE_LABEL } from "@/features/organization/constants";
 import { ApiError, type PublicRequest } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
 import { plural } from "@/lib/quantity";
 import { cn } from "@/lib/utils";
-import { BadgeCheckIcon, CrownIcon, MapPinIcon, PlusIcon } from "lucide-react";
+import { ChartPieIcon, PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { REQUEST_STATUS } from "../../constants";
-import { hasNeed } from "../../lib/progress";
+import { hasNeed, requestShares } from "../../lib/progress";
 import { canRequestAsMember } from "../../lib/permissions";
 import { usePublicEvent } from "../../queries";
-import { ItemRow } from "../item-row";
+import { RequestCard } from "./request-card";
+import { RequestModal } from "./request-modal";
 
-const label = "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 const sectionHeading = "font-heading text-2xl leading-none font-extrabold text-foreground uppercase";
+const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const chipOn = "border-foreground bg-foreground text-background";
+const chipOff = "border-border bg-card text-foreground hover:border-foreground/40";
 
 type Place = PublicRequest["location"] & { requests: PublicRequest[]; open: number };
+type StatusFilter = "ALL" | "OPEN" | "TARGET_MET";
+type Sort = "NEEDED" | "NEWEST" | "NEARLY";
 
-/** /events/[eventId]: the public view of one event. Who leads and takes part, where the needs are, and each request's progress. */
+const SORTS: { value: Sort; label: string }[] = [
+  { value: "NEEDED", label: "Most needed" },
+  { value: "NEWEST", label: "Newest" },
+  { value: "NEARLY", label: "Nearly done" },
+];
+
+/** /events/[eventId]: the public view of one event. The cover and header, where the needs are, every request, and who runs it. */
 export function PublicEventView() {
   const { eventId } = useParams<{ eventId: string }>();
   const { account } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams();
   const detail = usePublicEvent(eventId);
   const [placeId, setPlaceId] = useState<string | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
+  const [status, setStatus] = useState<StatusFilter>("ALL");
+  const [fundsOnly, setFundsOnly] = useState(false);
+  const [sort, setSort] = useState<Sort>("NEEDED");
   const mapRef = useRef<MalaysiaMapHandle>(null);
 
   const requests = useMemo(() => detail.data?.requests ?? [], [detail.data]);
@@ -49,6 +66,33 @@ export function PublicEventView() {
     }
     return [...byPlace.values()];
   }, [requests]);
+  const categories = useMemo(() => [...new Set(requests.flatMap((r) => r.items.map((item) => item.category.code)))], [requests]);
+
+  const shown = useMemo(() => {
+    const list = requests.filter(
+      (r) =>
+        (!placeId || r.location.id === placeId) &&
+        (status === "ALL" || r.status === status) &&
+        (!category || r.items.some((item) => item.category.code === category)) &&
+        (!fundsOnly || r.items.some((item) => item.type === "FUNDS" && item.status === "OPEN")),
+    );
+    const done = (r: PublicRequest) => requestShares(r.items).completed;
+    if (sort === "NEWEST") list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (sort === "NEEDED") list.sort((a, b) => done(a) - done(b));
+    if (sort === "NEARLY") list.sort((a, b) => (b.status === "OPEN" ? done(b) : -1) - (a.status === "OPEN" ? done(a) : -1));
+    return list;
+  }, [requests, placeId, status, category, fundsOnly, sort]);
+
+  const openId = search.get("request");
+  const opened = requests.find((r) => r.id === openId) ?? null;
+  function openRequest(id: string | null) {
+    const params = new URLSearchParams(search.toString());
+    if (id) params.set("request", id);
+    else params.delete("request");
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
   const pins: MapPin[] = places.map((place) => ({
     id: place.id,
     latitude: place.latitude,
@@ -62,8 +106,8 @@ export function PublicEventView() {
   if (detail.isLoading) {
     return (
       <main className="mx-auto grid w-full max-w-6xl flex-1 gap-5 px-5 pt-26 pb-16" aria-busy="true">
-        <Skeleton className="h-12 w-96 max-w-full" />
         <Skeleton className="h-80 w-full" />
+        <Skeleton className="h-12 w-96 max-w-full" />
         <Skeleton className="h-48 w-full" />
       </main>
     );
@@ -87,9 +131,9 @@ export function PublicEventView() {
   }
 
   const { event, organizations } = detail.data;
-  const shown = placeId ? requests.filter((r) => r.location.id === placeId) : requests;
   const selected = places.find((p) => p.id === placeId) ?? null;
   const canRequest = event.status === "ACTIVE" && canRequestAsMember(account);
+  const filtered = !!placeId || !!category || status !== "ALL" || fundsOnly;
 
   function pick(id: string | null) {
     setPlaceId(id);
@@ -97,158 +141,174 @@ export function PublicEventView() {
     else mapRef.current?.showAll();
   }
 
+  function clearFilters() {
+    pick(null);
+    setCategory(null);
+    setStatus("ALL");
+    setFundsOnly(false);
+  }
+
   return (
-    <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-5 pt-26 pb-16">
+    <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-8 px-5 pt-26 pb-16">
       <BackLink fallback="/events" label="Events" className="-ml-0.5 justify-self-start" />
 
-      <EventCover url={event.coverUrl} title={event.title} priority className="max-h-80 rounded-sm border border-border" />
-
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
+      <div className="grid gap-5">
+        <EventCover url={event.coverUrl} title={event.title} priority className="aspect-[21/9] w-full rounded-sm border border-border sm:aspect-[21/7]" />
+        <header className="grid gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h1 className="min-w-0 font-heading text-[clamp(2.2rem,5vw,3.4rem)] leading-[0.95] font-extrabold text-balance text-foreground uppercase">{event.title}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              {event.status !== "AWAITING_LEAD" && (
+                <Link href={`/events/${event.id}/report`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                  <ChartPieIcon aria-hidden="true" />
+                  Transparency report
+                </Link>
+              )}
+              {canRequest ? (
+                <Link href={`/events/${event.id}/requests/new`} className={cn(buttonVariants(), "h-10 rounded-sm px-4")}>
+                  <PlusIcon aria-hidden="true" />
+                  Request help
+                </Link>
+              ) : (
+                event.status === "ACTIVE" &&
+                !account && (
+                  <Link href={`/login?next=${encodeURIComponent(`/events/${event.id}`)}`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+                    Sign in to request help
+                  </Link>
+                )
+              )}
+            </div>
+          </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <StatusLabel status={EVENT_STATUS[event.status]} />
             <span className="font-mono text-xs text-muted-foreground tabular-nums">Since {dateFormat.format(new Date(event.createdAt))}</span>
           </div>
-          <h1 className="mt-2 font-heading text-[clamp(2.2rem,5vw,3.4rem)] leading-[0.95] font-extrabold text-balance text-foreground uppercase">{event.title}</h1>
-          {event.description && <p className="mt-3 max-w-prose text-sm text-muted-foreground">{event.description}</p>}
-          <p className="mt-2 font-mono text-[11px] text-muted-foreground">Simulation · synthetic needs at real public places · published needs are not independently verified</p>
+          {event.description && <p className="max-w-prose text-sm text-muted-foreground">{event.description}</p>}
+        </header>
+      </div>
+
+      <section aria-labelledby="map-heading" className="grid gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="map-heading" className={sectionHeading}>
+            Where help is needed
+          </h2>
+          <span className="font-mono text-xs text-muted-foreground">
+            {plural(places.length, "place")} · tap a pin to see its requests
+          </span>
         </div>
-        {canRequest ? (
-          <Link href={`/events/${event.id}/requests/new`} className={cn(buttonVariants(), "h-10 rounded-sm px-4")}>
-            <PlusIcon aria-hidden="true" />
-            Request help
-          </Link>
-        ) : (
-          event.status === "ACTIVE" &&
-          !account && (
-            <Link href={`/login?next=${encodeURIComponent(`/events/${event.id}`)}`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
-              Sign in to request help
-            </Link>
-          )
-        )}
-      </header>
-
-      <section aria-labelledby="organizations-heading" className="grid gap-3">
-        <h2 id="organizations-heading" className={sectionHeading}>
-          Organizations
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {organizations.map((org) => (
-            <li key={org.id} className="inline-flex items-center gap-2 rounded-sm border border-border bg-card px-3 py-2 text-sm">
-              <EntityAvatar url={org.logoUrl} id={org.id} name={org.name} size={22} kind="organization" />
-              {org.role === "LEAD" ? <CrownIcon className="size-3.5 text-primary" aria-label="Lead" /> : <BadgeCheckIcon className="size-3.5 text-chart-2" aria-hidden="true" />}
-              <span className="font-medium text-foreground">{org.name}</span>
-              <span className="font-mono text-xs text-muted-foreground">{TYPE_LABEL[org.type]}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-label="Where help is needed" className="grid overflow-hidden rounded-sm border border-border bg-card lg:grid-cols-[minmax(0,1.85fr)_minmax(16rem,1fr)]">
-        <div className="flex min-w-0 flex-col border-b border-border lg:border-r lg:border-b-0">
-          <div className="flex min-h-12.75 items-center border-b border-border px-3">
-            <span className={label}>Where help is needed</span>
-          </div>
+        <div className="overflow-hidden rounded-sm border border-border bg-card">
           <MalaysiaMap
-            className="h-80 sm:h-95"
+            className="h-80 sm:h-105"
             handleRef={mapRef}
             pins={pins}
             selectedId={placeId}
             onSelect={setPlaceId}
             renderTooltip={(pin) => {
               const place = places.find((p) => p.id === pin.id);
-              return place && (
-                <span className="grid gap-0.5 text-left">
-                  <span className="font-medium">{place.name}</span>
-                  <span className="text-xs text-muted-foreground">{plural(place.requests.length, "request")}</span>
-                </span>
+              return (
+                place && (
+                  <span className="grid gap-0.5 text-left">
+                    <span className="font-medium">{place.name}</span>
+                    <span className="text-xs text-muted-foreground">{plural(place.requests.length, "request")}</span>
+                  </span>
+                )
               );
             }}
           />
         </div>
-        <div className="flex min-w-0 flex-col max-lg:max-h-80 lg:h-[calc(23.75rem+3.1875rem)]">
-          <div className="flex min-h-12.75 items-center justify-between gap-2 border-b border-border px-3">
-            <span className={label}>{plural(places.length, "place")}</span>
-            {selected && (
-              <Button variant="ghost" size="sm" className="rounded-sm" onClick={() => pick(null)}>
-                Show all
-              </Button>
-            )}
-          </div>
-          {places.length === 0 ? (
-            <p className="px-3 py-6 text-sm text-muted-foreground">No requests yet.</p>
-          ) : (
-            <ul className="overflow-y-auto">
-              {places.map((place) => (
-                <li key={place.id}>
-                  <button
-                    type="button"
-                    onClick={() => pick(place.id === placeId ? null : place.id)}
-                    aria-pressed={place.id === placeId}
-                    className={cn(
-                      "grid w-full gap-0.5 border-b border-border px-3 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-                      place.id === placeId && "bg-muted",
-                    )}
-                  >
-                    <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                      <MapPinIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="truncate">{place.name}</span>
-                    </span>
-                    <span className="truncate pl-5 text-xs text-muted-foreground">{place.publicAddress}</span>
-                    <span className="pl-5 font-mono text-xs text-muted-foreground">
-                      {plural(place.requests.length, "request")}
-                      {place.open > 0 && ` · ${place.open} in need`}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
       </section>
 
-      <section aria-labelledby="requests-heading" className="grid gap-3">
-        <div className="flex items-baseline justify-between gap-3">
+      <section aria-labelledby="requests-heading" className="grid gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="requests-heading" className={sectionHeading}>
             Requests
           </h2>
           <span className="font-mono text-xs text-muted-foreground" aria-live="polite">
-            {selected ? `${plural(shown.length, "request")} at ${selected.name}` : plural(shown.length, "request")}
+            {plural(shown.length, "request")}
+            {selected && ` at ${selected.name}`}
           </span>
         </div>
+
+        <div className="grid gap-3">
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
+            {(
+              [
+                ["ALL", "All"],
+                ["OPEN", "Open"],
+                ["TARGET_MET", "Target met"],
+              ] as const
+            ).map(([value, text]) => (
+              <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)} className={cn(chip, status === value ? chipOn : chipOff)}>
+                {text}
+              </button>
+            ))}
+            <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+            <button type="button" aria-pressed={fundsOnly} onClick={() => setFundsOnly(!fundsOnly)} className={cn(chip, fundsOnly ? chipOn : chipOff)}>
+              Takes donations
+            </button>
+            <label className="ml-auto flex items-center gap-2 text-[13px] text-muted-foreground">
+              Sort
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as Sort)}
+                className="h-8 rounded-sm border border-input bg-card px-2 text-[13px] text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by what is needed">
+            {categories.map((code) => (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={category === code}
+                onClick={() => setCategory(category === code ? null : code)}
+                className={cn(chip, "pl-1", category === code ? chipOn : chipOff)}
+              >
+                <CategoryChip code={code} size="sm" />
+                {lookFor(code).label}
+              </button>
+            ))}
+            {selected && (
+              <button type="button" onClick={() => pick(null)} className={cn(chip, chipOn)}>
+                {selected.name}
+                <XIcon className="size-3.5" aria-label="Clear place" />
+              </button>
+            )}
+            {filtered && (
+              <button type="button" onClick={clearFilters} className="text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
         {shown.length === 0 ? (
-          <p className="rounded-sm border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">No requests yet.</p>
+          <p className="rounded-sm border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+            {requests.length === 0 ? "No requests yet." : "No request matches these filters."}
+          </p>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((request) => (
-              <li key={request.id} className="grid content-start gap-3 rounded-sm border border-border bg-card p-4 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                    {request.requester.organization && (
-                      <EntityAvatar url={request.requester.organization.logoUrl} id={request.requester.organization.id} name={request.requester.organization.name} size={20} kind="organization" />
-                    )}
-                    <span className="truncate">{request.requester.type === "ORGANIZATION" ? request.requester.organization?.name : "Member request"}</span>
-                  </span>
-                  <StatusLabel status={REQUEST_STATUS[request.status]} />
-                </div>
-                <div>
-                  <h3 className="font-heading text-xl leading-tight font-extrabold text-foreground uppercase">{request.title}</h3>
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <MapPinIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                    {request.location.name}
-                  </p>
-                  <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{request.description}</p>
-                </div>
-                <ul className="divide-y divide-border border-t border-border pt-3">
-                  {request.items.map((item) => (
-                    <ItemRow key={item.id} item={item} action={<DonateButton request={request} item={item} eventStatus={event.status} />} />
-                  ))}
-                </ul>
-              </li>
+              <RequestCard key={request.id} request={request} onOpen={() => openRequest(request.id)} />
             ))}
           </ul>
         )}
       </section>
+
+      <section aria-labelledby="organizations-heading" className="grid gap-3">
+        <h2 id="organizations-heading" className={sectionHeading}>
+          Organized by
+        </h2>
+        <OrgTileGrid orgs={organizations.map((org) => ({ id: org.id, name: org.name, logoUrl: org.logoUrl, lead: org.role === "LEAD", caption: org.role === "LEAD" ? "Lead" : TYPE_LABEL[org.type] }))} />
+      </section>
+
+      <RequestModal request={opened} eventStatus={event.status} onClose={() => openRequest(null)} />
     </main>
   );
 }

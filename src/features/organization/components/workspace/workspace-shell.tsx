@@ -2,8 +2,10 @@
 
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { SectionShell, type ShellSection } from "@/components/layout/section-shell";
-import { BoxesIcon, CalendarRangeIcon, HandHeartIcon, RouteIcon, UsersIcon, WalletIcon } from "lucide-react";
-import { useParams } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { BoxesIcon, CalendarRangeIcon, ChartPieIcon, HandHeartIcon, RouteIcon, UsersIcon } from "lucide-react";
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useViewer } from "../../hooks/use-viewer";
 
@@ -11,26 +13,33 @@ import { useViewer } from "../../hooks/use-viewer";
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const { orgId } = useParams<{ orgId: string }>();
   const viewer = useViewer();
+  const pathname = usePathname();
   const base = `/organizations/${orgId}/workspace`;
-  const role = viewer.membership?.organizationId === orgId ? viewer.membership.role : undefined;
   const sections: ShellSection[] = [
     { href: base, label: "Members", icon: UsersIcon },
     { href: `${base}/inventory`, label: "Inventory", icon: BoxesIcon, matchChildren: true },
     { href: `${base}/events`, label: "Events", icon: CalendarRangeIcon, matchChildren: true },
     { href: `${base}/requests`, label: "Requests", icon: HandHeartIcon },
     { href: `${base}/missions`, label: "Missions", icon: RouteIcon },
-    // Only these roles may use the organization wallet; others get the backend's 403. Hiding it is convenience only.
-    ...(role === "ORG_ADMIN" || role === "LEAD_COORDINATOR" ? [{ href: `${base}/wallet`, label: "Wallet", icon: WalletIcon }] : []),
+    { href: `${base}/reports`, label: "Reports", icon: ChartPieIcon },
   ];
 
   return (
     <SectionShell
       label={
         viewer.membership ? (
-          <span className="flex items-center gap-2">
+          // The organization page: its card and, for admins and lead coordinators, its wallet.
+          <Link
+            href={`${base}/organization`}
+            aria-current={pathname === `${base}/organization` ? "page" : undefined}
+            className={cn(
+              "-mx-1 flex items-center gap-2 rounded-sm px-1 py-1 text-foreground no-underline transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring",
+              pathname === `${base}/organization` && "bg-secondary",
+            )}
+          >
             <EntityAvatar url={viewer.membership.organizationLogoUrl} id={viewer.membership.organizationId} name={viewer.membership.organizationName} size={22} kind="organization" />
             <span className="truncate">{viewer.membership.organizationName}</span>
-          </span>
+          </Link>
         ) : (
           "Workspace"
         )

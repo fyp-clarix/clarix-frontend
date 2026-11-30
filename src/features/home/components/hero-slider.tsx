@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { EventCover } from "@/components/display/event-cover";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,21 +10,10 @@ import type { FeaturedEvents } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { ArrowRightIcon, CalendarRangeIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { NeedBar } from "./need-bar";
 
 const SLIDE_MS = 6000;
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-const subscribeMotion = (onChange: () => void) => {
-  const query = window.matchMedia(reducedMotionQuery);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
-/** Whether the visitor asked for less motion; false while rendering on the server. */
-export function useReducedMotion() {
-  return useSyncExternalStore(subscribeMotion, () => window.matchMedia(reducedMotionQuery).matches, () => false);
-}
 
 type HeroSliderProps = {
   data: FeaturedEvents | undefined;
@@ -127,9 +117,18 @@ export function HeroSlider({ data, isLoading, isError, onRetry }: HeroSliderProp
             <EventCover url={event.coverUrl} title={event.title} className="absolute inset-0 aspect-auto h-full" priority={i === 0} />
             <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10 sm:bg-linear-to-r sm:from-black/85 sm:via-black/45 sm:to-transparent" />
             <div className="absolute inset-x-5 bottom-16 grid max-w-xl gap-3.5 sm:inset-x-10 sm:bottom-14">
-              <span className="inline-flex w-max items-center gap-1.5 rounded-full border border-white/50 px-2.5 py-0.5 font-mono text-[11px] tracking-[0.08em] uppercase">
-                <span className={`size-1.5 rounded-full ${EVENT_STATUS[event.status].dot}`} aria-hidden="true" />
-                {EVENT_STATUS[event.status].label}
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#f3d9a4] px-3 py-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#1a2026] uppercase">
+                  <span className="relative flex size-2" aria-hidden="true">
+                    <span className="absolute inline-flex size-full rounded-full bg-[#9a4638] opacity-70 motion-safe:animate-ping" />
+                    <span className="relative inline-flex size-2 rounded-full bg-[#9a4638]" />
+                  </span>
+                  Needs help now
+                </span>
+                <span className="inline-flex w-max items-center gap-1.5 rounded-full border border-white/50 px-2.5 py-0.5 font-mono text-[11px] tracking-[0.08em] uppercase">
+                  <span className={`size-1.5 rounded-full ${EVENT_STATUS[event.status].dot}`} aria-hidden="true" />
+                  {EVENT_STATUS[event.status].label}
+                </span>
               </span>
               <h2 className="font-heading text-5xl leading-[0.92] font-extrabold text-balance uppercase sm:text-6xl">{event.title}</h2>
               {event.leadOrganization && (
@@ -139,7 +138,7 @@ export function HeroSlider({ data, isLoading, isError, onRetry }: HeroSliderProp
                 </p>
               )}
               {event.description && <p className="line-clamp-2 max-w-[46ch] text-sm text-white/80 max-sm:hidden">{event.description}</p>}
-              <NeedBar counts={event.itemCounts} labelled={false} onImage className="max-w-72" />
+              <NeedBar counts={event.itemCounts} onImage hero className="max-w-md" />
               <Link
                 href={`/events/${event.id}`}
                 className={cn(buttonVariants(), "h-10 w-max rounded-sm px-4")}
@@ -152,9 +151,6 @@ export function HeroSlider({ data, isLoading, isError, onRetry }: HeroSliderProp
         );
       })}
 
-      {data?.source === "NEWEST" && (
-        <span className="absolute top-4 right-4 rounded-full border border-white/40 bg-black/40 px-2.5 py-0.5 font-mono text-[11px] tracking-[0.08em] uppercase">Newest</span>
-      )}
 
       {count > 1 && (
         <>

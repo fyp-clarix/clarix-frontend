@@ -1,4 +1,4 @@
-import type { LedgerEntry, LedgerParty } from "../../lib/ledger";
+import type { LedgerEntry, LedgerParty } from "../lib/ledger";
 
 // The Flow view's drawing: each recorded transaction is a point of light travelling from who gave it to where it
 // landed, faint as it leaves and bright as it arrives. Events keep a slowly fading glow, so where help has landed

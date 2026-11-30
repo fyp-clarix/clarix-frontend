@@ -15,6 +15,7 @@ export * as donationApi from "./modules/donation/api";
 export * as paymentApi from "./modules/payment/api";
 export * as auditApi from "./modules/audit/api";
 export * as reportApi from "./modules/report/api";
+export * as notificationApi from "./modules/notification/api";
 
 export type * from "./modules/auth/types";
 export type * from "./modules/account/types";
@@ -32,8 +33,9 @@ export type * from "./modules/donation/types";
 export type * from "./modules/payment/types";
 export type * from "./modules/audit/types";
 export type * from "./modules/report/types";
+export type * from "./modules/notification/types";
 
 export { ApiError, applyFieldErrors, errorMessage } from "./errors";
 export { queryKeys } from "./query-keys";
-export { LIVE_URL, openLiveStream, type LiveEventName, type LiveMessage } from "./live";
+export { LIVE_URL, emitLive, onLive, openLiveStream, type LiveEventName, type LiveMessage } from "./live";
 export { IMAGE_LIMITS, type UploadedImage } from "./upload";

@@ -105,7 +105,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
             <WalletIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
               Your wallet has no {TOKEN_SYMBOL}.{" "}
-              <Link href="/wallet" className="text-foreground underline underline-offset-4">
+              <Link href="/profile#wallet" className="text-foreground underline underline-offset-4">
                 Add funds in your wallet
               </Link>
               , then come back.
