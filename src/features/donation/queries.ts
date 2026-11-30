@@ -1,6 +1,5 @@
-import { donationApi, queryKeys, walletApi, type DonateBody, type DonationList, type ListMyDonationsParams } from "@/lib/api";
+import { donationApi, queryKeys, walletApi, type DonateBody, type ListMyDonationsParams } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { isFreshPending } from "./lib/donate";
 
 /** The donor's own wallet, for its balance. Same cache entry as the wallet page. */
 export function useDonorWallet(enabled: boolean) {
@@ -20,10 +19,7 @@ export function useDonate(requestId: string, itemId: string) {
   });
 }
 
-// A donation still confirming is checked every 5 s, for ten minutes after it was made.
-const pollWhilePending = (query: { state: { data?: DonationList } }) =>
-  query.state.data?.items.some((d) => d.status === "PENDING" && isFreshPending(d.createdAt, Date.now())) ? 5_000 : false;
-
+// No polling: a donation's receipt pushes the donor's wallet over the live stream, which refreshes these lists.
 export function useMyDonations(params: ListMyDonationsParams) {
-  return useQuery({ queryKey: queryKeys.donation.mine(params), queryFn: () => donationApi.listMyDonations(params), refetchInterval: pollWhilePending });
+  return useQuery({ queryKey: queryKeys.donation.mine(params), queryFn: () => donationApi.listMyDonations(params) });
 }

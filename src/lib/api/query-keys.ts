@@ -8,6 +8,8 @@ import type { ListEventAssignmentsParams } from "./modules/event-assignment/type
 import type { ListMissionsParams } from "./modules/mission/types";
 import type { ListMyVolunteerAssignmentsParams } from "./modules/volunteer-assignment/types";
 import type { ListMyDonationsParams } from "./modules/donation/types";
+import type { ListMoneyTrailParams } from "./modules/audit/types";
+import type { ListPublicLedgerParams } from "./modules/report/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -82,11 +84,22 @@ export const queryKeys = {
     mine: () => [...queryKeys.wallet.all, "mine"] as const,
     organization: (orgId: string) => [...queryKeys.wallet.all, "organization", orgId] as const,
   },
+  // One Transak order, followed from start until it settles.
+  providerOrder: {
+    all: ["providerOrder"] as const,
+    detail: (orderId: string) => [...queryKeys.providerOrder.all, "detail", orderId] as const,
+  },
   // The signed-in account's own donations.
   donation: {
     all: ["donation"] as const,
     mine: (params: ListMyDonationsParams = {}) => [...queryKeys.donation.all, "mine", params] as const,
     detail: (donationId: string) => [...queryKeys.donation.all, "detail", donationId] as const,
+  },
+  // The public record: the money trail (S7) and the activity ledger's aid movements, shown in the home Transparency section.
+  transparency: {
+    all: ["transparency"] as const,
+    moneyTrail: (params: ListMoneyTrailParams = {}) => [...queryKeys.transparency.all, "money-trail", params] as const,
+    ledger: (params: ListPublicLedgerParams = {}) => [...queryKeys.transparency.all, "ledger", params] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

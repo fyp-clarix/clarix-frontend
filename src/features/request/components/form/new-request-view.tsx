@@ -1,5 +1,6 @@
 "use client";
 
+import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { SelectField, TextareaField } from "@/components/forms/form-controls";
 import { BackLink } from "@/components/layout/back-link";
 import { Button } from "@/components/ui/button";
@@ -169,7 +170,7 @@ export function NewRequestView() {
                     disabled={!category}
                   />
                 </div>
-                <TextField control={control} name={`items.${index}.targetQuantity`} label="Target" inputMode="decimal" autoComplete="off" hint={category?.supportedType === "FUNDS" ? (requester === "ORGANIZATION" ? "In TRNSK, paid to your organization's wallet." : "In TRNSK, paid to your wallet.") : "Up to 3 decimal places."} />
+                <TextField control={control} name={`items.${index}.targetQuantity`} label="Target" inputMode="decimal" autoComplete="off" hint={category?.supportedType === "FUNDS" ? (requester === "ORGANIZATION" ? `In ${TOKEN_SYMBOL}, paid to your organization's wallet.` : `In ${TOKEN_SYMBOL}, paid to your wallet.`) : "Up to 3 decimal places."} />
                 <TextField control={control} name={`items.${index}.description`} label="What exactly" autoComplete="off" hint="For example, Family food packs for 25 households." />
               </div>
             );

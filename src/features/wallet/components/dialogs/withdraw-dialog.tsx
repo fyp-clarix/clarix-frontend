@@ -3,13 +3,13 @@
 import { FormDialog } from "@/components/forms/form-dialog";
 import { TextField } from "@/features/auth/components/form-parts";
 import { ApiError, applyFieldErrors, errorMessage } from "@/lib/api";
-import { formatAmount, toTokenUnits } from "@/lib/token-amount";
+import { formatAmount, TOKEN_PATTERN, TOKEN_SYMBOL, toTokenUnits } from "@/lib/token-amount";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FlaskConicalIcon } from "lucide-react";
+import { IdCardIcon, TriangleAlertIcon } from "lucide-react";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { SIMULATION_NOTE } from "../../constants";
+import { KYC_NOTE } from "../../constants";
 import { withdrawSchema, type WithdrawValues } from "../../form-schemas";
 
 type WithdrawDialogProps = {
@@ -25,13 +25,15 @@ type WithdrawDialogProps = {
   onStart: (tokenAmount: string) => Promise<void>;
 };
 
-const stepClass = "grid grid-cols-[1.5rem_minmax(0,1fr)] gap-2.5 text-sm";
-const stepNumber = "grid size-6 place-items-center rounded-full bg-secondary font-mono text-[11px] font-semibold";
-
-/** Sell TRNSK for MYR paid to a bank account. Bank details go into Transak's window; Clarix never sees them. */
+/**
+ * Sell tokens (shown as USDC) for MYR paid to a bank account. Bank details go into the payment window; Clarix never sees them. Confirming
+ * is the authorisation for the one deposit the backend then sends to Transak (2026-11-30), so the dialog says so.
+ */
 export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbort, onStart }: WithdrawDialogProps) {
   const form = useForm<WithdrawValues>({ resolver: zodResolver(withdrawSchema), defaultValues: { tokenAmount: "" } });
   const { reset, setError } = form;
+  const typed = useWatch({ control: form.control, name: "tokenAmount" }).trim();
+  const amount = TOKEN_PATTERN.test(typed) && toTokenUnits(typed) > BigInt(0) ? `the ${formatAmount(typed)} ${TOKEN_SYMBOL}` : `this ${TOKEN_SYMBOL}`;
 
   useEffect(() => {
     if (open) reset({ tokenAmount: "" });
@@ -41,12 +43,11 @@ export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbo
     const amount = values.tokenAmount.trim();
     if (toTokenUnits(amount) > toTokenUnits(balance)) {
       onAbort();
-      setError("tokenAmount", { message: `More than this wallet holds (${formatAmount(balance)} TRNSK).` });
+      setError("tokenAmount", { message: `More than this wallet holds (${formatAmount(balance)} ${TOKEN_SYMBOL}).` });
       return;
     }
     try {
       await onStart(amount);
-      toast.success("Enter the bank details in the Transak window.");
       onClose();
     } catch (error) {
       if (error instanceof ApiError && (error.status === 409 || error.status === 503)) setError("root", { message: errorMessage(error, "Couldn't start the withdrawal.") });
@@ -59,8 +60,8 @@ export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbo
       open={open}
       onClose={onClose}
       title="Withdraw"
-      description={`Turn TRNSK into MYR paid to ${whose} bank account, through Transak.`}
-      submitLabel="Continue to Transak"
+      description={`Turn ${TOKEN_SYMBOL} into MYR paid to ${whose} bank account.`}
+      submitLabel="Continue to payout"
       pending={form.formState.isSubmitting}
       rootError={form.formState.errors.root?.message}
       onSubmit={(event) => {
@@ -68,26 +69,17 @@ export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbo
         void form.handleSubmit(submit, onAbort)(event);
       }}
     >
-      <TextField control={form.control} name="tokenAmount" label="TRNSK to withdraw" inputMode="decimal" autoComplete="off" placeholder={`Up to ${formatAmount(balance)}`} hint={`Balance ${formatAmount(balance)} TRNSK.`} />
-      <ol className="grid gap-2">
-        <li className={stepClass}>
-          <span className={stepNumber}>1</span>
-          <span>Enter {whose} bank details in Transak&apos;s window.</span>
-        </li>
-        <li className={stepClass}>
-          <span className={stepNumber}>2</span>
-          <span>
-            Come back here. When the transaction says <b className="font-semibold">Ready to send TRNSK</b>, press <b className="font-semibold">Send TRNSK</b>.
-          </span>
-        </li>
-        <li className={stepClass}>
-          <span className={stepNumber}>3</span>
-          <span>Transak pays out to the bank account.</span>
-        </li>
-      </ol>
-      <p className="flex gap-2 border-l-2 border-primary bg-primary/5 px-3 py-2.5 text-xs text-muted-foreground">
-        <FlaskConicalIcon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
-        {SIMULATION_NOTE}
+      <TextField control={form.control} name="tokenAmount" label={`${TOKEN_SYMBOL} to withdraw`} inputMode="decimal" autoComplete="off" placeholder={`Up to ${formatAmount(balance)}`} hint={`Balance ${formatAmount(balance)} ${TOKEN_SYMBOL}.`} />
+      <p className="flex gap-2 rounded-sm border border-border bg-secondary/40 px-3 py-2.5 text-sm">
+        <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+        <span>
+          After you enter {whose} bank details in the payment window, Clarix sends {amount} from this wallet for the payout. This on-chain transfer cannot be
+          undone.
+        </span>
+      </p>
+      <p className="flex gap-2 text-xs text-muted-foreground">
+        <IdCardIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        {KYC_NOTE}
       </p>
     </FormDialog>
   );

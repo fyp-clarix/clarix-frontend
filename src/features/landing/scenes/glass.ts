@@ -7,11 +7,11 @@ import type { Scene, SceneContext } from "./types";
 type Token = { lane: number; pos: number; speed: number; amt: number; hash: string; sz: number; ph: number };
 
 const STAGES = [
-  { c: C.brass, l: "MYR top-up", s: "simulated" },
+  { c: C.brass, l: "MYR top-up", s: "off-chain" },
   { c: C.ink, l: "Donor wallet", s: "on-chain" },
   { c: C.sage, l: "Recipient wallet", s: "on-chain" },
-  { c: C.steel, l: "Cash-out", s: "simulated" },
-  { c: C.clay, l: "Payout", s: "simulated" },
+  { c: C.steel, l: "Cash-out", s: "off-chain" },
+  { c: C.clay, l: "Payout", s: "off-chain" },
 ];
 const hexRgb = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const STAGE_RGB = STAGES.map((s) => hexRgb(s.c));
@@ -49,7 +49,7 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
     }
   }
   layout();
-  const label = (k: Token, s: number) => (s === 0 ? `RM ${k.amt}` : s < 3 ? `${k.amt} TRNSK` : s === 3 ? `RM ${k.amt}` : `RM ${k.amt} paid`);
+  const label = (k: Token, s: number) => (s === 0 ? `RM ${k.amt}` : s < 3 ? `${k.amt} USDC` : s === 3 ? `RM ${k.amt}` : `RM ${k.amt} paid`);
   const tick = frameClock();
 
   function render(p: number, t: number) {
@@ -190,7 +190,7 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
       g.fillText(label(k, s), x + 10, y + h * 0.47);
       g.font = `500 ${Math.round(10 * k.sz)}px ${F.mono}`;
       g.globalAlpha = 0.75 * al;
-      g.fillText(s === 1 || s === 2 ? "0x" + k.hash : "simulated", x + 10, y + h * 0.8);
+      g.fillText(s === 1 || s === 2 ? "0x" + k.hash : "off-chain", x + 10, y + h * 0.8);
       g.restore();
     }
   }

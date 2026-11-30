@@ -1,5 +1,6 @@
 "use client";
 
+import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { SelectField } from "@/components/forms/form-controls";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { TextField } from "@/features/auth/components/form-parts";
@@ -120,7 +121,7 @@ export function ItemDialog({ open, item, requester, onClose, onAdd, onUpdate }: 
           locked && editing
             ? `At least ${formatQuantity(editing.targetQuantity)} ${editing.unit}.`
             : category?.supportedType === "FUNDS"
-              ? `In TRNSK, paid to ${requester.type === "ORGANIZATION" ? "your organization's" : "your"} wallet.`
+              ? `In ${TOKEN_SYMBOL}, paid to ${requester.type === "ORGANIZATION" ? "your organization's" : "your"} wallet.`
               : "Up to 3 decimal places."
         }
       />

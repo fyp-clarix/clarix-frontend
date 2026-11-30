@@ -1,7 +1,7 @@
 import type { PublicRequestItem } from "@/lib/api";
 import { shortHex, txUrl } from "@/lib/etherscan";
 import { dateTimeFormat } from "@/lib/format";
-import { formatAmount } from "@/lib/token-amount";
+import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { CheckIcon, ExternalLinkIcon } from "lucide-react";
 
 type Receipt = PublicRequestItem["receipts"][number];
@@ -21,7 +21,7 @@ export function Receipts({ receipts }: { receipts: Receipt[] }) {
             <span className="grid size-5 place-items-center rounded-full bg-chart-2/15 text-chart-2" aria-hidden="true">
               <CheckIcon className="size-3" />
             </span>
-            <span className="font-mono font-semibold text-foreground tabular-nums">{formatAmount(r.tokenAmount)} TRNSK</span>
+            <span className="font-mono font-semibold text-foreground tabular-nums">{formatAmount(r.tokenAmount)} {TOKEN_SYMBOL}</span>
             <time dateTime={r.confirmedAt} className="text-muted-foreground">
               {dateTimeFormat.format(new Date(r.confirmedAt))}
             </time>

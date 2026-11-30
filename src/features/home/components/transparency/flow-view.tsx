@@ -1,31 +1,32 @@
 "use client";
 
+import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import type { LedgerEntry } from "../../lib/ledger";
 import { useReducedMotion } from "../hero-slider";
 import { buildGraph, FlowEngine, type FlowNode, TIER_X, TIER_Y, toRGB } from "./flow-engine";
 
-const TIERS = ["Given by", "Coordinated by", "Reached"];
+const TIERS = ["Donors", "Organizations", "Events"];
 const trnsk = new Intl.NumberFormat("en-MY", { maximumFractionDigits: 2 });
 
 function stats(n: FlowNode) {
-  if (n.id === "members") return [`${trnsk.format(n.money)} TRNSK donated`];
-  if (n.tier === 0) return [`${n.aid} aid movements from its own stock`];
-  if (n.tier === 1) return [n.moneyIn ? `${trnsk.format(n.moneyIn)} TRNSK received from members` : null, n.aid ? `${n.aid} aid movements coordinated` : null, n.sub].filter(Boolean) as string[];
-  return [`${n.aidIn} aid movements received`, n.moneyIn ? `${trnsk.format(n.moneyIn)} TRNSK to members' requests here` : null].filter(Boolean) as string[];
+  if (n.tier === 0) return [`${trnsk.format(n.money)} ${TOKEN_SYMBOL} donated`];
+  if (n.tier === 1) return [n.moneyIn ? `${trnsk.format(n.moneyIn)} ${TOKEN_SYMBOL} received in donations` : null, n.aid ? `${n.aid} aid movements` : null].filter(Boolean) as string[];
+  return [n.aidIn ? `${n.aidIn} aid movements received` : null, n.moneyIn ? `${trnsk.format(n.moneyIn)} ${TOKEN_SYMBOL} to members' requests` : null].filter(Boolean) as string[];
 }
+const pickable = (n: FlowNode) => n.tier === 1;
 
 /**
  * The Flow view: a night panel in both themes (glow only reads on a dark ground) where each recorded transaction
- * travels as light from giver to place. Hovering a party dims the rest; choosing one opens it in the ledger.
+ * travels as light from giver to event. Hovering a party dims the rest; choosing one opens it in the ledger.
  */
 export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: (name: string) => void }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<FlowEngine | null>(null);
   const entriesRef = useRef(entries);
-  const seen = useRef(new Set(entries.map((e) => e.id)));
+  const seen = useRef(new Set(entries.map((e) => e.key)));
   const reduced = useReducedMotion();
   const [nodes, setNodes] = useState<FlowNode[]>([]);
   const [compact, setCompact] = useState(false);
@@ -62,9 +63,9 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
       const H = box.clientHeight;
       const isCompact = W < 640;
       const style = getComputedStyle(box);
-      const order = [...new Set(entriesRef.current.map((e) => e.event.id))];
+      const order = [...new Set(entriesRef.current.flatMap((e) => (e.event ? [e.event.id] : [])))];
       const color = (eventId: string) => toRGB(style.getPropertyValue(`--event-${(order.indexOf(eventId) % 5) + 1}`));
-      engine.layout(buildGraph(entriesRef.current, isCompact, color), W, H, isCompact);
+      engine.layout(buildGraph(entriesRef.current, color), W, H, isCompact);
       setNodes([...engine.nodes]);
       setCompact(isCompact);
       setWidth(W);
@@ -78,8 +79,8 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
   // A new ledger entry fires its own brighter light, so both views move together.
   useEffect(() => {
     for (const entry of entries) {
-      if (seen.current.has(entry.id)) continue;
-      seen.current.add(entry.id);
+      if (seen.current.has(entry.key)) continue;
+      seen.current.add(entry.key);
       engineRef.current?.fire(entry, true);
     }
   }, [entries]);
@@ -96,7 +97,7 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
   };
   const pick = (node: FlowNode) => {
     show(null);
-    onPick(node.id === "members" || node.id.startsWith("event:") ? "" : node.label);
+    onPick(pickable(node) ? node.label : "");
   };
 
   const dim = (id: string) => !!lit && !lit.has(id);
@@ -164,7 +165,7 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
               {line}
             </span>
           ))}
-          {tip.id !== "members" && !tip.id.startsWith("event:") && <span className="mt-0.5 block text-muted-foreground/80">Click to see these in the ledger</span>}
+          {pickable(tip) && <span className="mt-0.5 block text-muted-foreground/80">Click to see these in the ledger</span>}
         </div>
       )}
 
@@ -180,13 +181,13 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
       <div className="absolute bottom-3 left-3.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[11.5px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-[#8fbcec] shadow-[0_0_8px_#8fbcec]" aria-hidden="true" />
-          Money (TRNSK)
+          Money ({TOKEN_SYMBOL})
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-[#9ad8ba] shadow-[0_0_8px_#9ad8ba]" aria-hidden="true" />
           Aid movement
         </span>
-        <span>Each light is a recorded transaction · brighter = more received · money stops at the wallet that received it</span>
+        <span>Each light is a donation or aid movement · brighter = more received · money stops at the wallet that received it</span>
       </div>
     </div>
   );

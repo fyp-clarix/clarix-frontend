@@ -189,7 +189,7 @@ export function LandingPage() {
           <footer className={styles.footer}>
             <div className={`${styles.wrap} ${styles.footerInner}`}>
               <span>CLARIX · Final-year academic project</span>
-              <span>Simulated events and data. TRNSK is a Sepolia test token with no monetary value.</span>
+              <span>Simulated events and data. No real money moves.</span>
             </div>
           </footer>
         </section>

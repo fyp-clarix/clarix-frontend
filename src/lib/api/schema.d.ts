@@ -196,6 +196,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationController_unreadCount_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotificationController_markAllRead_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notificationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["NotificationController_markRead_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wallets/me": {
         parameters: {
             query?: never;
@@ -1124,16 +1188,240 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/provider-orders/{orderId}/deposit": {
+    "/api/v1/provider-orders/{orderId}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["ProviderOrderController_get_v1"];
         put?: never;
-        post: operations["ProviderOrderController_sendDeposit_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/audit/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicAuditController_listBatches_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/audit/activities/{activityId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicAuditController_proof_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/money-trail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicMoneyTrailController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LiveController_stream_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicLiveController_stream_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/events/{eventId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventReportController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/events/{eventId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminEventReportController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/reports/contribution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationReportController_contribution_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/reports/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationReportController_inventory_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/wallet/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationReportController_walletStatement_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallets/me/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WalletStatementController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/events/{eventId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicReportController_eventReport_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/organizations/{orgId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicReportController_organizationProfile_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicReportController_ledger_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1716,6 +2004,165 @@ export interface operations {
             };
         };
     };
+    NotificationController_list_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                /** @description Only unread ones */
+                unread?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "INFO" | "ACTION";
+                            /** @example DONATION_RECEIVED */
+                            type: string;
+                            subject: {
+                                type: string;
+                                /** Format: uuid */
+                                id: string;
+                            };
+                            /** @description Safe display values for the text, depending on type */
+                            params: {
+                                [key: string]: unknown;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            readAt: string | null;
+                        }[];
+                        total: number;
+                        unreadCount: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationController_unreadCount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        unreadCount: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationController_markAllRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every unread notification marked read */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationController_markRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marked read (already read stays as it was) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of the caller’s notifications */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     WalletController_getMine_v1: {
         parameters: {
             query?: never;
@@ -1792,8 +2239,6 @@ export interface operations {
                             tokenAmount: string | null;
                             depositTxHash: string | null;
                             deliveryTxHash: string | null;
-                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
-                            depositReady: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         }[];
@@ -1904,8 +2349,6 @@ export interface operations {
                             tokenAmount: string | null;
                             depositTxHash: string | null;
                             deliveryTxHash: string | null;
-                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
-                            depositReady: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         }[];
@@ -7462,8 +7905,6 @@ export interface operations {
                             tokenAmount: string | null;
                             depositTxHash: string | null;
                             deliveryTxHash: string | null;
-                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
-                            depositReady: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -7554,8 +7995,6 @@ export interface operations {
                             tokenAmount: string | null;
                             depositTxHash: string | null;
                             deliveryTxHash: string | null;
-                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
-                            depositReady: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -7649,8 +8088,6 @@ export interface operations {
                             tokenAmount: string | null;
                             depositTxHash: string | null;
                             deliveryTxHash: string | null;
-                            /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
-                            depositReady: boolean;
                             /** Format: date-time */
                             createdAt: string;
                         };
@@ -7701,7 +8138,7 @@ export interface operations {
             };
         };
     };
-    ProviderOrderController_sendDeposit_v1: {
+    ProviderOrderController_get_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -7712,8 +8149,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The order with depositTxHash set */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7735,8 +8171,6 @@ export interface operations {
                         tokenAmount: string | null;
                         depositTxHash: string | null;
                         deliveryTxHash: string | null;
-                        /** @description An off-ramp whose TRNSK can be sent to Transak now: Transak has given its deposit address and nothing was sent yet */
-                        depositReady: boolean;
                         /** Format: date-time */
                         createdAt: string;
                     };
@@ -7749,33 +8183,1207 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A bad Origin/CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Order not found, or not one the caller may act on */
+            /** @description No such order, or not one the caller started or whose organization wallet it is */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Not an off-ramp, no deposit address yet, no longer pending, already sent, or not enough TRNSK */
-            409: {
+        };
+    };
+    PublicAuditController_listBatches_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Anchored batches, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            batchNumber: number;
+                            root: string;
+                            leafCount: number;
+                            contractAddress: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            /** @description Null when an interrupted attempt anchored it and only the chain shows the transaction */
+                            chainTxHash: string | null;
+                            /** Format: date-time */
+                            anchoredAt: string;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+        };
+    };
+    PublicAuditController_proof_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description anchor is null until its batch is confirmed on-chain */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {number} */
+                        leafFormat: 1;
+                        record: {
+                            /** @enum {number} */
+                            v: 1;
+                            /** Format: uuid */
+                            id: string;
+                            action: string;
+                            subjectType: string;
+                            /** Format: uuid */
+                            subjectId: string;
+                            /** Format: date-time */
+                            occurredAt: string;
+                            safeBefore: unknown;
+                            safeAfter: unknown;
+                        };
+                        privateDigest: string | null;
+                        leafHash: string | null;
+                        anchor: {
+                            batchNumber: number;
+                            root: string;
+                            leafCount: number;
+                            contractAddress: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            /** @description Null when an interrupted attempt anchored it and only the chain shows the transaction */
+                            chainTxHash: string | null;
+                            /** Format: date-time */
+                            anchoredAt: string;
+                            leafIndex: number;
+                            proof: string[];
+                        } | null;
+                    };
+                };
+            };
+            /** @description No such entry, or not a kind that is published */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description The Sepolia network is unreachable, or the gas wallet is empty */
-            503: {
+        };
+    };
+    PublicMoneyTrailController_list_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Confirmed donations and recipients’ cash-outs, newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: ({
+                            /** @enum {string} */
+                            kind: "DONATION";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            at: string;
+                            /** @example 150 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            chainTxHash: string;
+                            item: {
+                                /** Format: uuid */
+                                id: string;
+                                description: string;
+                            };
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            recipient: {
+                                /** @enum {string} */
+                                type: "MEMBER";
+                            } | {
+                                /** @enum {string} */
+                                type: "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                };
+                            };
+                            /** Format: uuid */
+                            activityId: string | null;
+                        } | {
+                            /** @enum {string} */
+                            kind: "CASH_OUT";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            at: string;
+                            /** @example 150 */
+                            tokenAmount: string;
+                            /** @enum {string} */
+                            network: "SEPOLIA";
+                            depositTxHash: string;
+                            sender: {
+                                /** @enum {string} */
+                                type: "MEMBER";
+                            } | {
+                                /** @enum {string} */
+                                type: "ORGANIZATION";
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                };
+                            };
+                            /** @enum {string} */
+                            status: "PENDING" | "CONFIRMED" | "FAILED" | "CANCELLED";
+                            providerStatus: string | null;
+                            fiatAmount: string | null;
+                            fiatCurrency: string;
+                            /** @enum {string} */
+                            payoutEvidence: "PROVIDER_REPORTED_SIMULATED";
+                        })[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+        };
+    };
+    LiveController_stream_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                "last-event-id": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events. Each event is named after what changed (notification, unread-count, wallet, organization-wallet, provider-order, request, event, public-event, mission, assignment, participation, volunteer-assignment, money-trail, organization-application, admin-event; plus ready and ping) and carries { id, data }, where data is that resource as its REST read returns it to this viewer. Reconnecting with Last-Event-ID replays missed notifications. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicLiveController_stream_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events: public-event and money-trail, each { id, data } as the public REST read returns it; plus ready and ping */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventReportController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                /** @description The lead organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            lead: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                        };
+                        requests: {
+                            OPEN: number;
+                            TARGET_MET: number;
+                        };
+                        itemsStillNeeded: number;
+                        needs: {
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            /** @example 120.5 */
+                            requested: string;
+                            /** @example 120.5 */
+                            committed: string;
+                            /** @example 120.5 */
+                            completed: string;
+                            /** @example 120.5 */
+                            stillNeeded: string;
+                        }[];
+                        funds: {
+                            /** @example 120.5 */
+                            target: string;
+                            /** @example 120.5 */
+                            donated: string;
+                            donations: number;
+                        };
+                        shortages: {
+                            /** Format: uuid */
+                            itemId: string;
+                            itemDescription: string;
+                            /** Format: uuid */
+                            requestId: string;
+                            requestTitle: string;
+                            place: string;
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            /** @example 120.5 */
+                            stillNeeded: string;
+                            /** Format: date-time */
+                            waitingSince: string;
+                        }[];
+                        proposals: {
+                            PROPOSED: number;
+                            OWNER_ACCEPTED: number;
+                            OWNER_REJECTED: number;
+                            CANCELLED: number;
+                        };
+                        missions: {
+                            CREATED: number;
+                            IN_PROGRESS: number;
+                            COMPLETED: number;
+                            CANCELLED: number;
+                        };
+                        volunteers: {
+                            offered: number;
+                            accepted: number;
+                        };
+                        organizations: {
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            /** @enum {string} */
+                            role: "LEAD" | "PARTICIPANT";
+                            stock: {
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                unit: string;
+                                /** @example 120.5 */
+                                declared: string;
+                                /** @example 120.5 */
+                                allocated: string;
+                                /** @example 120.5 */
+                                delivered: string;
+                                /** @example 120.5 */
+                                left: string;
+                            }[];
+                        }[];
+                        timing: {
+                            medianHoursToFirstCommitment: number | null;
+                            medianHoursToFirstCompletion: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an ORG_ADMIN or LEAD_COORDINATOR, or not the event’s lead organization */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminEventReportController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            lead: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                        };
+                        requests: {
+                            OPEN: number;
+                            TARGET_MET: number;
+                        };
+                        itemsStillNeeded: number;
+                        needs: {
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            /** @example 120.5 */
+                            requested: string;
+                            /** @example 120.5 */
+                            committed: string;
+                            /** @example 120.5 */
+                            completed: string;
+                            /** @example 120.5 */
+                            stillNeeded: string;
+                        }[];
+                        funds: {
+                            /** @example 120.5 */
+                            target: string;
+                            /** @example 120.5 */
+                            donated: string;
+                            donations: number;
+                        };
+                        shortages: {
+                            /** Format: uuid */
+                            itemId: string;
+                            itemDescription: string;
+                            /** Format: uuid */
+                            requestId: string;
+                            requestTitle: string;
+                            place: string;
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            /** @example 120.5 */
+                            stillNeeded: string;
+                            /** Format: date-time */
+                            waitingSince: string;
+                        }[];
+                        proposals: {
+                            PROPOSED: number;
+                            OWNER_ACCEPTED: number;
+                            OWNER_REJECTED: number;
+                            CANCELLED: number;
+                        };
+                        missions: {
+                            CREATED: number;
+                            IN_PROGRESS: number;
+                            COMPLETED: number;
+                            CANCELLED: number;
+                        };
+                        volunteers: {
+                            offered: number;
+                            accepted: number;
+                        };
+                        organizations: {
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            /** @enum {string} */
+                            role: "LEAD" | "PARTICIPANT";
+                            stock: {
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                unit: string;
+                                /** @example 120.5 */
+                                declared: string;
+                                /** @example 120.5 */
+                                allocated: string;
+                                /** @example 120.5 */
+                                delivered: string;
+                                /** @example 120.5 */
+                                left: string;
+                            }[];
+                        }[];
+                        timing: {
+                            medianHoursToFirstCommitment: number | null;
+                            medianHoursToFirstCompletion: number | null;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the system admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Event not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationReportController_contribution_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        totals: {
+                            events: number;
+                            missionsCompleted: number;
+                            volunteersDeployed: number;
+                            proposalsAnswered: number;
+                        };
+                        events: {
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                /** @enum {string} */
+                                status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            };
+                            /** @enum {string} */
+                            role: "LEAD" | "PARTICIPANT";
+                            stock: {
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                unit: string;
+                                /** @example 120.5 */
+                                declared: string;
+                                /** @example 120.5 */
+                                allocated: string;
+                                /** @example 120.5 */
+                                delivered: string;
+                                /** @example 120.5 */
+                                left: string;
+                            }[];
+                            proposals: {
+                                PROPOSED: number;
+                                OWNER_ACCEPTED: number;
+                                OWNER_REJECTED: number;
+                                CANCELLED: number;
+                            };
+                            missions: {
+                                CREATED: number;
+                                IN_PROGRESS: number;
+                                COMPLETED: number;
+                                CANCELLED: number;
+                            };
+                            volunteersDeployed: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the role, or organization not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationReportController_inventory_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        totals: {
+                            rows: number;
+                            belowAlertLevel: number;
+                            places: number;
+                        };
+                        belowAlertLevel: {
+                            /** Format: uuid */
+                            inventoryId: string;
+                            name: string;
+                            place: string;
+                            unit: string;
+                            /** @example 120.5 */
+                            available: string;
+                            /** @example 120.5 */
+                            lowStockThreshold: string;
+                        }[];
+                        byCategory: {
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            /** @example 120.5 */
+                            available: string;
+                        }[];
+                        movement: {
+                            /** Format: uuid */
+                            inventoryId: string;
+                            name: string;
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            place: string;
+                            /** @example 120.5 */
+                            available: string;
+                            /** @example 120.5 */
+                            declaredToEvents: string;
+                            /** @example 120.5 */
+                            inEventContributions: string;
+                            /** @example 120.5 */
+                            deliveredThroughMissions: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the role, or organization not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationReportController_walletStatement_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        wallet: {
+                            address: string;
+                            network: string;
+                            /** @description Read from Sepolia now; null when it is unreachable */
+                            balance: {
+                                /** @example 120.5 */
+                                trnsk: string;
+                                /** @example 120.5 */
+                                eth: string;
+                            } | null;
+                        };
+                        totals: {
+                            DONATION_RECEIVED: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                            DONATION_GIVEN: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                            ADD_FUNDS: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                            WITHDRAWAL: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                        };
+                        entries: {
+                            /** @enum {string} */
+                            kind: "DONATION_RECEIVED" | "DONATION_GIVEN" | "ADD_FUNDS" | "WITHDRAWAL";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            at: string;
+                            /**
+                             * @description Null for an on-ramp until its TRNSK arrives
+                             * @example 120.5
+                             */
+                            tokenAmount: string | null;
+                            /** @enum {string} */
+                            direction: "IN" | "OUT";
+                            status: string;
+                            txHash: string | null;
+                            donation: {
+                                itemDescription: string;
+                                /** Format: uuid */
+                                requestId: string;
+                                requestTitle: string;
+                            } | null;
+                            fiat: {
+                                /** @example 120.5 */
+                                amount: string | null;
+                                currency: string;
+                                /** @enum {string} */
+                                label: "PROVIDER_REPORTED_SIMULATED";
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the role, or organization not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WalletStatementController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        wallet: {
+                            address: string;
+                            network: string;
+                            /** @description Read from Sepolia now; null when it is unreachable */
+                            balance: {
+                                /** @example 120.5 */
+                                trnsk: string;
+                                /** @example 120.5 */
+                                eth: string;
+                            } | null;
+                        };
+                        totals: {
+                            DONATION_RECEIVED: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                            DONATION_GIVEN: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                            ADD_FUNDS: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                            WITHDRAWAL: {
+                                count: number;
+                                /** @example 120.5 */
+                                tokenAmount: string;
+                            };
+                        };
+                        entries: {
+                            /** @enum {string} */
+                            kind: "DONATION_RECEIVED" | "DONATION_GIVEN" | "ADD_FUNDS" | "WITHDRAWAL";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            at: string;
+                            /**
+                             * @description Null for an on-ramp until its TRNSK arrives
+                             * @example 120.5
+                             */
+                            tokenAmount: string | null;
+                            /** @enum {string} */
+                            direction: "IN" | "OUT";
+                            status: string;
+                            txHash: string | null;
+                            donation: {
+                                itemDescription: string;
+                                /** Format: uuid */
+                                requestId: string;
+                                requestTitle: string;
+                            } | null;
+                            fiat: {
+                                /** @example 120.5 */
+                                amount: string | null;
+                                currency: string;
+                                /** @enum {string} */
+                                label: "PROVIDER_REPORTED_SIMULATED";
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account has no wallet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicReportController_eventReport_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            lead: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                        };
+                        money: {
+                            /** @example 120.5 */
+                            donated: string;
+                            donations: number;
+                            /** @example 120.5 */
+                            fundsTarget: string;
+                            /** @description A fraction from 0 to 1, null when nothing was asked */
+                            covered: number | null;
+                            toOrganizations: {
+                                organization: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    logoUrl: string | null;
+                                };
+                                /** @example 120.5 */
+                                donated: string;
+                            }[];
+                            toMembers: {
+                                /** @example 120.5 */
+                                donated: string;
+                                /** @description Counts of individual members from 1 to 2 show as FEWER_THAN_3 */
+                                recipients: number | "FEWER_THAN_3";
+                            };
+                        };
+                        aid: {
+                            byCategory: {
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                unit: string;
+                                /** @example 120.5 */
+                                requested: string;
+                                /** @example 120.5 */
+                                delivered: string;
+                            }[];
+                            itemsMet: number;
+                            items: number;
+                            missionsCompleted: number;
+                            proofPhotos: number;
+                            medianHoursToFirstDelivery: number | null;
+                            /** @description Counts of individual members from 1 to 2 show as FEWER_THAN_3 */
+                            memberRequests: number | "FEWER_THAN_3";
+                            /** @description Counts of individual members from 1 to 2 show as FEWER_THAN_3 */
+                            volunteers: number | "FEWER_THAN_3";
+                        };
+                        organizations: {
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            };
+                            /** @enum {string} */
+                            role: "LEAD" | "PARTICIPANT";
+                            stock: {
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                unit: string;
+                                /** @example 120.5 */
+                                declared: string;
+                                /** @example 120.5 */
+                                delivered: string;
+                            }[];
+                            proposalsAccepted: number;
+                            proposalsRejected: number;
+                        }[];
+                        integrity: {
+                            publicRecords: number;
+                            anchored: number;
+                            latestAnchor: {
+                                batchNumber: number;
+                                /** Format: date-time */
+                                anchoredAt: string;
+                                chainTxHash: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description No such event, or not public yet (it has no lead) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicReportController_organizationProfile_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        organization: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                            /** @enum {string} */
+                            type: "NGO" | "GOVERNMENT_AGENCY";
+                            /** Format: date-time */
+                            verifiedAt: string | null;
+                        };
+                        events: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            status: "AWAITING_LEAD" | "ACTIVE" | "PAUSED_AWAITING_LEAD" | "RECOVERY" | "CLOSED";
+                            /** @enum {string} */
+                            role: "LEAD" | "PARTICIPANT";
+                        }[];
+                        totals: {
+                            eventsLed: number;
+                            eventsJoined: number;
+                            missionsCompleted: number;
+                            missionsCancelled: number;
+                            /** @description A fraction from 0 to 1, null when nothing was asked */
+                            cancellationRate: number | null;
+                            medianHoursToAnswerProposal: number | null;
+                        };
+                        stock: {
+                            category: {
+                                code: string;
+                                name: string;
+                            };
+                            unit: string;
+                            /** @example 120.5 */
+                            declared: string;
+                            /** @example 120.5 */
+                            delivered: string;
+                        }[];
+                        funds: {
+                            walletAddress: string | null;
+                            /** @example 120.5 */
+                            donationsReceived: string;
+                            donations: number;
+                            /** @example 120.5 */
+                            cashedOut: string;
+                            /**
+                             * @description Read from Sepolia; null when it is unreachable
+                             * @example 120.5
+                             */
+                            heldOnChain: string | null;
+                        };
+                        /** Format: date-time */
+                        lastActivityAt: string | null;
+                    };
+                };
+            };
+            /** @description No such verified organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicReportController_ledger_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+                action?: "ASSIGNMENT_ACCEPTED" | "MISSION_COMPLETED" | "DONATION_CONFIRMED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public records newest first, with the whole log’s counts per action */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Every kind in the whole activity log; private kinds as numbers only */
+                        counts: {
+                            action: string;
+                            count: number;
+                            public: boolean;
+                        }[];
+                        items: {
+                            /** Format: uuid */
+                            activityId: string;
+                            /** @enum {string} */
+                            action: "ASSIGNMENT_ACCEPTED" | "MISSION_COMPLETED" | "DONATION_CONFIRMED";
+                            /** Format: date-time */
+                            occurredAt: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            request: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            itemDescription: string | null;
+                            /** @description The contributor or the recipient organization; null for a member */
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                logoUrl: string | null;
+                            } | null;
+                            quantity: {
+                                /** @example 120.5 */
+                                value: string;
+                                unit: string;
+                            } | null;
+                            /** @example 120.5 */
+                            tokenAmount: string | null;
+                            anchor: {
+                                batchNumber: number;
+                                /** Format: date-time */
+                                anchoredAt: string;
+                            } | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
             };
         };
     };

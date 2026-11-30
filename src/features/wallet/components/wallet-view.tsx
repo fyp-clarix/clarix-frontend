@@ -2,19 +2,19 @@
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { errorMessage, type ProviderOrder, type Wallet } from "@/lib/api";
+import { errorMessage, queryKeys, type Wallet } from "@/lib/api";
 import { isPositive } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
-import type { UseQueryResult } from "@tanstack/react-query";
+import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { ExternalLinkIcon, LandmarkIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
-import { useTransakPopup } from "../hooks/use-transak-popup";
-import { useSendDeposit, useStartOffRamp, useStartOnRamp } from "../queries";
+import type { FollowedOrder } from "../hooks/use-follow-order";
+import { useTransakPopup, type StartedOrder } from "../hooks/use-transak-popup";
+import { useStartOffRamp, useStartOnRamp } from "../queries";
 import { AddressChip } from "./address-chip";
 import { BalanceCard } from "./balance-card";
+import { OrderFollower } from "./order-follower";
 import { AddFundsDialog } from "./dialogs/add-funds-dialog";
-import { SendDepositDialog } from "./dialogs/send-deposit-dialog";
 import { WithdrawDialog } from "./dialogs/withdraw-dialog";
 import { TransactionList } from "./transactions/transaction-list";
 
@@ -26,26 +26,22 @@ type WalletViewProps = {
   errorTitle?: string;
 };
 
-/** A wallet: its address, its TRNSK balance with Add funds and Withdraw, and one list of its transactions. */
+/** A wallet: its address, its balance with Add funds and Withdraw, and one list of its transactions. */
 export function WalletView({ query, orgId, errorTitle = "Couldn't load the wallet" }: WalletViewProps) {
   const popup = useTransakPopup();
   const onRamp = useStartOnRamp();
   const offRamp = useStartOffRamp(orgId);
-  const deposit = useSendDeposit(orgId);
+  const client = useQueryClient();
   const [dialog, setDialog] = useState<"add" | "withdraw" | null>(null);
-  const [sending, setSending] = useState<ProviderOrder | null>(null);
-  const personal = !orgId;
+  // Orders started here and still waited on, each with its toast. No row is added: one appears once the order completes.
+  const [following, setFollowing] = useState<FollowedOrder[]>([]);
 
-  async function send(order: ProviderOrder) {
-    try {
-      await deposit.mutateAsync(order.id);
-      toast.success("Sent. Transak pays out once it sees the TRNSK.");
-    } catch (error) {
-      toast.error(errorMessage(error, "Couldn't send the TRNSK. Try again."));
-    } finally {
-      setSending(null);
-    }
+  function follow({ session, window }: StartedOrder) {
+    client.setQueryData(queryKeys.providerOrder.detail(session.order.id), session.order);
+    setFollowing((list) => [...list, { orderId: session.order.id, purpose: session.order.purpose, window }]);
   }
+  const settle = (orderId: string) => setFollowing((list) => list.filter((o) => o.orderId !== orderId));
+  const personal = !orgId;
 
   if (query.isLoading) {
     return (
@@ -78,10 +74,10 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
 
       {popup.blocked && (
         <div className="flex flex-wrap items-center gap-3 rounded-sm border border-primary/45 bg-primary/5 px-4 py-3 text-sm" role="status">
-          <span className="min-w-0 flex-1">Your browser blocked the Transak window. Open it from here; the link works once and expires in a few minutes.</span>
+          <span className="min-w-0 flex-1">Your browser blocked the payment window. Open it from here; the link works once and expires in a few minutes.</span>
           <a href={popup.blocked.url} target="_blank" rel="noopener noreferrer" onClick={popup.dismiss} className={cn(buttonVariants({ size: "sm" }), "rounded-sm")}>
             <ExternalLinkIcon aria-hidden="true" />
-            Open Transak
+            Open payment window
           </a>
           <button type="button" onClick={popup.dismiss} aria-label="Dismiss" className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary">
             <XIcon className="size-4" aria-hidden="true" />
@@ -107,7 +103,10 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
         }
       />
 
-      <TransactionList wallet={wallet} canAddFunds={personal} onSendDeposit={setSending} />
+      <TransactionList wallet={wallet} canAddFunds={personal} />
+      {following.map((order) => (
+        <OrderFollower key={order.orderId} order={order} onDone={settle} />
+      ))}
 
       {personal && (
         <AddFundsDialog
@@ -116,7 +115,7 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
           onPrepare={popup.prepare}
           onAbort={popup.abort}
           onStart={async (fiatAmount) => {
-            await popup.start(() => onRamp.mutateAsync({ fiatAmount }));
+            follow(await popup.start(() => onRamp.mutateAsync({ fiatAmount })));
           }}
         />
       )}
@@ -128,10 +127,9 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
         onPrepare={popup.prepare}
         onAbort={popup.abort}
         onStart={async (tokenAmount) => {
-          await popup.start(() => offRamp.mutateAsync({ tokenAmount }));
+          follow(await popup.start(() => offRamp.mutateAsync({ tokenAmount })));
         }}
       />
-      <SendDepositDialog order={sending} pending={deposit.isPending} onClose={() => setSending(null)} onConfirm={send} />
     </div>
   );
 }

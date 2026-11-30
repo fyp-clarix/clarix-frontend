@@ -8,7 +8,7 @@ import { useMyVolunteerAssignments } from "@/features/mission/queries/volunteer"
 import { useMyRequests } from "@/features/request/queries";
 import { progressShares } from "@/features/request/lib/progress";
 import type { Account, AidRequest } from "@/lib/api";
-import { formatAmount } from "@/lib/token-amount";
+import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import { ArrowRightIcon, CheckIcon, HandCoinsIcon, HandHelpingIcon, InboxIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
@@ -155,7 +155,7 @@ export function ActivityStrip({ account }: { account: Account }) {
                 <span className="min-w-0">
                   <span className="line-clamp-2 text-sm leading-snug font-semibold">{donation.item.description}</span>
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                    {formatAmount(donation.tokenAmount)} TRNSK · {donation.status === "CONFIRMED" ? "Received" : donation.status === "PENDING" ? "Confirming on Sepolia" : "Failed"}
+                    {formatAmount(donation.tokenAmount)} {TOKEN_SYMBOL} · {donation.status === "CONFIRMED" ? "Received" : donation.status === "PENDING" ? "Confirming on Sepolia" : "Failed"}
                   </span>
                 </span>
               </Link>

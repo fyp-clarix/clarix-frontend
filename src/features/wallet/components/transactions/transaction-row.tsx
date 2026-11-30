@@ -1,11 +1,9 @@
-import { Button } from "@/components/ui/button";
-import type { ProviderOrder } from "@/lib/api";
 import { StatusLabel } from "@/features/event/components/status-label";
 import { dateTimeFormat } from "@/lib/format";
 import { shortHex, txUrl } from "@/lib/etherscan";
-import { formatAmount } from "@/lib/token-amount";
+import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
-import { ArrowDownLeftIcon, ArrowDownToLineIcon, ArrowUpRightIcon, ExternalLinkIcon, LandmarkIcon, SendIcon, type LucideIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowDownToLineIcon, ArrowUpRightIcon, ExternalLinkIcon, LandmarkIcon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { orderStatus, TRANSFER_STATUS } from "../../constants";
 import { titleOf, type Transaction, type TransactionKind } from "../../lib/transactions";
@@ -29,47 +27,32 @@ function HashLink({ hash, label }: { hash: string; label?: string }) {
 }
 
 /** One transaction: what it is, its state, time and hash, with the amount on the right. */
-export function TransactionRow({ tx, onSendDeposit }: { tx: Transaction; onSendDeposit: (order: ProviderOrder) => void }) {
+export function TransactionRow({ tx }: { tx: Transaction }) {
   const { icon: Icon, tone } = LOOK[tx.kind];
   const inbound = tx.kind === "add" || tx.kind === "received";
 
   let status, hash: string | null, amount: string, sub: string | null;
   let hashLabel: string | undefined;
   let detail = null;
-  let action = null;
   if ("order" in tx) {
     const { order } = tx;
     status = orderStatus(order);
-    // The order's on-chain leg: Transak's delivery into this wallet, or our deposit to Transak for a cash-out.
+    // The order's on-chain leg: Transak's delivery into this wallet, or the deposit to Transak the backend sent for a cash-out.
     if (order.purpose === "ON_RAMP") {
       hash = order.deliveryTxHash;
-      hashLabel = "Delivered by Transak";
+      hashLabel = "Received";
     } else {
       hash = order.depositTxHash;
-      hashLabel = "Sent to Transak";
+      hashLabel = "Sent for payout";
     }
     const fiat = order.fiatAmount ? `${order.fiatCurrency} ${formatAmount(order.fiatAmount)}` : null;
-    if (order.tokenAmount) {
-      amount = `${inbound ? "+" : "−"}${formatAmount(order.tokenAmount)} TRNSK`;
-      sub = fiat ?? "Quote pending";
-    } else {
-      // An on-ramp Transak hasn't delivered: Transak decides the TRNSK after its fee.
-      amount = fiat ?? "—";
-      sub = "TRNSK on arrival";
-    }
-    if (order.purpose === "OFF_RAMP" && order.status === "PENDING" && !order.depositTxHash) {
-      action = (
-        <Button size="sm" className="h-7 rounded-sm" variant={order.depositReady ? "default" : "outline"} disabled={!order.depositReady} onClick={() => onSendDeposit(order)}>
-          <SendIcon aria-hidden="true" />
-          Send TRNSK
-        </Button>
-      );
-    }
+    amount = order.tokenAmount ? `${inbound ? "+" : "−"}${formatAmount(order.tokenAmount)} ${TOKEN_SYMBOL}` : (fiat ?? "—");
+    sub = order.tokenAmount ? fiat : null;
   } else {
     const { transfer } = tx;
     status = TRANSFER_STATUS[transfer.status];
     hash = transfer.chainTxHash;
-    amount = `${inbound ? "+" : "−"}${formatAmount(transfer.tokenAmount)} TRNSK`;
+    amount = `${inbound ? "+" : "−"}${formatAmount(transfer.tokenAmount)} ${TOKEN_SYMBOL}`;
     sub = null;
     if (transfer.donation) {
       detail = (
@@ -102,7 +85,6 @@ export function TransactionRow({ tx, onSendDeposit }: { tx: Transaction; onSendD
       <span className="grid justify-items-end gap-1 text-right">
         <span className={cn("font-mono text-sm font-semibold whitespace-nowrap tabular-nums", amount.startsWith("+") ? "text-chart-2" : "text-foreground")}>{amount}</span>
         {sub && <span className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">{sub}</span>}
-        {action}
       </span>
     </li>
   );

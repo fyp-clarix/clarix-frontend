@@ -15,12 +15,13 @@ export type TransactionSort = "newest" | "oldest" | "largest";
 
 export function toTransactions(wallet: Wallet): Transaction[] {
   return [
-    ...wallet.providerOrders.map((order): Transaction => ({ kind: order.purpose === "ON_RAMP" ? "add" : "withdraw", id: order.id, at: order.createdAt, order })),
+    // The backend lists only completed orders; anything else is left out here too.
+    ...wallet.providerOrders.filter((order) => order.status === "CONFIRMED").map((order): Transaction => ({ kind: order.purpose === "ON_RAMP" ? "add" : "withdraw", id: order.id, at: order.createdAt, order })),
     ...wallet.transfers.map((transfer): Transaction => ({ kind: transfer.direction === "IN" ? "received" : "sent", id: transfer.id, at: transfer.createdAt, transfer })),
   ];
 }
 
-/** The TRNSK the row moves, or null for an on-ramp Transak hasn't delivered yet. */
+/** The tokens the row moves (null only if an order has no amount). */
 export const tokenAmountOf = (tx: Transaction): string | null => ("order" in tx ? tx.order.tokenAmount : tx.transfer.tokenAmount);
 
 const LABEL: Record<TransactionKind, string> = { add: "Add funds", withdraw: "Withdraw", sent: "Donation sent", received: "Donation received" };
@@ -52,10 +53,3 @@ export function selectTransactions(all: Transaction[], { query, filter, sort }: 
     });
 }
 
-/** Ten minutes after the newest pending order or donation, polling stops: Transak or Sepolia is stuck, not slow. */
-export const POLL_WINDOW_MS = 10 * 60_000;
-
-export function hasFreshPending(wallet: Wallet, now: number) {
-  const pending = [...wallet.providerOrders.filter((o) => o.status === "PENDING"), ...wallet.transfers.filter((t) => t.status === "PENDING")];
-  return pending.some((p) => now - Date.parse(p.createdAt) < POLL_WINDOW_MS);
-}

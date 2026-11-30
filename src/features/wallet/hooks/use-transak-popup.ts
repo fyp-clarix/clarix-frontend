@@ -6,6 +6,9 @@ import { TRANSAK_WINDOW } from "../constants";
 
 export type BlockedLink = { url: string; expiresAt: string };
 
+/** A started order and Transak's window for it; null when the browser blocked the window (then it can't be watched). */
+export type StartedOrder = { session: RampSession; window: Window | null };
+
 /**
  * Opens Transak's window for a new order. Browsers block window.open after an await, so `prepare` opens it blank in the
  * click itself (before form validation), and `start` points it at the widget link once the order exists. If the
@@ -36,7 +39,7 @@ export function useTransakPopup() {
   }
 
   /** Creates the order, then sends the prepared window to Transak; on failure the window closes. */
-  async function start(create: () => Promise<RampSession>): Promise<RampSession> {
+  async function start(create: () => Promise<RampSession>): Promise<StartedOrder> {
     const popup = prepared.current;
     prepared.current = null;
     try {
@@ -45,10 +48,10 @@ export function useTransakPopup() {
         // The Transak page can't reach back into Clarix through window.opener.
         popup.opener = null;
         popup.location.href = session.widgetUrl;
-      } else {
-        setBlocked({ url: session.widgetUrl, expiresAt: session.widgetUrlExpiresAt });
+        return { session, window: popup };
       }
-      return session;
+      setBlocked({ url: session.widgetUrl, expiresAt: session.widgetUrlExpiresAt });
+      return { session, window: null };
     } catch (error) {
       popup?.close();
       throw error;

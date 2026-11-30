@@ -7,7 +7,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { ApiError, applyFieldErrors, errorMessage, type Donation, type PublicRequest, type PublicRequestItem } from "@/lib/api";
 import { shortHex, txUrl } from "@/lib/etherscan";
-import { formatAmount, isPositive } from "@/lib/token-amount";
+import { formatAmount, isPositive, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, CircleXIcon, ExternalLinkIcon, HourglassIcon, Loader2Icon, WalletIcon } from "lucide-react";
@@ -28,7 +28,7 @@ type DonateDialogProps = {
 };
 
 /**
- * Donate TRNSK from the signed-in account's wallet straight to the item's recipient wallet. The request waits for the
+ * Donate tokens (shown as USDC) from the signed-in account's wallet straight to the item's recipient wallet. The request waits for the
  * Sepolia receipt, so the dialog shows waiting, then confirmed, still pending or failed.
  */
 export function DonateDialog({ open, request, item, onClose }: DonateDialogProps) {
@@ -57,7 +57,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
   async function submit(values: DonateValues) {
     const amount = values.amount.trim();
     if (max && exceeds(amount, max)) {
-      setError("amount", { message: `At most ${formatAmount(max)} TRNSK.` });
+      setError("amount", { message: `At most ${formatAmount(max)} ${TOKEN_SYMBOL}.` });
       return;
     }
     try {
@@ -81,7 +81,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
           <div className="min-w-0">
             <p className="font-medium text-foreground">{item.description}</p>
             <p className="text-xs text-muted-foreground">
-              To {org ? org.name : "a member"} · <span className="font-mono text-foreground tabular-nums">{formatAmount(stillNeeded)}</span> TRNSK still needed
+              To {org ? org.name : "a member"} · <span className="font-mono text-foreground tabular-nums">{formatAmount(stillNeeded)}</span> {TOKEN_SYMBOL} still needed
             </p>
           </div>
         </div>
@@ -104,7 +104,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
           <p className="flex gap-2 rounded-sm border-l-2 border-primary bg-primary/5 px-3 py-2.5 text-sm text-muted-foreground">
             <WalletIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <span>
-              Your wallet has no TRNSK.{" "}
+              Your wallet has no {TOKEN_SYMBOL}.{" "}
               <Link href="/wallet" className="text-foreground underline underline-offset-4">
                 Add funds in your wallet
               </Link>
@@ -115,7 +115,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
           <form id="donate-form" noValidate onSubmit={form.handleSubmit(submit)} className="grid gap-3">
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
               <dt className="text-muted-foreground">Your balance</dt>
-              <dd className="text-right font-mono tabular-nums">{formatAmount(balance)} TRNSK</dd>
+              <dd className="text-right font-mono tabular-nums">{formatAmount(balance)} {TOKEN_SYMBOL}</dd>
             </dl>
             <Controller
               control={control}
@@ -123,7 +123,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="donate-amount" className={labelClass}>
-                    Amount (TRNSK)
+                    Amount ({TOKEN_SYMBOL})
                   </FieldLabel>
                   <div className="flex items-stretch overflow-hidden rounded-sm border border-input focus-within:ring-2 focus-within:ring-ring/50">
                     <Input {...field} id="donate-amount" inputMode="decimal" autoComplete="off" placeholder={max ? `Up to ${formatAmount(max)}` : ""} aria-invalid={fieldState.invalid} className="h-10 rounded-none border-0 font-mono tabular-nums shadow-none focus-visible:ring-0" />
@@ -174,7 +174,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
 /** What happened: received (with the transaction), still confirming, or failed with no tokens moved. */
 function Outcome({ donation }: { donation: Donation }) {
   const look = {
-    CONFIRMED: { icon: CheckIcon, tone: "bg-chart-2/15 text-chart-2", title: `${formatAmount(donation.tokenAmount)} TRNSK received in the recipient's wallet`, note: null },
+    CONFIRMED: { icon: CheckIcon, tone: "bg-chart-2/15 text-chart-2", title: `${formatAmount(donation.tokenAmount)} ${TOKEN_SYMBOL} received in the recipient's wallet`, note: null },
     PENDING: { icon: HourglassIcon, tone: "bg-primary/15 text-primary", title: "Still confirming", note: "Sepolia is slow right now. It will update in your wallet's transactions." },
     FAILED: { icon: CircleXIcon, tone: "bg-destructive/15 text-destructive", title: "The transfer failed", note: "No tokens left your wallet. Try again in a moment." },
   }[donation.status];

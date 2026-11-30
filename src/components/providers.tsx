@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthProvider } from "@/features/auth/auth-provider";
+import { LiveProvider } from "@/features/live/live-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider, useTheme } from "next-themes";
@@ -18,7 +19,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <LiveProvider>{children}</LiveProvider>
+        </AuthProvider>
         <ThemedToaster />
       </QueryClientProvider>
     </ThemeProvider>

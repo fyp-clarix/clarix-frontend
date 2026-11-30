@@ -1,7 +1,7 @@
 import type { LedgerEntry, LedgerParty } from "../../lib/ledger";
 
 // The Flow view's drawing: each recorded transaction is a point of light travelling from who gave it to where it
-// landed, faint as it leaves and bright as it arrives. Places keep a slowly fading glow, so where help has landed
+// landed, faint as it leaves and bright as it arrives. Events keep a slowly fading glow, so where help has landed
 // shines brightest. Money stops at the wallet that received it: a receipt does not show how it was spent.
 
 type RGB = [number, number, number];
@@ -43,53 +43,42 @@ export function toRGB(css: string): RGB {
   return parts && parts.length >= 3 ? (parts.slice(0, 3).map(Number) as RGB) : AID_RGB;
 }
 
-const partyKey = (party: LedgerParty, eventId: string, compact: boolean) =>
-  party.kind === "MEMBER" ? "members" : party.kind === "ORGANIZATION" ? `org:${party.id}` : compact ? `event:${eventId}` : `place:${party.id}`;
+// Donors give to organizations or to members' requests; organizations give aid to events. A member is never named,
+// so money to a member's request lands on its event.
+const partyKey = (party: LedgerParty, eventId: string) =>
+  party.kind === "DONORS" ? "donors" : party.kind === "ORGANIZATION" ? `org:${party.id}` : `event:${party.kind === "EVENT" ? party.id : eventId}`;
 
-/** An entry's path as node-id pairs: giver → lead → place, or straight across. */
-export function routeOf(entry: LedgerEntry, compact: boolean): [string, string][] {
-  const from = partyKey(entry.from, entry.event.id, compact);
-  const to = partyKey(entry.to, entry.event.id, compact);
-  if (!entry.via) return [[from, to]];
-  const via = partyKey(entry.via, entry.event.id, compact);
-  return [
-    [from, via],
-    [via, to],
-  ];
+/** An entry's path as one node-id pair. Only entries with an event are drawn: cash-outs stay in the ledger. */
+export function routeOf(entry: LedgerEntry): [string, string][] {
+  if (!entry.event) return [];
+  return [[partyKey(entry.from, entry.event.id), partyKey(entry.to, entry.event.id)]];
 }
 
-/** Nodes and links from the ledger. Organizations that only give their own stock sit with the givers. */
-export function buildGraph(entries: LedgerEntry[], compact: boolean, eventRGB: (eventId: string) => RGB) {
+/** Nodes and links from the ledger: donors, then organizations, then the events help reached. */
+export function buildGraph(entries: LedgerEntry[], eventRGB: (eventId: string) => RGB) {
   const nodes = new Map<string, FlowNode>();
   const links = new Map<string, FlowLink>();
-  const coordinators = new Set<string>();
-  for (const e of entries) {
-    if (e.via?.kind === "ORGANIZATION") coordinators.add(e.via.id);
-    if (e.kind === "DONATION" && e.to.kind === "ORGANIZATION") coordinators.add(e.to.id);
-    if (!e.via && e.kind !== "DONATION" && e.from.kind === "ORGANIZATION") coordinators.add(e.from.id);
-  }
 
-  const node = (party: LedgerParty, event: LedgerEntry["event"]): FlowNode => {
-    const id = partyKey(party, event.id, compact);
+  const node = (party: LedgerParty, event: { id: string; title: string }): FlowNode => {
+    const id = partyKey(party, event.id);
     const existing = nodes.get(id);
     if (existing) return existing;
     const blank = { x: 0, y: 0, heat: 0, base: 0, money: 0, moneyIn: 0, aid: 0, aidIn: 0 };
     let created: FlowNode;
-    if (party.kind === "MEMBER") created = { ...blank, id, tier: 0, label: "Members", short: "Members", sub: "anonymous donors", rgb: MONEY_RGB, r: 7, eventId: null };
+    if (party.kind === "DONORS") created = { ...blank, id, tier: 0, label: "Donors", short: "Donors", sub: "never named", rgb: MONEY_RGB, r: 7, eventId: null };
     else if (party.kind === "ORGANIZATION") {
-      const lead = coordinators.has(party.id);
       const initials = party.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 3).toUpperCase();
-      created = { ...blank, id, tier: lead ? 1 : 0, label: party.name, short: initials, sub: lead ? event.title : "own stock", rgb: lead ? eventRGB(event.id) : AID_RGB, r: lead ? 5.5 : 4.5, eventId: lead ? event.id : null };
-    } else if (compact) created = { ...blank, id, tier: 2, label: event.title, short: event.title.split(" ")[0], sub: "places", rgb: eventRGB(event.id), r: 4.5, eventId: event.id };
-    else created = { ...blank, id, tier: 2, label: party.name, short: party.area ?? party.name, sub: party.area ?? "", rgb: eventRGB(event.id), r: 3.6, eventId: event.id };
+      created = { ...blank, id, tier: 1, label: party.name, short: initials, sub: "", rgb: AID_RGB, r: 5.5, eventId: null };
+    } else created = { ...blank, id, tier: 2, label: event.title, short: event.title.split(" ")[0], sub: "", rgb: eventRGB(event.id), r: 4.5, eventId: event.id };
     nodes.set(id, created);
     return created;
   };
 
   for (const e of entries) {
-    const parties = [e.from, ...(e.via ? [e.via] : []), e.to];
-    parties.forEach((p) => node(p, e.event));
-    for (const [a, b] of routeOf(e, compact)) {
+    if (!e.event) continue;
+    node(e.from, e.event);
+    node(e.to, e.event);
+    for (const [a, b] of routeOf(e)) {
       const id = `${a}>${b}`;
       const kind = e.kind === "DONATION" ? "money" : "aid";
       const link = links.get(id) ?? { id, from: a, to: b, kind, w: 0, p0: [0, 0], c1: [0, 0], c2: [0, 0], p3: [0, 0] };
@@ -203,7 +192,7 @@ export class FlowEngine {
 
   /** Sends one entry's light along its route. A live entry is brighter and leaves a short trail. */
   fire(entry: LedgerEntry, now: boolean) {
-    const legs = routeOf(entry, this.compact).map(([a, b]) => this.links.find((l) => l.from === a && l.to === b)).filter((l): l is FlowLink => !!l);
+    const legs = routeOf(entry).map(([a, b]) => this.links.find((l) => l.from === a && l.to === b)).filter((l): l is FlowLink => !!l);
     if (!legs.length) return;
     this.parts.push({ legs, leg: 0, t: 0, speed: now ? 0.32 : 0.22 + Math.random() * 0.16, rgb: legs[0].kind === "money" ? MONEY_RGB : AID_RGB, now, trail: [] });
   }

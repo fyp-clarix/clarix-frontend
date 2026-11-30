@@ -14,6 +14,3 @@ export const isOwnRequest = (account: Account, request: PublicRequest) =>
 export const maxDonation = (balance: string, stillNeeded: string) => minAmount(balance, stillNeeded);
 
 export const exceeds = (amount: string, max: string) => toTokenUnits(amount) > toTokenUnits(max);
-
-/** Ten minutes after a donation, polling for its receipt stops. */
-export const isFreshPending = (createdAt: string, now: number) => now - Date.parse(createdAt) < 10 * 60_000;

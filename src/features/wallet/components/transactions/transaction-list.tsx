@@ -1,7 +1,7 @@
 "use client";
 
 import { FilterSortBar } from "@/components/table/filter-sort-bar";
-import type { ProviderOrder, Wallet } from "@/lib/api";
+import type { Wallet } from "@/lib/api";
 import { ArrowLeftRightIcon, SearchXIcon } from "lucide-react";
 import { useState } from "react";
 import { selectTransactions, toTransactions, type TransactionFilter, type TransactionSort } from "../../lib/transactions";
@@ -14,7 +14,7 @@ const SORTS = [
 ];
 
 /** Transak orders and donations as one list, searched, filtered and sorted here. */
-export function TransactionList({ wallet, canAddFunds, onSendDeposit }: { wallet: Wallet; canAddFunds: boolean; onSendDeposit: (order: ProviderOrder) => void }) {
+export function TransactionList({ wallet, canAddFunds }: { wallet: Wallet; canAddFunds: boolean }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<TransactionFilter>("all");
   const [sort, setSort] = useState<TransactionSort>("newest");
@@ -63,7 +63,7 @@ export function TransactionList({ wallet, canAddFunds, onSendDeposit }: { wallet
           ) : (
             <ul className="divide-y divide-border overflow-hidden rounded-sm border border-border bg-card">
               {shown.map((tx) => (
-                <TransactionRow key={`${tx.kind}-${tx.id}`} tx={tx} onSendDeposit={onSendDeposit} />
+                <TransactionRow key={`${tx.kind}-${tx.id}`} tx={tx} />
               ))}
             </ul>
           )}

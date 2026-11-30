@@ -1,9 +1,13 @@
 "use client";
 
+import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { InfoIcon, ListIcon, WaypointsIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { isMoney, useLedger, type LedgerEntry, type LedgerSummary } from "../../lib/ledger";
+import { useLedger } from "../../hooks/use-ledger";
+import { isMoney, organizationsOf, type LedgerEntry, type LedgerSummary } from "../../lib/ledger";
 import { sectionLabel, sectionTitle } from "../../lib/event-colors";
 import { FlowView } from "./flow-view";
 import { LedgerList } from "./ledger-list";
@@ -42,19 +46,17 @@ function Spark({ values, bars }: { values: number[]; bars?: boolean }) {
 }
 
 function Tiles({ summary }: { summary: LedgerSummary }) {
-  const total = summary.confirmed + summary.pending;
-  const share = total ? Math.floor((summary.confirmed / total) * 100) : 100;
-  const r = 20;
-  const c = 2 * Math.PI * r;
   const tile = "grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-1 rounded-sm border border-border bg-card px-4 py-3.5";
   const value = "font-heading text-3xl leading-none font-extrabold tabular-nums";
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const unit = <small className="ml-1 font-mono text-xs font-normal text-muted-foreground">{TOKEN_SYMBOL}</small>;
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div className={tile}>
         <span className={cn(sectionLabel, "col-span-2")}>Donated · last 7 days</span>
         <span className={value}>
-          {trnsk.format(summary.donatedByDay.reduce((a, b) => a + b, 0))}
-          <small className="ml-1 font-mono text-xs font-normal text-muted-foreground">TRNSK</small>
+          {trnsk.format(sum(summary.donatedByDay))}
+          {unit}
         </span>
         <span className="row-span-2 self-center">
           <Spark values={summary.donatedByDay} />
@@ -63,31 +65,32 @@ function Tiles({ summary }: { summary: LedgerSummary }) {
       </div>
       <div className={tile}>
         <span className={cn(sectionLabel, "col-span-2")}>Aid movements · last 7 days</span>
-        <span className={value}>{summary.aidByDay.reduce((a, b) => a + b, 0)}</span>
+        <span className={value}>{sum(summary.aidByDay)}</span>
         <span className="row-span-2 self-center">
           <Spark values={summary.aidByDay} bars />
         </span>
-        <span className="text-xs text-muted-foreground">allocations, dispatches and completed missions</span>
+        <span className="text-xs text-muted-foreground">stock committed and missions completed</span>
       </div>
       <div className={tile}>
-        <span className={cn(sectionLabel, "col-span-2")}>Confirmed on Sepolia</span>
-        <span className={value}>{share}%</span>
-        <span className="row-span-2 self-center" role="img" aria-label={`${share}% confirmed`}>
-          <svg viewBox="0 0 46 46" className="size-12 -rotate-90" aria-hidden="true">
-            <circle cx={23} cy={23} r={r} fill="none" className="stroke-border" strokeWidth={4} />
-            <circle cx={23} cy={23} r={r} fill="none" className="stroke-chart-2" strokeWidth={4} strokeLinecap="round" strokeDasharray={`${(c * share) / 100} ${c}`} />
-          </svg>
+        <span className={cn(sectionLabel, "col-span-2")}>Cashed out · last 7 days</span>
+        <span className={value}>
+          {trnsk.format(sum(summary.cashedOutByDay))}
+          {unit}
         </span>
-        <span className="text-xs text-muted-foreground">{summary.pending} waiting for the chain</span>
+        <span className="row-span-2 self-center">
+          <Spark values={summary.cashedOutByDay} />
+        </span>
+        <span className="text-xs text-muted-foreground">sent for payout to a bank account</span>
       </div>
     </div>
   );
 }
 
 /**
- * The public record, live: every donation and aid movement recorded on Ethereum Sepolia. Flow shows each one as
- * light travelling to where it landed; Ledger lists them with their transaction hash. Reading the ledger holds it
- * still, so rows never move under the cursor.
+ * The public record, live: the money trail (donations and cash-outs, each a Sepolia transaction) and the aid
+ * movements organizations recorded. Flow shows donations and aid as light travelling to where they landed; Ledger
+ * lists everything, with the transaction hash where there is one. Reading the ledger holds it still, so rows never
+ * move under the cursor.
  */
 export function TransparencySection() {
   const ledger = useLedger();
@@ -96,19 +99,27 @@ export function TransparencySection() {
   const [party, setParty] = useState("");
   const [held, setHeld] = useState<LedgerEntry[] | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
-  const known = useRef(new Set(ledger.entries.map((e) => e.id)));
+  const known = useRef<Set<string> | null>(null);
 
   // Rows that arrive while the page is open get the slide-in.
+  // The first load sets what is known; only later arrivals count as new.
   useEffect(() => {
-    const added = ledger.entries.filter((e) => !known.current.has(e.id)).map((e) => e.id);
+    if (ledger.isLoading) return;
+    if (!known.current) {
+      known.current = new Set(ledger.entries.map((e) => e.key));
+      return;
+    }
+    const seen = known.current;
+    const added = ledger.entries.filter((e) => !seen.has(e.key)).map((e) => e.key);
     if (!added.length) return;
-    added.forEach((id) => known.current.add(id));
+    added.forEach((key) => seen.add(key));
     setFresh((set) => new Set([...set, ...added]));
-  }, [ledger.entries]);
+  }, [ledger.entries, ledger.isLoading]);
 
   const source = held ?? ledger.entries;
-  const parties = (e: LedgerEntry) => [e.from, e.via, e.to].flatMap((p) => (p && p.kind !== "MEMBER" ? [p.name] : []));
-  const rows = source.filter((e) => (kind === "all" || (kind === "money") === isMoney(e)) && (!party || parties(e).includes(party))).slice(0, LEDGER_ROWS);
+  const rows = source.filter((e) => (kind === "all" || (kind === "money") === isMoney(e)) && (!party || organizationsOf(e).includes(party))).slice(0, LEDGER_ROWS);
+  // Cash-outs have no event, so the Flow leaves them to the ledger.
+  const flowEntries = ledger.entries.filter((e) => e.event !== null);
   const hasData = ledger.entries.length > 0;
 
   const openParty = (name: string) => {
@@ -125,11 +136,10 @@ export function TransparencySection() {
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="home-transparency" className={sectionTitle}>Transparency</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Every donation and aid movement, recorded on Ethereum Sepolia.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Every donation and cash-out on Ethereum Sepolia, and the aid organizations committed and delivered.</p>
         </div>
         {hasData && (
           <div className="flex flex-wrap items-center gap-3">
-            {ledger.isSample && <span className="rounded-full border border-dashed border-border px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">Sample data · development preview</span>}
             <span className="inline-flex items-center gap-2 font-mono text-[11.5px] text-muted-foreground" aria-live="off">
               <span className={cn("relative size-2 rounded-full", held ? "bg-muted-foreground" : "bg-chart-2")}>
                 {!held && <span className="absolute -inset-1 rounded-full border-[1.5px] border-chart-2 motion-safe:animate-ping" aria-hidden="true" />}
@@ -150,17 +160,29 @@ export function TransparencySection() {
         )}
       </div>
 
-      {!hasData ? (
+      {ledger.isLoading ? (
+        <div className="grid gap-3" aria-busy="true">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-[31rem] w-full" />
+        </div>
+      ) : ledger.isError && !hasData ? (
+        <div className="grid justify-items-center gap-2 rounded-sm border border-dashed border-border px-5 py-12 text-center text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">Couldn&apos;t load the public record</p>
+          <Button variant="outline" size="sm" className="rounded-sm" onClick={ledger.retry}>
+            Retry
+          </Button>
+        </div>
+      ) : !hasData ? (
         <div className="grid justify-items-center gap-2 rounded-sm border border-dashed border-border px-5 py-12 text-center text-sm text-muted-foreground">
           <WaypointsIcon className="size-7" aria-hidden="true" />
           <p className="font-medium text-foreground">Nothing recorded yet</p>
-          <p className="max-w-md">Donations and aid movements show here, live, once they&apos;re recorded on Ethereum Sepolia.</p>
+          <p className="max-w-md">Donations, cash-outs and aid movements show here, live, as they&apos;re recorded.</p>
         </div>
       ) : (
         <>
-          {ledger.summary && <Tiles summary={ledger.summary} />}
+          <Tiles summary={ledger.summary} />
           {view === "flow" ? (
-            <FlowView entries={ledger.entries} onPick={openParty} />
+            <FlowView entries={flowEntries} onPick={openParty} />
           ) : (
             <div className="grid gap-3">
               <div className="flex flex-wrap items-center gap-3">
@@ -168,7 +190,7 @@ export function TransparencySection() {
                   {(
                     [
                       ["all", "All"],
-                      ["money", "Donations"],
+                      ["money", "Money"],
                       ["aid", "Aid movement"],
                     ] as const
                   ).map(([value, label]) => (
@@ -199,7 +221,7 @@ export function TransparencySection() {
                 onFocus={() => setHeld((h) => h ?? ledger.entries)}
                 onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setHeld(null)}
               >
-                <LedgerList entries={rows} fresh={fresh} linkHashes={!ledger.isSample} />
+                <LedgerList entries={rows} fresh={fresh} />
               </div>
             </div>
           )}
@@ -208,7 +230,7 @@ export function TransparencySection() {
 
       <p className="flex max-w-[80ch] items-start gap-2 text-xs text-muted-foreground">
         <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        Token movement can be checked by anyone on Sepolia. MYR entry and payout are simulated. A confirmed receipt proves who received the tokens, not how they were later spent or that aid was delivered.
+        Token movement can be checked by anyone on Sepolia. A confirmed receipt proves who received the tokens, not how they were later spent; aid movements are what organizations recorded, not independently verified delivery.
       </p>
     </section>
   );

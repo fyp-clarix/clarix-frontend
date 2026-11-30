@@ -1,3 +1,9 @@
+/**
+ * The symbol shown for token amounts. Transak's widget shows USDC, so the interface does too (2026-11-30); on Sepolia the
+ * token is Transak's test token TRNSK, and the API keeps its names (tokenAmount, balances.trnsk). See docs/payments.md.
+ */
+export const TOKEN_SYMBOL = "USDC";
+
 // TRNSK and fiat amounts are decimal strings with up to 18 places (TRNSK) or 2 (fiat). They are compared as whole
 // smallest units in bigint, never as floating-point numbers, so "0.1" + "0.2" stays exact.
 
