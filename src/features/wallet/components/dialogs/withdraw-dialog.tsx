@@ -69,14 +69,7 @@ export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbo
         void form.handleSubmit(submit, onAbort)(event);
       }}
     >
-      <TextField control={form.control} name="tokenAmount" label={`${TOKEN_SYMBOL} to withdraw`} inputMode="decimal" autoComplete="off" placeholder={`Up to ${formatAmount(balance)}`} hint={`Balance ${formatAmount(balance)} ${TOKEN_SYMBOL}.`} />
-      <p className="flex gap-2 rounded-sm border border-border bg-secondary/40 px-3 py-2.5 text-sm">
-        <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>
-          After you enter {whose} bank details in the payment window, Clarix sends {amount} from this wallet for the payout. This on-chain transfer cannot be
-          undone.
-        </span>
-      </p>
+      <TextField control={form.control} name="tokenAmount" label={`${TOKEN_SYMBOL} to withdraw`} inputMode="decimal" autoComplete="off" placeholder={`Up to ${formatAmount(balance)}`} />
       <p className="flex gap-2 text-xs text-muted-foreground">
         <IdCardIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         {KYC_NOTE}
