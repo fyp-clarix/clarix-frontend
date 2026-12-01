@@ -3,7 +3,7 @@
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { SectionShell, type ShellSection } from "@/components/layout/section-shell";
 import { cn } from "@/lib/utils";
-import { BoxesIcon, CalendarRangeIcon, ChartPieIcon, HandHeartIcon, RouteIcon, UsersIcon } from "lucide-react";
+import { BoxesIcon, CalendarRangeIcon, ChartPieIcon, HandHeartIcon, LayoutDashboardIcon, LightbulbIcon, RouteIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -16,11 +16,16 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const base = `/organizations/${orgId}/workspace`;
   const sections: ShellSection[] = [
-    { href: base, label: "Members", icon: UsersIcon },
+    { href: base, label: "Dashboard", icon: LayoutDashboardIcon },
+    { href: `${base}/members`, label: "Members", icon: UsersIcon },
     { href: `${base}/inventory`, label: "Inventory", icon: BoxesIcon, matchChildren: true },
     { href: `${base}/events`, label: "Events", icon: CalendarRangeIcon, matchChildren: true },
     { href: `${base}/requests`, label: "Requests", icon: HandHeartIcon },
     { href: `${base}/missions`, label: "Missions", icon: RouteIcon },
+    // Agents' suggestions are reviewed by lead coordinators (stock, shortages, flags) and coordinators (volunteers).
+    ...(viewer.membership?.role === "LEAD_COORDINATOR" || viewer.membership?.role === "COORDINATOR"
+      ? [{ href: `${base}/suggestions`, label: "Suggestions", icon: LightbulbIcon }]
+      : []),
     { href: `${base}/reports`, label: "Reports", icon: ChartPieIcon },
   ];
 

@@ -1476,6 +1476,278 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecommendationController_list_v1"];
+        put?: never;
+        post: operations["RecommendationController_createFromChat_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/{recommendationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["RecommendationController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/{recommendationId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecommendationController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/{recommendationId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecommendationController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/urgency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UrgencyController_eventUrgency_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{requestId}/urgency/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["UrgencyController_overrideUrgency_v1"];
+        delete: operations["UrgencyController_clearUrgencyOverride_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/briefing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UrgencyController_eventBriefing_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/appeals/urgency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UrgencyController_appealUrgency_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CopilotController_listThreads_v1"];
+        put?: never;
+        post: operations["CopilotController_createThread_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/threads/{threadId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CopilotController_listMessages_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/threads/{threadId}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_turn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/threads/{threadId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_attach_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/attachments/{attachmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CopilotController_openAttachment_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/actions/{actionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CopilotController_getAction_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/threads/{threadId}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_createAction_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/actions/{actionId}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_execute_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/actions/{actionId}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_recordResult_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9829,6 +10101,1289 @@ export interface operations {
                         offset: number;
                     };
                 };
+            };
+        };
+    };
+    RecommendationController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+                eventId?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+                            /** @enum {string} */
+                            source: "AUTOMATED" | "CHAT";
+                            /** Format: uuid */
+                            eventId: string | null;
+                            /** Format: uuid */
+                            itemId: string | null;
+                            /** Format: uuid */
+                            reviewerOrganizationId: string | null;
+                            ruleVersion: string;
+                            proposedAction: {
+                                [key: string]: unknown;
+                            };
+                            scoreBreakdown: {
+                                [key: string]: unknown;
+                            } | null;
+                            safeInputSnapshot: {
+                                [key: string]: unknown;
+                            };
+                            explanation: string;
+                            staleReason: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            subject: {
+                                eventTitle: string | null;
+                                itemDescription: string | null;
+                                requestTitle: string | null;
+                            };
+                            decision: {
+                                /** @enum {string} */
+                                outcome: "APPROVED" | "REJECTED";
+                                reason: string;
+                                /** Format: uuid */
+                                reviewerId: string;
+                                /** Format: date-time */
+                                decidedAt: string;
+                                execution: {
+                                    /** @enum {string} */
+                                    status: "PENDING" | "SUCCEEDED" | "FAILED" | "STALE";
+                                    outcomeRef: string | null;
+                                } | null;
+                            } | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an organization member or the system admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationController_createFromChat_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    type: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+                    /** Format: uuid */
+                    eventId?: string | null;
+                    /** Format: uuid */
+                    itemId?: string | null;
+                    /**
+                     * Format: uuid
+                     * @description Whose role holders review it; none means the system admin
+                     */
+                    reviewerOrganizationId?: string | null;
+                    ruleVersion: string;
+                    safeInputSnapshot: {
+                        [key: string]: unknown;
+                    };
+                    proposedAction: {
+                        [key: string]: unknown;
+                    };
+                    scoreBreakdown?: {
+                        [key: string]: unknown;
+                    } | null;
+                    explanation: string;
+                    inputHash?: string | null;
+                    /** @description What it is about when not one item; a newer one replaces the pending one with the same key */
+                    subjectKey?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        type: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+                        /** @enum {string} */
+                        source: "AUTOMATED" | "CHAT";
+                        /** Format: uuid */
+                        eventId: string | null;
+                        /** Format: uuid */
+                        itemId: string | null;
+                        /** Format: uuid */
+                        reviewerOrganizationId: string | null;
+                        ruleVersion: string;
+                        proposedAction: {
+                            [key: string]: unknown;
+                        };
+                        scoreBreakdown: {
+                            [key: string]: unknown;
+                        } | null;
+                        safeInputSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        explanation: string;
+                        staleReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        subject: {
+                            eventTitle: string | null;
+                            itemDescription: string | null;
+                            requestTitle: string | null;
+                        };
+                        decision: {
+                            /** @enum {string} */
+                            outcome: "APPROVED" | "REJECTED";
+                            reason: string;
+                            /** Format: uuid */
+                            reviewerId: string;
+                            /** Format: date-time */
+                            decidedAt: string;
+                            execution: {
+                                /** @enum {string} */
+                                status: "PENDING" | "SUCCEEDED" | "FAILED" | "STALE";
+                                outcomeRef: string | null;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not called by the copilot, or the user could not review this suggestion */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recommendationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        type: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+                        /** @enum {string} */
+                        source: "AUTOMATED" | "CHAT";
+                        /** Format: uuid */
+                        eventId: string | null;
+                        /** Format: uuid */
+                        itemId: string | null;
+                        /** Format: uuid */
+                        reviewerOrganizationId: string | null;
+                        ruleVersion: string;
+                        proposedAction: {
+                            [key: string]: unknown;
+                        };
+                        scoreBreakdown: {
+                            [key: string]: unknown;
+                        } | null;
+                        safeInputSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        explanation: string;
+                        staleReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        subject: {
+                            eventTitle: string | null;
+                            itemDescription: string | null;
+                            requestTitle: string | null;
+                        };
+                        decision: {
+                            /** @enum {string} */
+                            outcome: "APPROVED" | "REJECTED";
+                            reason: string;
+                            /** Format: uuid */
+                            reviewerId: string;
+                            /** Format: date-time */
+                            decidedAt: string;
+                            execution: {
+                                /** @enum {string} */
+                                status: "PENDING" | "SUCCEEDED" | "FAILED" | "STALE";
+                                outcomeRef: string | null;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one the caller may review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recommendationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        type: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+                        /** @enum {string} */
+                        source: "AUTOMATED" | "CHAT";
+                        /** Format: uuid */
+                        eventId: string | null;
+                        /** Format: uuid */
+                        itemId: string | null;
+                        /** Format: uuid */
+                        reviewerOrganizationId: string | null;
+                        ruleVersion: string;
+                        proposedAction: {
+                            [key: string]: unknown;
+                        };
+                        scoreBreakdown: {
+                            [key: string]: unknown;
+                        } | null;
+                        safeInputSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        explanation: string;
+                        staleReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        subject: {
+                            eventTitle: string | null;
+                            itemDescription: string | null;
+                            requestTitle: string | null;
+                        };
+                        decision: {
+                            /** @enum {string} */
+                            outcome: "APPROVED" | "REJECTED";
+                            reason: string;
+                            /** Format: uuid */
+                            reviewerId: string;
+                            /** Format: date-time */
+                            decidedAt: string;
+                            execution: {
+                                /** @enum {string} */
+                                status: "PENDING" | "SUCCEEDED" | "FAILED" | "STALE";
+                                outcomeRef: string | null;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller's role cannot decide this type, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one the caller may review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided, or out of date (marked STALE, nothing executed) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecommendationController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recommendationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        type: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "STALE";
+                        /** @enum {string} */
+                        source: "AUTOMATED" | "CHAT";
+                        /** Format: uuid */
+                        eventId: string | null;
+                        /** Format: uuid */
+                        itemId: string | null;
+                        /** Format: uuid */
+                        reviewerOrganizationId: string | null;
+                        ruleVersion: string;
+                        proposedAction: {
+                            [key: string]: unknown;
+                        };
+                        scoreBreakdown: {
+                            [key: string]: unknown;
+                        } | null;
+                        safeInputSnapshot: {
+                            [key: string]: unknown;
+                        };
+                        explanation: string;
+                        staleReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        subject: {
+                            eventTitle: string | null;
+                            itemDescription: string | null;
+                            requestTitle: string | null;
+                        };
+                        decision: {
+                            /** @enum {string} */
+                            outcome: "APPROVED" | "REJECTED";
+                            reason: string;
+                            /** Format: uuid */
+                            reviewerId: string;
+                            /** Format: date-time */
+                            decidedAt: string;
+                            execution: {
+                                /** @enum {string} */
+                                status: "PENDING" | "SUCCEEDED" | "FAILED" | "STALE";
+                                outcomeRef: string | null;
+                            } | null;
+                        } | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller's role cannot decide this type, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one the caller may review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UrgencyController_eventUrgency_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Most urgent first */
+                        items: {
+                            /** Format: uuid */
+                            requestId: string;
+                            requestTitle: string;
+                            requestStatus: string;
+                            /** @description The score in use: the override if a person set one, else the agent's */
+                            score: number;
+                            agentScore: number;
+                            overrideScore: number | null;
+                            overrideReason: string | null;
+                            ruleVersion: string;
+                            breakdown: {
+                                [key: string]: unknown;
+                            };
+                            explanation: string;
+                            /** Format: date-time */
+                            assessedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an event your organization takes part in */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UrgencyController_overrideUrgency_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    score: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Override set */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the event lead's lead coordinator (or, for an appeal, the system admin), or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No urgency score yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UrgencyController_clearUrgencyOverride_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Override cleared: the agent's score applies again */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the event lead's lead coordinator (or, for an appeal, the system admin), or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No urgency score yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UrgencyController_eventBriefing_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        eventId: string;
+                        summary: string;
+                        /** @description The figures the summary was written from; show them beside it */
+                        facts: {
+                            [key: string]: unknown;
+                        };
+                        /**
+                         * @description MODEL: written by the language model from the facts; TEMPLATE: the fallback
+                         * @enum {string}
+                         */
+                        writtenBy: "MODEL" | "TEMPLATE";
+                        ruleVersion: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an event your organization takes part in, or no briefing yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UrgencyController_appealUrgency_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Most urgent first */
+                        items: {
+                            /** Format: uuid */
+                            requestId: string;
+                            requestTitle: string;
+                            requestStatus: string;
+                            /** @description The score in use: the override if a person set one, else the agent's */
+                            score: number;
+                            agentScore: number;
+                            overrideScore: number | null;
+                            overrideReason: string | null;
+                            ruleVersion: string;
+                            breakdown: {
+                                [key: string]: unknown;
+                            };
+                            explanation: string;
+                            /** Format: date-time */
+                            assessedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the system admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_listThreads_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Most recent first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_createThread_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_listMessages_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            role: "USER" | "ASSISTANT";
+                            content: string;
+                            /** @description Cards shown with the message: actions, recommendations */
+                            parts: {
+                                [key: string]: unknown;
+                            }[] | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of your threads */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_turn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message?: string;
+                    action?: {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        decision: "confirm" | "cancel";
+                    };
+                    /** @description Images uploaded to this thread, sent with the message */
+                    attachmentIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Server-sent events relayed from the agents service: "progress" ({ text }, a short note on what the copilot is doing, e.g. "Checking stock…"), "token" ({ text }) while the reply is written, "card" (an action to confirm or a recommendation to decide), "final" ({ content, parts }, stored as the reply) and "error" ({ message }). A turn cannot be cancelled: it runs to the end and its reply is stored even if the page closes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of your threads */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The card was already answered or has expired */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The agents service is not configured or not reachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_attach_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description JPEG, PNG or WebP, at most 5 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        contentType: string;
+                        byteSize: number;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description No file, or not a JPEG, PNG or WebP image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of your threads */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Larger than 5 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_openAttachment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The attached image (its owner only) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of your attachments */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_getAction_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        threadId: string;
+                        tool: string;
+                        method: string;
+                        path: string;
+                        body: {
+                            [key: string]: unknown;
+                        } | null;
+                        summary: {
+                            title: string;
+                            fields: {
+                                label: string;
+                                value: string;
+                            }[];
+                            warning?: string;
+                        };
+                        /** @enum {string} */
+                        status: "PENDING" | "CONFIRMED" | "CANCELLED" | "EXECUTED" | "FAILED" | "EXPIRED";
+                        attachmentIds: string[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not one of your actions */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_createAction_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                threadId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tool: string;
+                    /** @enum {string} */
+                    method: "POST" | "PUT" | "PATCH" | "DELETE";
+                    path: string;
+                    body?: {
+                        [key: string]: unknown;
+                    } | null;
+                    /** @default false */
+                    multipart?: boolean;
+                    summary: {
+                        title: string;
+                        fields: {
+                            label: string;
+                            value: string;
+                        }[];
+                        warning?: string;
+                    };
+                    /** @description Chat images the action uploads; the backend builds that upload itself */
+                    attachmentIds?: string[];
+                    /** @enum {string} */
+                    uploadField?: "file" | "photos";
+                };
+            };
+        };
+        responses: {
+            /** @description A card for the user to confirm */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        threadId: string;
+                        tool: string;
+                        method: string;
+                        path: string;
+                        body: {
+                            [key: string]: unknown;
+                        } | null;
+                        summary: {
+                            title: string;
+                            fields: {
+                                label: string;
+                                value: string;
+                            }[];
+                            warning?: string;
+                        };
+                        /** @enum {string} */
+                        status: "PENDING" | "CONFIRMED" | "CANCELLED" | "EXECUTED" | "FAILED" | "EXPIRED";
+                        attachmentIds: string[];
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not called by the copilot */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_execute_v1: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The upload route's own answer, status mirrored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The action has no attachments */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not confirmed, or already used */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_recordResult_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "EXECUTED" | "FAILED";
+                };
+            };
+        };
+        responses: {
+            /** @description Outcome recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not called by the copilot */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The action was not confirmed and used */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

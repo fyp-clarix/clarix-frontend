@@ -80,7 +80,7 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     const a = (i / NA) * Math.PI * 2;
     const g = new THREE.Group();
     g.position.set(Math.cos(a) * AR, 0, Math.sin(a) * AR);
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshBasicMaterial({ color: C.ink })));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshBasicMaterial({ color: C.agentCore })));
     const h = glow(C.glowSage, 0.55);
     g.add(h);
     agents.add(g);

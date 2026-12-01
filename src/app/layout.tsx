@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { splashScript } from "@/components/layout/splash-screen";
 import { SiteNav } from "@/components/layout/site-nav";
+import { OpsDesk } from "@/features/copilot/components/ops-desk";
 
 // Monsoon Slate type: Plex for body and data, Big Shoulders for headlines and the wordmark.
 const plexSans = IBM_Plex_Sans({
@@ -55,9 +56,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <SiteNav />
           </Suspense>
-          {children}
+          {/* At least one full screen tall, so the footer always starts below the fold on short pages. */}
+          <div className="flex min-h-dvh flex-col">{children}</div>
           <Suspense>
             <SiteFooter />
+          </Suspense>
+          {/* The copilot desk, docked bottom right on signed-in pages; it reads the path too */}
+          <Suspense>
+            <OpsDesk />
           </Suspense>
         </Providers>
       </body>

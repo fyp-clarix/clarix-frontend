@@ -11,6 +11,7 @@ import type { ListMyDonationsParams } from "./modules/donation/types";
 import type { ListAnchorBatchesParams, ListMoneyTrailParams } from "./modules/audit/types";
 import type { ListPublicLedgerParams } from "./modules/report/types";
 import type { ListNotificationsParams } from "./modules/notification/types";
+import type { ListRecommendationsParams } from "./modules/agent/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -122,6 +123,26 @@ export const queryKeys = {
     all: ["notification"] as const,
     list: (params: ListNotificationsParams = {}) => [...queryKeys.notification.all, "list", params] as const,
     unreadCount: () => [...queryKeys.notification.all, "unread-count"] as const,
+  },
+  copilot: {
+    all: ["copilot"] as const,
+    threads: () => [...queryKeys.copilot.all, "threads"] as const,
+    messages: (threadId: string) => [...queryKeys.copilot.all, "messages", threadId] as const,
+    action: (actionId: string) => [...queryKeys.copilot.all, "action", actionId] as const,
+  },
+  recommendation: {
+    all: ["recommendation"] as const,
+    list: (params: ListRecommendationsParams = {}) => [...queryKeys.recommendation.all, "list", params] as const,
+    detail: (id: string) => [...queryKeys.recommendation.all, "detail", id] as const,
+  },
+  urgency: {
+    all: ["urgency"] as const,
+    event: (eventId: string) => [...queryKeys.urgency.all, "event", eventId] as const,
+    appeals: () => [...queryKeys.urgency.all, "appeals"] as const,
+  },
+  briefing: {
+    all: ["briefing"] as const,
+    event: (eventId: string) => [...queryKeys.briefing.all, eventId] as const,
   },
   // Seeded reference data that doesn't change while the app runs.
   lookup: {

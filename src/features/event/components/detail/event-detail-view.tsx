@@ -24,10 +24,12 @@ type EventDetailViewProps = {
   action?: (event: EventDetail) => ReactNode;
   /** Shown between the declared stock and "Organized by", such as the lead's allocation. */
   beforeOrganizations?: ReactNode;
+  /** Shown right under the title, such as the event briefing. */
+  afterHeader?: ReactNode;
 };
 
 /** One event for the system admin or an organization in it: who leads, who takes part, and the stock they declared. */
-export function EventDetailView({ eventId, backHref, backLabel, action, beforeOrganizations }: EventDetailViewProps) {
+export function EventDetailView({ eventId, backHref, backLabel, action, beforeOrganizations, afterHeader }: EventDetailViewProps) {
   const detail = useEventDetail(eventId);
 
   if (detail.isLoading) {
@@ -80,6 +82,7 @@ export function EventDetailView({ eventId, backHref, backLabel, action, beforeOr
         {event.description && <p className="max-w-prose text-sm text-muted-foreground">{event.description}</p>}
       </header>
 
+      {afterHeader}
 
       <section aria-labelledby="stock-heading" className="grid gap-3">
         <div className="flex items-baseline justify-between gap-3">

@@ -16,6 +16,8 @@ export * as paymentApi from "./modules/payment/api";
 export * as auditApi from "./modules/audit/api";
 export * as reportApi from "./modules/report/api";
 export * as notificationApi from "./modules/notification/api";
+export * as copilotApi from "./modules/copilot/api";
+export * as agentApi from "./modules/agent/api";
 
 export type * from "./modules/auth/types";
 export type * from "./modules/account/types";
@@ -34,6 +36,8 @@ export type * from "./modules/payment/types";
 export type * from "./modules/audit/types";
 export type * from "./modules/report/types";
 export type * from "./modules/notification/types";
+export type * from "./modules/copilot/types";
+export type * from "./modules/agent/types";
 
 export { ApiError, applyFieldErrors, errorMessage } from "./errors";
 export { queryKeys } from "./query-keys";

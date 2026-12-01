@@ -10,6 +10,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AllocationSection } from "@/features/mission/components/allocation/allocation-section";
+import { BriefingCard } from "@/features/agent/components/briefing/briefing-card";
+import { EventUrgencySection } from "@/features/agent/components/urgency/event-urgency-section";
 import { canAllocate, canInviteParticipants, canSeeEventReport, leadsEvent } from "../../lib/permissions";
 import { useEventDetail, useInviteParticipant } from "../../queries";
 import { EventDetailView } from "../detail/event-detail-view";
@@ -30,6 +32,11 @@ export function WorkspaceEventView() {
   // Same cache entry EventDetailView reads, so this costs no second request.
   const detail = useEventDetail(eventId);
   const [inviting, setInviting] = useState<EventDetail | null>(null);
+  // The agents' briefing and urgency are for organizations taking part in an event that has started.
+  const takesPart =
+    !!detail.data &&
+    detail.data.event.status !== "AWAITING_LEAD" &&
+    detail.data.participations.some((p) => p.organization.id === orgId && p.status === "ACTIVE");
 
   // Already invited or taking part can't be invited again; declined ones can.
   const excludeIds = inviting?.participations.filter((p) => p.status === "PENDING" || p.status === "ACTIVE").map((p) => p.organization.id) ?? [];
@@ -78,9 +85,20 @@ export function WorkspaceEventView() {
             </div>
           );
         }}
+        afterHeader={takesPart ? <BriefingCard eventId={eventId} /> : null}
         beforeOrganizations={
-          detail.data && leadsEvent(detail.data, orgId) && detail.data.event.status !== "AWAITING_LEAD" ? (
-            <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} />
+          detail.data && takesPart ? (
+            <>
+              <EventUrgencySection
+                eventId={eventId}
+                orgId={orgId}
+                canOverride={canAllocate(detail.data, account)}
+                showSuggestions={leadsEvent(detail.data, orgId) && role === "LEAD_COORDINATOR"}
+              />
+              {leadsEvent(detail.data, orgId) && (
+                <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} />
+              )}
+            </>
           ) : null
         }
       />

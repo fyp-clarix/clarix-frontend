@@ -28,6 +28,8 @@ const DARK = {
   glowBrass: "#C9A66B",
   glowSage: "#7F9A8E",
   glowInk: "#E4E2DC",
+  // The multi-agent world's node cores.
+  agentCore: "#E4E2DC",
 };
 
 // The paper version (2026-12-01): the landing follows the site theme, light by default.
@@ -54,9 +56,11 @@ const LIGHT: typeof DARK = {
   sky: "#FFFFFF",
   floor: "#B8B1A3",
   // On paper a deep accent halo reads as a smudge: halos use luminous tints instead.
-  glowBrass: "#E9B65C",
-  glowSage: "#62B897",
-  glowInk: "#6E97BF",
+  // Soft, light tints of the brand bronze, sage and slate: luminous on paper without clashing (revised 2026-12-01).
+  glowBrass: "#E3C893",
+  glowSage: "#A8CBB9",
+  glowInk: "#A9BDD0",
+  agentCore: "#7FA493",
 };
 
 /** The palette scenes read. startLanding fills it for the current theme before building any scene. */

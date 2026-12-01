@@ -1,15 +1,15 @@
-import { MembersView } from "@/features/organization/components/members/members-view";
+import { DashboardView } from "@/features/organization/components/dashboard/dashboard-view";
 import { WorkspaceGate } from "@/features/organization/components/workspace/workspace-gate";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-export const metadata: Metadata = { title: "Members · Workspace · Clarix" };
+export const metadata: Metadata = { title: "Dashboard · Workspace · Clarix" };
 
-export default function WorkspaceMembersPage() {
+export default function WorkspaceDashboardPage() {
   return (
     <Suspense>
       <WorkspaceGate>
-        <MembersView />
+        <DashboardView />
       </WorkspaceGate>
     </Suspense>
   );

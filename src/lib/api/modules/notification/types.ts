@@ -49,6 +49,12 @@ export type NotificationParams = {
   ORGANIZATION_WITHDRAWAL_PAID_OUT: { tokenAmount: Dec };
   ORGANIZATION_WITHDRAWAL_FAILED: { tokenAmount: Dec };
   SYSTEM_HEALTH_ALERT: { check: "ANCHORING_STALLED" | "GAS_WALLET_LOW" | "AUDIT_SIGNER_LOW" | "TRANSAK_REFUSING"; detail: string };
+  RECOMMENDATION_READY: {
+    recommendationType: "PRIORITY" | "RESOURCE_MATCH" | "VOLUNTEER_MATCH" | "MISSION_PROPOSAL" | "DUPLICATION_ALERT" | "SHORTAGE_ALERT" | "REVIEW_FLAG";
+    eventTitle: string | null;
+    itemDescription: string | null;
+  };
+  MISSION_STALLED: { itemDescription: string; requestTitle: string; stage: "NO_VOLUNTEER" | "OFFER_UNANSWERED" | "NOT_COMPLETED"; hours: number };
 };
 
 export type NotificationType = keyof NotificationParams;

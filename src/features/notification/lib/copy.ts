@@ -61,6 +61,23 @@ const COPY: { [K in NotificationType]: Copy<K> } = {
     title: { ANCHORING_STALLED: "Blockchain recording is stuck.", GAS_WALLET_LOW: "The gas wallet is running low.", AUDIT_SIGNER_LOW: "The recording wallet is running low.", TRANSAK_REFUSING: "Payments are being refused." }[p.check] + ` ${p.detail}`,
     icon: "system",
   }),
+  RECOMMENDATION_READY: (p) => {
+    const item = p.itemDescription ?? "an item";
+    const where = p.eventTitle ? ` in ${p.eventTitle}` : "";
+    const title =
+      p.recommendationType === "SHORTAGE_ALERT" ? `Shortage: no stock covers ${item}${where}.`
+      : p.recommendationType === "VOLUNTEER_MATCH" ? `Suggested volunteers for ${item}${where}.`
+      : p.recommendationType === "REVIEW_FLAG" ? `A request${where} may need a look.`
+      : `New suggestion for ${item}${where}.`;
+    return { title, icon: p.recommendationType === "SHORTAGE_ALERT" ? "alert" : "stock" };
+  },
+  MISSION_STALLED: (p) => ({
+    title:
+      p.stage === "NO_VOLUNTEER" ? `${p.itemDescription} for ${p.requestTitle} has had no volunteer for ${p.hours} hours.`
+      : p.stage === "OFFER_UNANSWERED" ? `You haven't answered the mission offer for ${p.itemDescription} (${p.hours} hours).`
+      : `${p.itemDescription} for ${p.requestTitle} has been in progress for ${p.hours} hours.`,
+    icon: "mission",
+  }),
 };
 
 function hrefFor(n: AppNotification, { orgId, isAdmin }: ReaderContext): string {
@@ -76,9 +93,12 @@ function hrefFor(n: AppNotification, { orgId, isAdmin }: ReaderContext): string 
     case "Organization":
       if (isAdmin) return "/admin/organizations";
       if (n.type.startsWith("ORGANIZATION_WITHDRAWAL")) return `/organizations/${id}/workspace/wallet`;
+      if (n.type.startsWith("MEMBERSHIP") || n.type === "VOLUNTEER_STATUS_CHANGED") return `/organizations/${id}/workspace/members`;
       return n.type === "ORGANIZATION_REJECTED" ? "/home" : `/organizations/${id}/workspace`;
     case "OrganizationInventory": return ws ? `${ws}/inventory` : "/home";
     case "SystemHealth": return "/admin";
+    // A suggestion is reviewed by an organization (its Suggestions page) or, with none, by the system admin.
+    case "AgentRecommendation": return isAdmin ? "/admin/appeals" : ws ? `${ws}/suggestions?focus=${id}` : "/home";
     default: return "/home";
   }
 }
@@ -95,16 +115,8 @@ export function describe(n: AppNotification, reader: ReaderContext): Described {
   return { title: "You have an update.", icon: "system", href: hrefFor(n, reader) };
 }
 
-/** "just now", "5 min ago", "3 h ago", "yesterday", then the date. */
-export function timeAgo(iso: string, now: number): string {
-  const mins = Math.floor((now - Date.parse(iso)) / 60_000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} h ago`;
-  if (hours < 48) return "yesterday";
-  return new Intl.DateTimeFormat("en-MY", { day: "numeric", month: "short" }).format(new Date(iso));
-}
+// timeAgo moved to @/lib/format (the copilot and agent features use it too); re-exported for this feature.
+export { timeAgo } from "@/lib/format";
 
 /** "Today", "Yesterday" or the date, for grouping the full list. */
 export function dayLabel(iso: string, now: number): string {

@@ -14,6 +14,7 @@ import { ListState, RowList } from "../list-state";
 import { MissionRow } from "../missions/mission-row";
 import { MissionsMap } from "../missions/missions-map";
 import { ProposalsToDecide } from "./proposals-to-decide";
+import { VolunteerSuggestions } from "@/features/agent/components/suggestions/volunteer-suggestions";
 
 type MissionFilter = (typeof MISSION_FILTERS)[number]["value"];
 
@@ -45,6 +46,8 @@ export function MissionsWorkspaceView() {
       </div>
 
       <MissionsMap orgId={orgId} missions={ongoing.data?.items ?? []} />
+
+      {role !== undefined && DECIDERS.includes(role) && <VolunteerSuggestions orgId={orgId} />}
 
       <ListModal open={deciding} onClose={() => setDeciding(false)} title="To decide" description="Allocations of your stock from an event's lead. Accept to start a mission.">
         <ListState

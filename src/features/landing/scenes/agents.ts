@@ -39,7 +39,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     const p = new THREE.Vector3(...xyz);
     const g = new THREE.Group();
     g.position.copy(p);
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), new THREE.MeshBasicMaterial({ color: C.ink, transparent: true }));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), new THREE.MeshBasicMaterial({ color: C.agentCore, transparent: true }));
     const halo = glow(C.glowSage, 1.0);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.32, 48), new THREE.MeshBasicMaterial({ color: C.sage, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     g.add(core, halo, ring);

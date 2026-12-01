@@ -7,8 +7,9 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { PAGE_SIZE, useOrganizationRequests } from "../../queries";
 import { RequestsList } from "../manage/requests-list";
+import { RequestUrgencyBadge } from "@/features/agent/components/urgency/urgency-badge";
 
-/** Workspace → Requests: the organization's own requests, readable by any member. */
+/** Workspace → Requests: the organization's own requests, readable by any member, with each open one's urgency. */
 export function OrganizationRequestsView() {
   const { orgId } = useParams<{ orgId: string }>();
   const [page, setPage] = useState(1);
@@ -37,6 +38,7 @@ export function OrganizationRequestsView() {
         onPage={setPage}
         onRetry={() => requests.refetch()}
         empty="Your organization hasn't requested anything yet."
+        badge={(r) => (r.status === "OPEN" ? <RequestUrgencyBadge eventId={r.event?.id} requestId={r.id} /> : null)}
       />
     </div>
   );

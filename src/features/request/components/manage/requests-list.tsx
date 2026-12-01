@@ -24,10 +24,12 @@ type RequestsListProps = {
   onPage: (page: number) => void;
   onRetry: () => void;
   empty: ReactNode;
+  /** Extra marks beside a request's status, such as its urgency. */
+  badge?: (request: RequestList["items"][number]) => ReactNode;
 };
 
 /** Requests as cards linking to each one's page. Used by My requests and the workspace's Requests. */
-export function RequestsList({ data, isLoading, isError, isPlaceholderData, page, pageSize, onPage, onRetry, empty }: RequestsListProps) {
+export function RequestsList({ data, isLoading, isError, isPlaceholderData, page, pageSize, onPage, onRetry, empty, badge }: RequestsListProps) {
   if (isLoading) {
     return (
       <div className="grid gap-3" aria-busy="true">
@@ -61,7 +63,10 @@ export function RequestsList({ data, isLoading, isError, isPlaceholderData, page
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span className="truncate font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{request.event?.title ?? "Appeal"}</span>
-                  <StatusLabel status={REQUEST_STATUS[request.status]} />
+                  <span className="flex items-center gap-2">
+                    {badge?.(request)}
+                    <StatusLabel status={REQUEST_STATUS[request.status]} />
+                  </span>
                 </div>
                 <span className="flex items-center justify-between gap-3">
                   <span className="font-heading text-xl leading-tight font-extrabold text-foreground uppercase">{request.title}</span>

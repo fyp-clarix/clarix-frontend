@@ -17,7 +17,7 @@ const pendingRetries = new Map<string, Request>();
 // Shared so concurrent CSRF failures trigger a single refresh.
 let csrfRefresh: Promise<string | null> | null = null;
 
-function refreshCsrfToken(): Promise<string | null> {
+export function refreshCsrfToken(): Promise<string | null> {
   csrfRefresh ??= (async () => {
     try {
       const response = await fetch(CSRF_PATH, { credentials: "same-origin" });
