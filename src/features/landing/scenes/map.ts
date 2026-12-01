@@ -128,13 +128,13 @@ export function createMapScene(stage: HTMLElement): Scene | null {
   // The relief centre, glowing, in the block between roads 0 and 1
   const cx0 = (roadO[0] + roadO[1]) / 2;
   const SC = rot(cx0, cx0);
-  const brassLine = new THREE.LineBasicMaterial({ color: C.brass, transparent: true });
+  const brassLine = new THREE.LineBasicMaterial({ color: C.alert, transparent: true });
   const rect = ([[-0.055, -0.045], [0.055, -0.045], [0.055, 0.045], [-0.055, 0.045]] as const).map(([x, y]) => {
     const r = rot(x + cx0, y + cx0);
     return new THREE.Vector3(r[0], r[1], 0.002);
   });
   scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rect), brassLine));
-  const sMat = new THREE.MeshLambertMaterial({ color: C.brass, transparent: true, emissive: new THREE.Color(C.glowBrass), emissiveIntensity: isDark() ? 0.35 : 0.5 });
+  const sMat = new THREE.MeshLambertMaterial({ color: C.alert, transparent: true, emissive: new THREE.Color(C.glowAlert), emissiveIntensity: isDark() ? 0.35 : 0.5 });
   ([[-0.02, 0.012, 0.05, 0.026], [0.026, -0.014, 0.034, 0.02]] as const).forEach(([x, y, w, h]) => {
     const r = rot(x + cx0, y + cx0);
     const mm = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, h), sMat);
@@ -142,15 +142,15 @@ export function createMapScene(stage: HTMLElement): Scene | null {
     mm.rotation.z = ang;
     scene.add(mm);
   });
-  const beamMat = new THREE.MeshBasicMaterial({ color: C.glowBrass, transparent: true, opacity: isDark() ? 0.22 : 0.35, blending: glowBlending(), depthWrite: false });
+  const beamMat = new THREE.MeshBasicMaterial({ color: C.glowAlert, transparent: true, opacity: isDark() ? 0.22 : 0.35, blending: glowBlending(), depthWrite: false });
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.03, 0.6, 16, 1, true), beamMat);
   beam.rotation.x = Math.PI / 2;
   beam.position.set(SC[0], SC[1], 0.3);
   scene.add(beam);
-  const ppsGlow = glow(C.glowBrass, isDark() ? 0.22 : 0.3);
+  const ppsGlow = glow(C.glowAlert, isDark() ? 0.22 : 0.3);
   ppsGlow.position.set(SC[0], SC[1], 0.04);
   scene.add(ppsGlow);
-  const pulseMat = new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const pulseMat = new THREE.MeshBasicMaterial({ color: C.alert, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const pulse = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), pulseMat);
   pulse.position.set(SC[0], SC[1], 0.003);
   scene.add(pulse);
@@ -187,11 +187,13 @@ export function createMapScene(stage: HTMLElement): Scene | null {
       transparent: true,
       depthWrite: false,
       uniforms: { uHead: { value: 0 }, uTime: { value: 0 }, uOp: { value: 1 }, uColor: { value: new THREE.Color(col) } },
-      vertexShader: `attribute float aDist;varying float vD;void main(){vD=aDist;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `uniform float uHead,uTime,uOp;uniform vec3 uColor;varying float vD;
-void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.));float tail=smoothstep(uHead,uHead+.025,vD);gl_FragColor=vec4(uColor,(.28+.72*dash)*uOp*tail);}`,
+      // aShow 0: a stretch another route already draws. aShared 1: a stretch others also drive, so it stays drawn
+      // behind this route's vehicle instead of being used up.
+      vertexShader: `attribute float aDist,aShow,aShared;varying float vD,vS,vH;void main(){vD=aDist;vS=aShow;vH=aShared;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `uniform float uHead,uTime,uOp;uniform vec3 uColor;varying float vD,vS,vH;
+void main(){if(vS<.5||(vD<uHead&&vH<.5))discard;float dash=step(.42,fract((vD-uTime*.00016)*55.));float tail=max(smoothstep(uHead,uHead+.025,vD),step(.5,vH));gl_FragColor=vec4(uColor,(.28+.72*dash)*uOp*tail);}`,
     });
-  const pathRibbon = (P: Path, w: number) => {
+  const pathRibbon = (P: Path, w: number, show: Float32Array, shared: Float32Array) => {
     const pos: number[] = [], dist: number[] = [], idx: number[] = [];
     P.pts.forEach((p, i) => {
       const a = P.pts[Math.max(0, i - 1)], b = P.pts[Math.min(P.pts.length - 1, i + 1)];
@@ -208,6 +210,9 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
     const gg = new THREE.BufferGeometry();
     gg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     gg.setAttribute("aDist", new THREE.Float32BufferAttribute(dist, 1));
+    const twice = (a: Float32Array) => new THREE.Float32BufferAttribute(Array.from(a).flatMap((v) => [v, v]), 1);
+    gg.setAttribute("aShow", twice(show));
+    gg.setAttribute("aShared", twice(shared));
     gg.setIndex(idx);
     return gg;
   };
@@ -235,11 +240,12 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
   };
   const vehG = new THREE.Group();
   scene.add(vehG);
+  const ribbons: { P: Path; w: number; mat: THREE.ShaderMaterial }[] = [];
   const veh: Vehicle[] = [];
   const addV = (p2: Pt[], kind: "truck" | "van" | "boat", lead = false, stopFrac = 1) => {
     const P = dens(p2);
-    const mat = routeMat(C.brass);
-    vehG.add(new THREE.Mesh(pathRibbon(P, lead ? 0.013 : 0.007), mat));
+    const mat = routeMat(C.route);
+    ribbons.push({ P, w: lead ? 0.013 : 0.007, mat });
     const mesh = kind === "boat" ? mkBoat() : mkTruck(kind === "van");
     vehG.add(mesh);
     const v: Vehicle = { P, mesh, mat, lead, d: lead ? 0 : rnd() * P.len * 0.7, speed: (kind === "boat" ? 0.000035 : 0.00006) * (0.75 + rnd() * 0.5), stop: P.len * stopFrac, wait: 0 };
@@ -312,6 +318,46 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
     addV(p2, "boat", false, jd / dens(p2).len);
   });
 
+  // Many routes end on the same roads. Each stretch of road is drawn once, by the first route on it (the lead
+  // truck's first), so lines never stack; that stretch stays drawn while the others still drive it.
+  {
+    const CELL = 0.01, NEAR = 0.0045;
+    type Claim = { x: number; y: number; dx: number; dy: number; owner: number; i: number };
+    const grid = new Map<string, Claim[]>();
+    const key = (x: number, y: number) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+    const masks = ribbons.map((r) => ({ show: new Float32Array(r.P.pts.length).fill(1), shared: new Float32Array(r.P.pts.length) }));
+    ribbons.forEach((r, ri) => {
+      const pts = r.P.pts;
+      const dir = (i: number) => {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+      };
+      pts.forEach(([x, y], i) => {
+        const [dx, dy] = dir(i);
+        const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+        for (let gx = cx - 1; gx <= cx + 1; gx++)
+          for (let gy = cy - 1; gy <= cy + 1; gy++)
+            for (const c of grid.get(`${gx},${gy}`) ?? []) {
+              // Only a parallel route counts as the same road; a crossing one keeps its line.
+              if (Math.hypot(c.x - x, c.y - y) < NEAR && Math.abs(dx * c.dy - dy * c.dx) < 0.35) {
+                masks[ri].show[i] = 0;
+                masks[c.owner].shared[c.i] = 1;
+              }
+            }
+      });
+      pts.forEach(([x, y], i) => {
+        if (!masks[ri].show[i]) return;
+        const [dx, dy] = dir(i);
+        const k = key(x, y);
+        const list = grid.get(k) ?? [];
+        list.push({ x, y, dx, dy, owner: ri, i });
+        grid.set(k, list);
+      });
+    });
+    ribbons.forEach((r, ri) => vehG.add(new THREE.Mesh(pathRibbon(r.P, r.w, masks[ri].show, masks[ri].shared), r.mat)));
+  }
+
   // Country level: requests, depots, routes
   const NEEDS: { n: string; ll: LonLat }[] = [{ n: "Kuala Krai", ll: O }, { n: "Dungun", ll: [103.42, 4.76] }, { n: "Temerloh", ll: [102.42, 3.45] }, { n: "Pekan", ll: [103.39, 3.49] }, { n: "Segamat", ll: [102.82, 2.51] }, { n: "Kota Tinggi", ll: [103.9, 1.73] }, { n: "Sibu", ll: [111.82, 2.29] }, { n: "Beaufort", ll: [115.75, 5.35] }];
   const DEP: LonLat[] = [[101.69, 3.14], [101.08, 4.6], [103.33, 3.82], [103.76, 1.49], [103.14, 5.33], [110.34, 1.55], [116.07, 5.98]];
@@ -332,7 +378,7 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
     scene.add(m);
     return m;
   });
-  const cRouteMat = new THREE.LineBasicMaterial({ color: C.brass, transparent: true, opacity: 0.85 });
+  const cRouteMat = new THREE.LineBasicMaterial({ color: C.route, transparent: true, opacity: 0.85 });
   const routes = RT.map(([a, b]) => {
     const A = V(DEP[a][0], DEP[a][1]), B = V(NEEDS[b].ll[0], NEEDS[b].ll[1]);
     const M = A.clone().lerp(B, 0.5);
@@ -346,7 +392,7 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
   const pPos = new Float32Array(routes.length * 9);
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-  const pMat = new THREE.PointsMaterial({ color: C.brass, size: 4 * DPR, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
+  const pMat = new THREE.PointsMaterial({ color: C.route, size: 4 * DPR, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
   scene.add(new THREE.Points(pGeo, pMat));
 
   // Labels appear and fade by camera height

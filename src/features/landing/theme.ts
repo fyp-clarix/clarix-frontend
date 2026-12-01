@@ -30,6 +30,10 @@ const DARK = {
   glowInk: "#E4E2DC",
   // The multi-agent world's node cores.
   agentCore: "#E4E2DC",
+  // The map world's routes and relief centre. Dark keeps the brand brass; light uses green and red (2026-12-02).
+  route: "#C9A66B",
+  alert: "#C9A66B",
+  glowAlert: "#C9A66B",
 };
 
 // The paper version (2026-12-01): the landing follows the site theme, light by default.
@@ -61,6 +65,10 @@ const LIGHT: typeof DARK = {
   glowSage: "#A8CBB9",
   glowInk: "#A9BDD0",
   agentCore: "#7FA493",
+  // On paper: delivery routes in green, the relief centre that needs help in red (2026-12-02).
+  route: "#2F8A57",
+  alert: "#B5483A",
+  glowAlert: "#EE9A8C",
 };
 
 /** The palette scenes read. startLanding fills it for the current theme before building any scene. */
