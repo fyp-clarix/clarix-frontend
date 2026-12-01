@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { BOR, PEN, samplePoly } from "../lib/geo";
 import { clamp, ease, frameClock, isMobile, pixelRatio, ss } from "../lib/math";
 import { pointer } from "../lib/pointer";
-import { C } from "../theme";
+import { C, glowBlending, isDark } from "../theme";
 import { createLabels, createRenderer, disposeObject, disposeRenderer, glow, points, project, role } from "../three/helpers";
 import type { Scene } from "./types";
 
@@ -45,7 +45,7 @@ export function createHeroScene(hero: HTMLElement): Scene | null {
       uR: { value: uR },
       uSize: { value: 2.2 * DPR },
       uA: { value: new THREE.Color(C.mute) },
-      uB: { value: new THREE.Color(C.brass) },
+      uB: { value: new THREE.Color(C.glowBrass) },
       uOp: { value: 0 },
     },
     vertexShader: `uniform float uTime;uniform vec4 uR[${RIP}];uniform float uSize;varying float vI;
@@ -65,7 +65,7 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
       new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
     );
     ring.rotation.x = -Math.PI / 2;
-    const gl = glow(C.brass, 0.2);
+    const gl = glow(C.glowBrass, isDark() ? 0.2 : 0.26);
     g.add(ring, gl);
     needs.add(g);
     return { g, ring, gl, x, z, next: i * 0.55 };
@@ -81,7 +81,7 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     const g = new THREE.Group();
     g.position.set(Math.cos(a) * AR, 0, Math.sin(a) * AR);
     g.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshBasicMaterial({ color: C.ink })));
-    const h = glow(C.sage, 0.55);
+    const h = glow(C.glowSage, 0.55);
     g.add(h);
     agents.add(g);
     return { g, h, heat: 0 };
@@ -101,7 +101,7 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
   agents.add(new THREE.LineSegments(points(thr), new THREE.LineBasicMaterial({ color: C.mute, transparent: true, opacity: 0.1 })));
   const approval = new THREE.Group();
   approval.position.set(0, 0.75, 0);
-  const apGlow = glow(C.brass, 0.7);
+  const apGlow = glow(C.glowBrass, isDark() ? 0.7 : 0.85);
   approval.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), new THREE.MeshBasicMaterial({ color: C.brass })), apGlow);
   stack.add(approval);
 
@@ -134,13 +134,13 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
   stack.add(spine);
 
   // The pulse and its trail
-  const head = glow(C.ink, 0.5);
+  const head = glow(C.glowInk, 0.5);
   stack.add(head);
   const TR = 14;
   const trPos = new Float32Array(TR * 3);
   const trGeo = new THREE.BufferGeometry();
   trGeo.setAttribute("position", new THREE.BufferAttribute(trPos, 3));
-  const trMat = new THREE.PointsMaterial({ color: C.ink, size: 3 * DPR, sizeAttenuation: false, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+  const trMat = new THREE.PointsMaterial({ color: C.ink, size: 3 * DPR, sizeAttenuation: false, transparent: true, opacity: 0.7, blending: glowBlending(), depthWrite: false });
   stack.add(new THREE.Points(trGeo, trMat));
   const hist: THREE.Vector3[] = [];
   let cyc = { t0: -1e9, need: 0, hop: 0, sealed: false, rotateAt: 0 };

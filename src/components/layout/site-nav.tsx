@@ -30,12 +30,12 @@ const navLink =
 export function SiteNav() {
   const { account, isLoading: sessionLoading } = useAuth();
   const isLoading = useHydrated() ? sessionLoading : true;
-  const pathname = usePathname(); // the landing page is always dark, so its nav is too
+  const pathname = usePathname();
   // Home first: the signed-in home (or the admin console), or the landing page when signed out.
   const pages = [{ href: account ? homeFor(account) : "/", label: "Home" }, ...PAGES];
 
   return (
-    <nav aria-label="Main" className={cn("fixed inset-x-0 top-0 z-60 print:hidden bg-linear-to-b from-background to-transparent pt-[env(safe-area-inset-top,0px)]", pathname === "/" && "dark")}>
+    <nav aria-label="Main" className={cn("fixed inset-x-0 top-0 z-60 print:hidden bg-linear-to-b from-background to-transparent pt-[env(safe-area-inset-top,0px)]")}>
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-2 sm:gap-3 pr-[max(20px,env(safe-area-inset-right,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]">
         <Link
           href={account ? homeFor(account) : "/"}
@@ -61,7 +61,7 @@ export function SiteNav() {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        {pathname !== "/" && <ThemeToggle />}
+        <ThemeToggle />
         {isLoading ? (
           <span className="w-20 h-9" aria-hidden="true" />
         ) : account ? (

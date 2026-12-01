@@ -7,7 +7,7 @@ import { createGlassScene } from "../scenes/glass";
 import { createHeroScene } from "../scenes/hero-stack";
 import { createMapScene } from "../scenes/map";
 import type { Scene, SceneContext } from "../scenes/types";
-import { canvasFonts } from "../theme";
+import { canvasFonts, LANDING_READY, setPalette } from "../theme";
 
 type Factory = (stage: HTMLElement, ctx: SceneContext) => Scene | null;
 type World = {
@@ -35,7 +35,9 @@ const STILL: Record<string, number> = { map: 0.5, agents: 0.8, chain: 0.4, glass
  * transitions. Returns a cleanup that removes everything, so React can stop and restart it
  * (Strict Mode, and Next's Activity keeping a hidden route around).
  */
-export function startLanding(root: HTMLElement, opts: { onAgentsEnter?: () => void } = {}): () => void {
+export function startLanding(root: HTMLElement, opts: { onAgentsEnter?: () => void; dark?: boolean } = {}): () => void {
+  // Every scene reads the palette while it is built and as it renders.
+  setPalette(opts.dark ?? true);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.toggleAttribute("data-rm", reducedMotion);
   const ctx: SceneContext = { fonts: canvasFonts(), reducedMotion, onAgentsEnter: opts.onAgentsEnter };
@@ -124,6 +126,9 @@ export function startLanding(root: HTMLElement, opts: { onAgentsEnter?: () => vo
     };
     raf = requestAnimationFrame(loop);
   }
+  // The splash waits for this before it opens onto the page.
+  document.documentElement.dataset.landingReady = "1";
+  window.dispatchEvent(new Event(LANDING_READY));
 
   return () => {
     fontsCancelled = true;

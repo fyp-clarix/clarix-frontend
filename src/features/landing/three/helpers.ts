@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { pixelRatio } from "../lib/math";
+import { glowBlending } from "../theme";
 
 // The prototype was tuned on three r149, before colour management and physical light units.
 // Turning both back to the old behaviour keeps the palette and lighting identical.
@@ -87,7 +88,7 @@ function haloTexture() {
 /** A soft additive glow sprite. */
 export function glow(color: string, scale: number) {
   const sp = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: haloTexture(), color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
+    new THREE.SpriteMaterial({ map: haloTexture(), color, blending: glowBlending(), transparent: true, depthWrite: false }),
   );
   sp.scale.setScalar(scale);
   return sp;

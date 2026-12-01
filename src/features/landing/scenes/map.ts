@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { BOR, PEN, samplePoly, type LonLat } from "../lib/geo";
 import { clamp, frameClock, isMobile, lerp, mulberry, pixelRatio, ss } from "../lib/math";
-import { C } from "../theme";
+import { C, glowBlending, isDark } from "../theme";
 import { createLabels, createRenderer, disposeObject, disposeRenderer, glow, LIGHT, points, project, role, toggleLater, type Label } from "../three/helpers";
 import type { Scene } from "./types";
 
@@ -21,7 +21,7 @@ export function createMapScene(stage: HTMLElement): Scene | null {
   scene.background = new THREE.Color(C.ground);
   const cam = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.001, 40000);
   cam.up.set(0, 0, 1);
-  scene.add(new THREE.HemisphereLight(0xdfe4e8, 0x14181c, 1.1 * LIGHT));
+  scene.add(new THREE.HemisphereLight(C.sky, C.floor, 1.1 * LIGHT));
   const dl = new THREE.DirectionalLight(0xffffff, 0.6 * LIGHT);
   dl.position.set(-1, -2, 3);
   scene.add(dl);
@@ -66,7 +66,7 @@ export function createMapScene(stage: HTMLElement): Scene | null {
   }
   const roadMat = new THREE.LineBasicMaterial({ color: C.mute, transparent: true, opacity: 0.5 });
   scene.add(new THREE.LineSegments(points(roadPos), roadMat));
-  const asphalt = new THREE.MeshBasicMaterial({ color: "#1B2126", transparent: true });
+  const asphalt = new THREE.MeshBasicMaterial({ color: C.asphalt, transparent: true });
   const rw = 0.022;
   for (let i = -11; i <= 11; i++) {
     const o = roadO[i];
@@ -102,7 +102,7 @@ export function createMapScene(stage: HTMLElement): Scene | null {
   scene.add(new THREE.Mesh(ribbon(river, -2, 2, 0.55, 0.0006), floodMat));
   const riverMat = new THREE.MeshBasicMaterial({ color: C.sage, transparent: true, opacity: 0.55, depthWrite: false });
   scene.add(new THREE.Mesh(ribbon(river, -2, 2, 0.07, 0.0012), riverMat));
-  const bMat = new THREE.MeshLambertMaterial({ color: "#3B454E", transparent: true });
+  const bMat = new THREE.MeshLambertMaterial({ color: C.building, transparent: true });
   const bMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), bMat, 1600);
   let bc = 0;
   const m4 = new THREE.Matrix4();
@@ -134,7 +134,7 @@ export function createMapScene(stage: HTMLElement): Scene | null {
     return new THREE.Vector3(r[0], r[1], 0.002);
   });
   scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rect), brassLine));
-  const sMat = new THREE.MeshLambertMaterial({ color: C.brass, transparent: true, emissive: new THREE.Color(C.brass), emissiveIntensity: 0.35 });
+  const sMat = new THREE.MeshLambertMaterial({ color: C.brass, transparent: true, emissive: new THREE.Color(C.glowBrass), emissiveIntensity: isDark() ? 0.35 : 0.5 });
   ([[-0.02, 0.012, 0.05, 0.026], [0.026, -0.014, 0.034, 0.02]] as const).forEach(([x, y, w, h]) => {
     const r = rot(x + cx0, y + cx0);
     const mm = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, h), sMat);
@@ -142,12 +142,12 @@ export function createMapScene(stage: HTMLElement): Scene | null {
     mm.rotation.z = ang;
     scene.add(mm);
   });
-  const beamMat = new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+  const beamMat = new THREE.MeshBasicMaterial({ color: C.glowBrass, transparent: true, opacity: isDark() ? 0.22 : 0.35, blending: glowBlending(), depthWrite: false });
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.03, 0.6, 16, 1, true), beamMat);
   beam.rotation.x = Math.PI / 2;
   beam.position.set(SC[0], SC[1], 0.3);
   scene.add(beam);
-  const ppsGlow = glow(C.brass, 0.22);
+  const ppsGlow = glow(C.glowBrass, isDark() ? 0.22 : 0.3);
   ppsGlow.position.set(SC[0], SC[1], 0.04);
   scene.add(ppsGlow);
   const pulseMat = new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, depthWrite: false, side: THREE.DoubleSide });
@@ -212,10 +212,10 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
     return gg;
   };
   const boxG = new THREE.BoxGeometry(1, 1, 1);
-  const bodyM = new THREE.MeshLambertMaterial({ color: "#D9D6CE" });
-  const cabM = new THREE.MeshLambertMaterial({ color: "#2B343C" });
+  const bodyM = new THREE.MeshLambertMaterial({ color: C.vehicle });
+  const cabM = new THREE.MeshLambertMaterial({ color: C.cab });
   const lightM = new THREE.MeshBasicMaterial({ color: C.brass });
-  const hullM = new THREE.MeshLambertMaterial({ color: "#9DB3A8" });
+  const hullM = new THREE.MeshLambertMaterial({ color: C.hull });
   const part = (m: THREE.Material, sx: number, sy: number, sz: number, x: number, y: number, z: number) => {
     const o = new THREE.Mesh(boxG, m);
     o.scale.set(sx, sy, sz);
@@ -259,7 +259,7 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
   };
   // Two bridges; road vehicles may only cross the river on these
   const BRX = [-4, 5].map((i) => roadO[i]);
-  const deckM = new THREE.MeshLambertMaterial({ color: "#4A545D", transparent: true });
+  const deckM = new THREE.MeshLambertMaterial({ color: C.deck, transparent: true });
   const railM = new THREE.MeshBasicMaterial({ color: C.mute, transparent: true });
   const pierM = new THREE.MeshLambertMaterial({ color: C.brass, transparent: true });
   BRX.forEach((bx) => {
@@ -437,7 +437,7 @@ void main(){if(vD<uHead)discard;float dash=step(.42,fract((vD-uTime*.00016)*55.)
     deckM.opacity = sv;
     railM.opacity = sv;
     pierM.opacity = sv;
-    beamMat.opacity = 0.22 * (1 - ss(4, 20, H));
+    beamMat.opacity = (isDark() ? 0.22 : 0.35) * (1 - ss(4, 20, H));
     const ph = (t / 1700) % 1;
     pulse.scale.setScalar(0.04 + ph * 0.25);
     pulseMat.opacity = (1 - ph) * 0.9 * sv;

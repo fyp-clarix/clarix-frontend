@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { PEN, samplePoly } from "../lib/geo";
 import { clamp, frameClock, isMobile, lerp, mulberry, pixelRatio, ss } from "../lib/math";
 import { pointer } from "../lib/pointer";
-import { C } from "../theme";
+import { C, glowBlending, isDark } from "../theme";
 import { createLabels, createRenderer, disposeObject, disposeRenderer, glow, points, project, role, toggleLater, type Label } from "../three/helpers";
 import type { Scene, SceneContext } from "./types";
 
@@ -40,7 +40,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     const g = new THREE.Group();
     g.position.copy(p);
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), new THREE.MeshBasicMaterial({ color: C.ink, transparent: true }));
-    const halo = glow(C.sage, 1.0);
+    const halo = glow(C.glowSage, 1.0);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.32, 48), new THREE.MeshBasicMaterial({ color: C.sage, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     g.add(core, halo, ring);
     scene.add(g);
@@ -52,7 +52,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     const base = NODES[0].p.clone().lerp(NODES[4].p, rnd());
     amb.push(base.add(new THREE.Vector3((rnd() - 0.5) * 9, (rnd() - 0.5) * 6, (rnd() - 0.5) * 9)));
   }
-  const ambMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 8), new THREE.MeshBasicMaterial({ color: C.mute, transparent: true, opacity: 0.6 }), amb.length);
+  const ambMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 8), new THREE.MeshBasicMaterial({ color: isDark() ? C.mute : C.glowInk, transparent: true, opacity: isDark() ? 0.6 : 0.75 }), amb.length);
   amb.forEach((a, i) => ambMesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(a.x, a.y, a.z)));
   scene.add(ambMesh);
   const ae: number[] = [];
@@ -71,13 +71,13 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     scene.add(l);
     return { c, l };
   });
-  const tipG = glow(C.ink, 0.9);
+  const tipG = glow(C.glowInk, 0.9);
   scene.add(tipG);
   const FP = mob ? 6 : 10;
   const fPos = new Float32Array(4 * FP * 3);
   const fGeo = new THREE.BufferGeometry();
   fGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
-  scene.add(new THREE.Points(fGeo, new THREE.PointsMaterial({ color: C.sage, size: 3 * DPR, sizeAttenuation: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  scene.add(new THREE.Points(fGeo, new THREE.PointsMaterial({ color: C.glowSage, size: (isDark() ? 3 : 4) * DPR, sizeAttenuation: false, transparent: true, blending: glowBlending(), depthWrite: false })));
 
   // The event: rain over a radar of Kelantan, then a request drops into the intake agent
   const N0 = NODES[0].p;
@@ -105,11 +105,11 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     m.rotation.x = -Math.PI / 2;
     radar.add(m);
   });
-  const sweepMat = new THREE.MeshBasicMaterial({ color: C.sage, transparent: true, opacity: 0.18, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+  const sweepMat = new THREE.MeshBasicMaterial({ color: C.sage, transparent: true, opacity: 0.18, side: THREE.DoubleSide, blending: glowBlending(), depthWrite: false });
   const sweep = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48, 0, 0.6), sweepMat);
   sweep.rotation.x = -Math.PI / 2;
   radar.add(sweep);
-  const packet = glow(C.brass, 0.8);
+  const packet = glow(C.glowBrass, 0.8);
   scene.add(packet);
   const evEl = role(stage, "event");
   const reqEl = role(stage, "req");
@@ -174,7 +174,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
       }
     });
     rr(52, 460, 230, 86, 6);
-    g.fillStyle = status === "draft" ? C.line : pressed ? "#a8895a" : C.brass;
+    g.fillStyle = status === "draft" ? C.line : pressed ? C.brassPressed : C.brass;
     g.fill();
     g.font = `800 40px ${F.display}`;
     g.fillStyle = C.ground;

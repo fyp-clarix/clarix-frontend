@@ -2,12 +2,15 @@
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { homeFor } from "@/features/auth/hooks/use-signed-in-redirect";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./landing.module.css";
 import { MagneticLink } from "./magnetic-link";
 import { SplitFlap } from "@/components/display/split-flap";
+import { SplashScreen } from "@/components/layout/splash-screen";
 import { useWorldLoop } from "../hooks/use-world-loop";
 import { World } from "./world";
 
@@ -29,13 +32,20 @@ export function LandingPage() {
   useEffect(() => {
     if (account) router.replace(homeFor(account));
   }, [account, router]);
+  // The hero's own intro (headline rise, call-to-action ping) holds until the splash starts to open.
+  const [introWait, setIntroWait] = useState(true);
+  const openIntro = useCallback(() => setIntroWait(false), []);
   const onAgentsEnter = useCallback(() => setEventTitle("BANJIR PANTAI TIMUR"), []);
-  useWorldLoop(rootRef, onAgentsEnter);
+  // The worlds follow the site theme (light by default since 2026-12-01); null until the theme is known in the browser.
+  const { resolvedTheme } = useTheme();
+  const hydrated = useHydrated();
+  useWorldLoop(rootRef, onAgentsEnter, hydrated && resolvedTheme ? resolvedTheme === "dark" : null);
 
   const signedOut = !account;
 
   return (
-    <div ref={rootRef} className={`dark ${styles.root}`}>
+    <div ref={rootRef} className={styles.root} data-intro={introWait ? "wait" : undefined}>
+      <SplashScreen onOpen={openIntro} />
       <div className={styles.grain} aria-hidden="true" />
 
       <main>

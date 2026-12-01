@@ -1,5 +1,7 @@
+import * as THREE from "three";
+
 // Monsoon Slate colours for code that draws on canvas or WebGL. Keep in sync with globals.css and landing.module.css.
-export const C = {
+const DARK = {
   ground: "#14181C",
   deep: "#101417",
   panel: "#1E252B",
@@ -8,11 +10,71 @@ export const C = {
   ink: "#E4E2DC",
   mute: "#8A9399",
   brass: "#C9A66B",
+  brassPressed: "#A8895A",
   sage: "#7F9A8E",
   warn: "#B86B5E",
   steel: "#7C93A8",
   clay: "#B58A6B",
-} as const;
+  // The map world's surfaces and the scenes' sky and ground light.
+  asphalt: "#1B2126",
+  building: "#3B454E",
+  deck: "#4A545D",
+  vehicle: "#D9D6CE",
+  cab: "#2B343C",
+  hull: "#9DB3A8",
+  sky: "#DFE4E8",
+  floor: "#14181C",
+  // Halos and flying particles. On the dark ground they are the accent itself.
+  glowBrass: "#C9A66B",
+  glowSage: "#7F9A8E",
+  glowInk: "#E4E2DC",
+};
+
+// The paper version (2026-12-01): the landing follows the site theme, light by default.
+const LIGHT: typeof DARK = {
+  ground: "#F2EFE8",
+  deep: "#E9E5DC",
+  panel: "#FBFAF6",
+  panel2: "#E6E2D8",
+  line: "#D6D1C5",
+  ink: "#1A2026",
+  mute: "#566169",
+  brass: "#7E5F2A",
+  brassPressed: "#5E461F",
+  sage: "#4A6A5C",
+  warn: "#9A4638",
+  steel: "#4F667B",
+  clay: "#8A5E3F",
+  asphalt: "#DAD5CA",
+  building: "#C4BDAE",
+  deck: "#B8B1A3",
+  vehicle: "#FBFAF6",
+  cab: "#566169",
+  hull: "#4A6A5C",
+  sky: "#FFFFFF",
+  floor: "#B8B1A3",
+  // On paper a deep accent halo reads as a smudge: halos use luminous tints instead.
+  glowBrass: "#E9B65C",
+  glowSage: "#62B897",
+  glowInk: "#6E97BF",
+};
+
+/** The palette scenes read. startLanding fills it for the current theme before building any scene. */
+export const C: typeof DARK = { ...DARK };
+let dark = true;
+
+export function setPalette(isDark: boolean) {
+  dark = isDark;
+  Object.assign(C, isDark ? DARK : LIGHT);
+}
+
+/** Glows add light on the dark ground; on paper additive light vanishes, so they blend normally there. */
+export const isDark = () => dark;
+
+/** Fired on window once the landing worlds are built; the splash opens after it. */
+export const LANDING_READY = "clarix:landing-ready";
+
+export const glowBlending = (): THREE.Blending => (dark ? THREE.AdditiveBlending : THREE.NormalBlending);
 
 export type CanvasFonts = { display: string; stencil: string; sans: string; mono: string };
 

@@ -21,7 +21,7 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
   scene.background = new THREE.Color(C.deep);
   scene.fog = new THREE.Fog(C.deep, 9, mob ? 30 : 38);
   const cam = new THREE.PerspectiveCamera(mob ? 55 : 40, window.innerWidth / window.innerHeight, 0.1, 200);
-  scene.add(new THREE.HemisphereLight(0xdfe4e8, 0x101417, 0.9 * LIGHT));
+  scene.add(new THREE.HemisphereLight(C.sky, C.floor, 0.9 * LIGHT));
   const dl = new THREE.DirectionalLight(0xffffff, 0.7 * LIGHT);
   dl.position.set(3, 4, 5);
   scene.add(dl);

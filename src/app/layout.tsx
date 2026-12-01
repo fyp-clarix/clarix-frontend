@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { splashScript } from "@/components/layout/splash-screen";
 import { SiteNav } from "@/components/layout/site-nav";
 
 // Monsoon Slate type: Plex for body and data, Big Shoulders for headlines and the wordmark.
@@ -44,6 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning // next-themes sets the theme class before React hydrates
       className={`${plexSans.variable} ${plexMono.variable} ${bigShoulders.variable} ${bigShouldersStencil.variable} h-full antialiased`}
     >
+      <head>
+        {/* Before the first paint: hide the landing splash if it was already shown this session. */}
+        <script dangerouslySetInnerHTML={{ __html: splashScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Providers>
           {/* SiteNav reads the path, which is only known at request time on dynamic routes */}
