@@ -20,6 +20,7 @@ import { displayUnit, fmtCount,
   share,
 } from "../lib/numbers";
 import { useOrganizationProfile } from "../queries";
+import { OrganizationActivity } from "./organization-activity";
 import {
   BarRows,
   EvidenceNote,
@@ -100,6 +101,14 @@ function Body({ profile }: { profile: OrganizationProfile }) {
       />
 
       <KpiRow min="11rem">
+        {/* The wallet's balance is public on Sepolia anyway, so it leads the figures. */}
+        <Kpi
+          label="Wallet balance"
+          value={held === null ? "—" : fmtUsdc(held)}
+          unit={TOKEN_SYMBOL}
+          hint={held === null ? "can't read Sepolia right now" : `${fmtUsdc(funds.donationsReceived)} received · ${fmtUsdc(funds.cashedOut)} cashed out`}
+          tone="primary"
+        />
         <Kpi label="Events led" value={fmtCount(totals.eventsLed)} />
         <Kpi label="Events joined" value={fmtCount(totals.eventsJoined)} />
         <Kpi
@@ -200,6 +209,8 @@ function Body({ profile }: { profile: OrganizationProfile }) {
           </EvidenceNote>
         </Panel>
       </div>
+
+      <OrganizationActivity orgId={org.id} />
 
       <section className="grid gap-3">
         <h2 className="font-heading text-[1.75rem] leading-none font-extrabold uppercase">

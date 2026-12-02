@@ -1,5 +1,5 @@
-import { queryKeys, reportApi } from "@/lib/api";
-import { useQuery } from "@tanstack/react-query";
+import { lookupApi, queryKeys, reportApi, requestApi, type LeaderboardParams, type ListPublicLedgerParams } from "@/lib/api";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 // Reports are snapshots calculated when opened (public ones cached a minute on the server). A 403 or 404 is final.
 const once = {
@@ -63,4 +63,30 @@ export const useInventoryReport = (orgId: string) =>
     queryKey: queryKeys.report.inventory(orgId),
     queryFn: () => reportApi.getInventoryReport(orgId),
     ...once,
+  });
+
+/** The leaderboard; the previous board stays shown (dimmed) while a filter change loads. */
+export const useLeaderboard = (params: LeaderboardParams, signedIn: boolean) =>
+  useQuery({
+    queryKey: queryKeys.report.leaderboard(params, signedIn),
+    queryFn: () => reportApi.getLeaderboard(params, signedIn),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+
+/** Filter options: categories (seeded, never change) and the public events, on the same keys as their own pages. */
+export const useLeaderboardCategories = () =>
+  useQuery({ queryKey: queryKeys.lookup.categories(), queryFn: lookupApi.listCategories, staleTime: Infinity, select: (d) => d.items });
+
+export const useLeaderboardEvents = () => {
+  const params = { pageSize: 100 };
+  return useQuery({ queryKey: queryKeys.request.publicEvents(params), queryFn: () => requestApi.listPublicEvents(params), select: (d) => d.items });
+};
+
+/** An organization's public records for its profile, on the Transparency page's ledger key. */
+export const useOrganizationActivity = (params: ListPublicLedgerParams) =>
+  useQuery({
+    queryKey: queryKeys.transparency.ledger(params),
+    queryFn: () => reportApi.listPublicLedger(params),
+    placeholderData: keepPreviousData,
   });

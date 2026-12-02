@@ -1,12 +1,13 @@
 import { api } from "../../client";
 import { unwrap } from "../../errors";
-import type { ContributionReport, EventReport, InventoryReport, ListPublicLedgerParams, OrganizationProfile, PublicEventReport, PublicLedger, WalletStatement } from "./types";
+import type { Leaderboard, LeaderboardParams, ContributionReport, EventReport, InventoryReport, ListPublicLedgerParams, OrganizationProfile, PublicEventReport, PublicLedger, WalletStatement } from "./types";
 
 // ReportModule (S8): the public ledger and reports (signed out, cached for a minute) and the members-only reports.
 
 // Accepted stock assignments, completed missions and confirmed donations from the activity log, newest first.
-export async function listPublicLedger({ action, page = 1, pageSize = 20 }: ListPublicLedgerParams = {}): Promise<PublicLedger> {
-  return unwrap(await api.GET("/api/v1/public/ledger", { params: { query: { action, limit: pageSize, offset: (page - 1) * pageSize } } }));
+// With organizationId, only that organization's records (its stock accepted, its missions, donations to its wallet).
+export async function listPublicLedger({ action, organizationId, page = 1, pageSize = 20 }: ListPublicLedgerParams = {}): Promise<PublicLedger> {
+  return unwrap(await api.GET("/api/v1/public/ledger", { params: { query: { action, organizationId, limit: pageSize, offset: (page - 1) * pageSize } } }));
 }
 
 // R1. The organization route is for the lead's ORG_ADMIN and LEAD_COORDINATOR; the admin route for the system admin.
@@ -43,4 +44,13 @@ export async function getPublicEventReport(eventId: string): Promise<PublicEvent
 
 export async function getOrganizationProfile(orgId: string): Promise<OrganizationProfile> {
   return unwrap(await api.GET("/api/v1/public/organizations/{orgId}/profile", { params: { path: { orgId } } }));
+}
+
+/**
+ * Organizations and people ranked by completed contributions. Signed in, people's pictures are included; signed out
+ * the public route leaves them out (profile pictures never go on public pages).
+ */
+export async function getLeaderboard(params: LeaderboardParams, signedIn: boolean): Promise<Leaderboard> {
+  const query = { params: { query: params } };
+  return unwrap(signedIn ? await api.GET("/api/v1/leaderboard", query) : await api.GET("/api/v1/public/leaderboard", query));
 }

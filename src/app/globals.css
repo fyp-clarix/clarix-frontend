@@ -207,6 +207,22 @@
   }
 }
 
+/* Leaderboard: plinths rise into place, the winner's crown bobs. */
+@keyframes podium-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes crown-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+
 @keyframes portion-breathe {
   0%, 100% { opacity: 0.35; box-shadow: 0 0 0 0 transparent; }
   50% { opacity: 1; box-shadow: 0 0 14px 3px color-mix(in oklab, var(--primary) 55%, transparent); }

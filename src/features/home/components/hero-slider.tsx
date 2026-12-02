@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgLink } from "@/components/display/org-link";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { EventCover } from "@/components/display/event-cover";
@@ -133,8 +134,10 @@ export function HeroSlider({ data, isLoading, isError, onRetry }: HeroSliderProp
               <h2 className="font-heading text-5xl leading-[0.92] font-extrabold text-balance uppercase sm:text-6xl">{event.title}</h2>
               {event.leadOrganization && (
                 <p className="flex items-center gap-2 text-sm text-white/80">
-                  <EntityAvatar url={event.leadOrganization.logoUrl} id={event.leadOrganization.id} name={event.leadOrganization.name} size={22} kind="organization" />
-                  Led by {event.leadOrganization.name}
+                  <OrgLink id={event.leadOrganization.id}>
+                    <EntityAvatar url={event.leadOrganization.logoUrl} id={event.leadOrganization.id} name={event.leadOrganization.name} size={22} kind="organization" />
+                    Led by {event.leadOrganization.name}
+                  </OrgLink>
                 </p>
               )}
               {event.description && <p className="line-clamp-2 max-w-[46ch] text-sm text-white/80 max-sm:hidden">{event.description}</p>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgLink } from "@/components/display/org-link";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { StatusLabel } from "@/features/event/components/status-label";
 import { EVENT_STATUS } from "@/features/event/constants";
@@ -372,14 +373,16 @@ function Body({
                     <td className={cn(tableCell, i > 0 && "border-t-0")}>
                       {i === 0 && (
                         <span className="inline-flex items-center gap-2 font-semibold">
-                          <EntityAvatar
-                            url={o.organization.logoUrl}
-                            id={o.organization.id}
-                            name={o.organization.name}
-                            size={20}
-                            kind="organization"
-                          />
-                          {o.organization.name}
+                          <OrgLink id={o.organization.id}>
+                            <EntityAvatar
+                              url={o.organization.logoUrl}
+                              id={o.organization.id}
+                              name={o.organization.name}
+                              size={20}
+                              kind="organization"
+                            />
+                            {o.organization.name}
+                          </OrgLink>
                           {o.role === "LEAD" && (
                             <span className="rounded-full border border-primary/60 px-1.5 text-[10.5px] font-normal text-primary">
                               Lead

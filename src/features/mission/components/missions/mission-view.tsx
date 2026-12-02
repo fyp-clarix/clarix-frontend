@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgLink } from "@/components/display/org-link";
 import { CategoryChip } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { BackLink } from "@/components/layout/back-link";
@@ -118,8 +119,10 @@ function MissionContent() {
           <RequestProgress mission={mission} />
           <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2">
             <Fact title="Contributor">
-              <EntityAvatar url={mission.contributor.logoUrl} id={mission.contributor.id} name={mission.contributor.name} size={26} kind="organization" />
-              <span className="min-w-0">{mission.contributor.name}</span>
+              <OrgLink id={mission.contributor.id}>
+                <EntityAvatar url={mission.contributor.logoUrl} id={mission.contributor.id} name={mission.contributor.name} size={26} kind="organization" />
+                <span className="min-w-0">{mission.contributor.name}</span>
+              </OrgLink>
             </Fact>
             <Fact title="Item">
               <CategoryChip code={mission.item.category.code} size="sm" />

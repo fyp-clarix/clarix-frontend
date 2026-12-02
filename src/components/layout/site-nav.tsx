@@ -9,16 +9,12 @@ import { NotificationBell } from "@/features/notification/components/notificatio
 import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 import { MenuIcon } from "lucide-react";
+import { SITE_PAGES } from "./site-pages";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// The public pages, as links on wider screens and in a menu on phones.
-const PAGES = [
-  { href: "/events", label: "Events" },
-  { href: "/appeals", label: "Appeals" },
-  { href: "/organizations", label: "Organizations" },
-  { href: "/transparency", label: "Transparency" },
-];
+// The public pages (shared with the footer), as links on wider screens and in a menu on phones.
+const PAGES = SITE_PAGES;
 
 // Sign-in and registration pages are already the destination of the nav's link
 const AUTH_PATHS = new Set(["/login", "/register"]);

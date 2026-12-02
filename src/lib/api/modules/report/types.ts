@@ -8,7 +8,7 @@ export type PublicLedger = Json<Ledger["responses"][200]>;
 export type PublicLedgerItem = PublicLedger["items"][number];
 export type PublicLedgerAction = PublicLedgerItem["action"];
 
-export type ListPublicLedgerParams = { action?: PublicLedgerAction; page?: number; pageSize?: number };
+export type ListPublicLedgerParams = { action?: PublicLedgerAction; organizationId?: string; page?: number; pageSize?: number };
 
 type EventReportOp = paths["/api/v1/organizations/{orgId}/events/{eventId}/report"]["get"];
 type ContributionOp = paths["/api/v1/organizations/{orgId}/reports/contribution"]["get"];
@@ -36,3 +36,10 @@ export type PublicEventReport = Json<PublicEventReportOp["responses"][200]>;
 export type OrganizationProfile = Json<OrganizationProfileOp["responses"][200]>;
 /** A count of members, or "FEWER_THAN_3" when the group is small enough to identify someone. */
 export type SmallCount = PublicEventReport["money"]["toMembers"]["recipients"];
+
+// The contribution leaderboard (completed contributions only).
+type LeaderboardOp = paths["/api/v1/public/leaderboard"]["get"];
+export type Leaderboard = Json<LeaderboardOp["responses"][200]>;
+export type LeaderboardEntry = Leaderboard["items"][number];
+export type LeaderboardContribution = LeaderboardEntry["recent"][number];
+export type LeaderboardParams = NonNullable<LeaderboardOp["parameters"]["query"]>;

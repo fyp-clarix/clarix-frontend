@@ -2,17 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SITE_PAGES } from "./site-pages";
 
 // The same pinned contract the Transparency check reads (public, not a secret).
 const CONTRACT = process.env.NEXT_PUBLIC_ANCHOR_CONTRACT || "0xCB042b9Ef8C4A9b3DdF49EC6F825462FDD8f6bd0";
 const GITHUB = "https://github.com/sirius-04";
 
-const EXPLORE = [
-  { href: "/events", label: "Events" },
-  { href: "/appeals", label: "Appeals" },
-  { href: "/organizations", label: "Organizations" },
-  { href: "/transparency", label: "Transparency" },
-];
+// The same pages as the top nav, from the one shared list.
+const EXPLORE = SITE_PAGES;
 
 const heading = "font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase";
 const link = "w-fit text-sm text-foreground no-underline underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";

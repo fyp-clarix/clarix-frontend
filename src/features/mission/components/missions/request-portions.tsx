@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgLink } from "@/components/display/org-link";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Button } from "@/components/ui/button";
 import { StatusLabel } from "@/features/event/components/status-label";
@@ -33,7 +34,9 @@ export function RequestPortions({ requestId, itemId }: { requestId: string; item
           <li key={m.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 py-2 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
             <EntityAvatar url={m.contributor.logoUrl} id={m.contributor.id} name={m.contributor.name} size={26} kind="organization" />
             <span className="grid min-w-0 gap-0.5">
-              <span className="truncate text-sm font-medium text-foreground">{m.contributor.name}</span>
+              <OrgLink id={m.contributor.id} className="truncate text-sm font-medium text-foreground">
+                {m.contributor.name}
+              </OrgLink>
               <span className="inline-flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 {m.completion ? (
                   <>

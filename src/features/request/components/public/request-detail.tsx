@@ -1,5 +1,6 @@
 "use client";
 
+import { OrgLink } from "@/components/display/org-link";
 import { CategoryChip, lookFor } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { StatusLabel } from "@/features/event/components/status-label";
@@ -66,10 +67,16 @@ export function RequestDetail({ request, eventStatus, kind = "Request", actions,
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4 border-b border-border bg-muted p-6 lg:border-r lg:border-b-0 lg:p-8">
         <div className="flex items-center justify-between gap-2">
           <span className={cn(label, "flex min-w-0 items-center gap-2")}>
-            {org && <EntityAvatar url={org.logoUrl} id={org.id} name={org.name} size={20} kind="organization" />}
-            <span className="truncate">
-              {kind} · {org ? org.name : "Member request"}
-            </span>
+            {org ? (
+              <OrgLink id={org.id} className="min-w-0">
+                <EntityAvatar url={org.logoUrl} id={org.id} name={org.name} size={20} kind="organization" />
+                <span className="truncate">
+                  {kind} · {org.name}
+                </span>
+              </OrgLink>
+            ) : (
+              <span className="truncate">{kind} · Member request</span>
+            )}
           </span>
           <StatusLabel status={REQUEST_STATUS[request.status]} />
         </div>

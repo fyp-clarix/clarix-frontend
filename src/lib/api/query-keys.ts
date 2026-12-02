@@ -117,6 +117,7 @@ export const queryKeys = {
     statement: (orgId: string | null) => [...queryKeys.report.all, "statement", orgId ?? "mine"] as const,
     publicEvent: (eventId: string) => [...queryKeys.report.all, "public-event", eventId] as const,
     organization: (orgId: string) => [...queryKeys.report.all, "organization", orgId] as const,
+    leaderboard: (params: object, signedIn: boolean) => [...queryKeys.report.all, "leaderboard", signedIn ? "member" : "public", params] as const,
   },
   // The signed-in account's notifications (S8); live pushes keep them current.
   notification: {

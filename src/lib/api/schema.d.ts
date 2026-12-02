@@ -1476,6 +1476,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicLeaderboardController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LeaderboardController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recommendations": {
         parameters: {
             query?: never;
@@ -10038,6 +10070,8 @@ export interface operations {
                 limit?: number;
                 offset?: number;
                 action?: "ASSIGNMENT_ACCEPTED" | "MISSION_COMPLETED" | "DONATION_CONFIRMED";
+                /** @description Only this organization's records: stock it accepted, missions it completed, donations to its wallet */
+                organizationId?: string;
             };
             header?: never;
             path?: never;
@@ -10099,6 +10133,184 @@ export interface operations {
                         total: number;
                         limit: number;
                         offset: number;
+                    };
+                };
+            };
+        };
+    };
+    PublicLeaderboardController_list_v1: {
+        parameters: {
+            query?: {
+                scope?: "all" | "organizations" | "people";
+                kind?: "all" | "deliveries" | "volunteering" | "donations";
+                /** @description A resource category code */
+                category?: string;
+                eventId?: string;
+                period?: "all" | "year" | "30d" | "7d";
+                sort?: "points" | "missions" | "donated";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ranked, best first; people's pictures are left out */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        points: {
+                            delivery: number;
+                            volunteer: number;
+                            perUsdc: number;
+                        };
+                        /** @description Everyone with a contribution under these filters, before the limit */
+                        participants: number;
+                        totals: {
+                            points: number;
+                            deliveries: number;
+                            volunteerMissions: number;
+                            donated: string;
+                        };
+                        items: {
+                            /** @description Shared by ties (1, 2, 2, 4) */
+                            rank: number;
+                            /** @enum {string} */
+                            kind: "ORGANIZATION" | "PERSON";
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @description An organization's logo; a person's picture only on the signed-in route */
+                            pictureUrl: string | null;
+                            points: number;
+                            deliveries: number;
+                            volunteerMissions: number;
+                            /**
+                             * @description Confirmed donations, TRNSK (USDC on screen)
+                             * @example 25.5
+                             */
+                            donated: string;
+                            contributions: number;
+                            /** @description Most contributed first */
+                            categories: {
+                                code: string;
+                                name: string;
+                                count: number;
+                            }[];
+                            /** @description Up to five, newest first */
+                            recent: {
+                                /** @enum {string} */
+                                type: "DELIVERY" | "VOLUNTEER" | "DONATION";
+                                itemDescription: string;
+                                requestTitle: string;
+                                eventTitle: string | null;
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                /** @description Donations only: the TRNSK amount, shown as USDC */
+                                tokenAmount: string | null;
+                                /** Format: date-time */
+                                at: string;
+                            }[];
+                            /** Format: date-time */
+                            lastAt: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    LeaderboardController_list_v1: {
+        parameters: {
+            query?: {
+                scope?: "all" | "organizations" | "people";
+                kind?: "all" | "deliveries" | "volunteering" | "donations";
+                /** @description A resource category code */
+                category?: string;
+                eventId?: string;
+                period?: "all" | "year" | "30d" | "7d";
+                sort?: "points" | "missions" | "donated";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ranked, best first, with people's pictures */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        asOf: string;
+                        points: {
+                            delivery: number;
+                            volunteer: number;
+                            perUsdc: number;
+                        };
+                        /** @description Everyone with a contribution under these filters, before the limit */
+                        participants: number;
+                        totals: {
+                            points: number;
+                            deliveries: number;
+                            volunteerMissions: number;
+                            donated: string;
+                        };
+                        items: {
+                            /** @description Shared by ties (1, 2, 2, 4) */
+                            rank: number;
+                            /** @enum {string} */
+                            kind: "ORGANIZATION" | "PERSON";
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @description An organization's logo; a person's picture only on the signed-in route */
+                            pictureUrl: string | null;
+                            points: number;
+                            deliveries: number;
+                            volunteerMissions: number;
+                            /**
+                             * @description Confirmed donations, TRNSK (USDC on screen)
+                             * @example 25.5
+                             */
+                            donated: string;
+                            contributions: number;
+                            /** @description Most contributed first */
+                            categories: {
+                                code: string;
+                                name: string;
+                                count: number;
+                            }[];
+                            /** @description Up to five, newest first */
+                            recent: {
+                                /** @enum {string} */
+                                type: "DELIVERY" | "VOLUNTEER" | "DONATION";
+                                itemDescription: string;
+                                requestTitle: string;
+                                eventTitle: string | null;
+                                category: {
+                                    code: string;
+                                    name: string;
+                                };
+                                /** @description Donations only: the TRNSK amount, shown as USDC */
+                                tokenAmount: string | null;
+                                /** Format: date-time */
+                                at: string;
+                            }[];
+                            /** Format: date-time */
+                            lastAt: string;
+                        }[];
                     };
                 };
             };
