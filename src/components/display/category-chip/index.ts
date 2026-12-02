@@ -1,1 +1,1 @@
-export { CategoryChip, categoryColor, lookFor } from "./category-chip";
+export { CategoryChip, CategoryFilterPill, categoryColor, lookFor } from "./category-chip";

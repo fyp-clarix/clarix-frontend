@@ -107,6 +107,8 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
       ref={boxRef}
       // The dark class gives this panel the dark-theme tokens in both themes.
       className="dark relative h-[34rem] overflow-hidden rounded-sm border border-border bg-[radial-gradient(120%_90%_at_82%_50%,#111820,#0a0e11_70%)] text-foreground sm:h-[31rem]"
+      // Wide screens: grow with the organizations so each keeps about 44px of its own (the resize observer relayouts).
+      style={compact ? undefined : { height: Math.max(496, 128 + nodes.filter((n) => n.tier === 1).length * 44) }}
       onPointerMove={(event) => {
         const node = point(event);
         if ((node?.id ?? null) !== (tip?.id ?? null)) show(node);
@@ -136,13 +138,16 @@ export function FlowView({ entries, onPick }: { entries: LedgerEntry[]; onPick: 
             className={cn(
               "pointer-events-none absolute text-xs leading-tight whitespace-nowrap transition-opacity [text-shadow:0_1px_8px_#000]",
               dim(n.id) && "opacity-30",
-              compact || n.tier === 1 ? "-translate-x-1/2 -translate-y-[calc(100%+12px)] text-center" : "-translate-y-1/2",
-              !compact && n.tier === 0 && "text-right",
+              // Phones: a short tag above each dot. Wide: beside its own dot, vertically centred on it, so a name never
+              // drifts toward the next dot.
+              compact ? "-translate-x-1/2 -translate-y-[calc(100%+12px)] text-center" : "-translate-y-1/2",
+              !compact && n.tier === 1 && "rounded-sm bg-[#0a0e11]/70 px-1.5 py-0.5",
+              !compact && n.tier < 2 && "text-right",
             )}
             style={
-              compact || n.tier === 1
+              compact
                 ? { left: n.x, top: n.y }
-                : n.tier === 0
+                : n.tier === 0 || n.tier === 1
                   ? { right: `calc(100% - ${n.x - 14}px)`, top: n.y }
                   : { left: n.x + 14, top: n.y }
             }

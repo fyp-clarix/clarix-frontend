@@ -21,7 +21,7 @@ const SHOWN = 3;
  * Dashboard: the three most pressing pending suggestions, each one line with its kind's icon and its priority's
  * colour. A row opens the full card (reasoning and decision) in a window; "View all" goes to the Suggestions page.
  */
-export function SuggestionsPreview({ orgId, now }: { orgId: string; now: number }) {
+export function SuggestionsPreview({ orgId, now, viewAllHref, title = "Suggestions" }: { orgId?: string; now: number; viewAllHref?: string; title?: string }) {
   useSuggestionRefresh();
   const list = useRecommendations({ status: "PENDING", pageSize: 50 });
   const [open, setOpen] = useState<Recommendation | null>(null);
@@ -37,10 +37,10 @@ export function SuggestionsPreview({ orgId, now }: { orgId: string; now: number 
       <div className="flex items-center justify-between gap-3">
         <h2 id="dash-suggestions" className="flex items-center gap-2 font-heading text-xl leading-none font-extrabold uppercase">
           <LightbulbIcon className="size-4.5 text-primary" aria-hidden="true" />
-          Suggestions
+          {title}
           {total > 0 && <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground tabular-nums">{total}</span>}
         </h2>
-        <Link href={`/organizations/${orgId}/workspace/suggestions`} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary underline-offset-2 hover:underline">
+        <Link href={viewAllHref ?? `/organizations/${orgId}/workspace/suggestions`} className="inline-flex items-center gap-1 text-[13px] font-medium text-primary underline-offset-2 hover:underline">
           View all <ArrowRightIcon className="size-3.5" aria-hidden="true" />
         </Link>
       </div>

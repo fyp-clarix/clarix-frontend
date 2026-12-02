@@ -16,9 +16,8 @@ import {
   useDashboardRequests,
   useDashboardWallet,
 } from "../../queries/dashboard";
+import { NeedsYou, StatTile, type NeedsYouItem } from "@/components/display/dashboard";
 import { EventsPreview } from "./events-preview";
-import { NeedsYou, type NeedsYouItem } from "./needs-you";
-import { StatTile } from "./stat-tile";
 
 const ROLE: Record<string, string> = { ORG_ADMIN: "Org admin", LEAD_COORDINATOR: "Lead coordinator", COORDINATOR: "Coordinator", STAFF: "Staff" };
 const today = new Intl.DateTimeFormat("en-MY", { weekday: "long", day: "numeric", month: "long" });

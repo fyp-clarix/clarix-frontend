@@ -16,17 +16,19 @@ export type NeedsYouItem = {
 };
 
 /**
- * What waits on the organization right now, most pressing first; a quiet all-clear when nothing does. With `matchRow`,
+ * What waits on the viewer right now, most pressing first; a quiet all-clear when nothing does. With `matchRow`,
  * on wide screens the list takes the height of the panel beside it and scrolls inside when it has more.
  */
 export function NeedsYou({
   items,
   loading,
   matchRow = false,
+  allClear = "All clear. Nothing waits on your organization.",
 }: {
   items: NeedsYouItem[];
   loading: boolean;
   matchRow?: boolean;
+  allClear?: string;
 }) {
   return (
     <section
@@ -55,7 +57,7 @@ export function NeedsYou({
               className="size-4 text-[#5f8a76]"
               aria-hidden="true"
             />
-            All clear. Nothing waits on your organization.
+            {allClear}
           </p>
         ) : (
           <ul className="-mr-2 grid min-h-0 flex-1 content-start divide-y divide-border overflow-y-auto overscroll-contain pr-2">

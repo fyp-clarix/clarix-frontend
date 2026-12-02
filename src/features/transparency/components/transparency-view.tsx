@@ -1,5 +1,6 @@
 "use client";
 
+import { Pager } from "@/components/table/pager";
 import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { checkLine, LedgerList } from "./ledger-list";
 type View = "flow" | "ledger";
 type Kind = "all" | "money" | "aid";
 
-const LEDGER_ROWS = 25;
+const LEDGER_ROWS = 10;
 const sectionTitle = "font-heading text-3xl leading-none font-extrabold text-foreground uppercase";
 const sectionLabel = "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 const count = new Intl.NumberFormat("en-MY");
@@ -149,6 +150,7 @@ export function TransparencyView() {
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const known = useRef<Set<string> | null>(null);
   const [checking, setChecking] = useState<CheckSubject | null>(null);
+  const [ledgerPage, setLedgerPage] = useState(1);
 
   // Rows that arrive while the page is open get the slide-in.
   // The first load sets what is known; only later arrivals count as new.
@@ -166,7 +168,10 @@ export function TransparencyView() {
   }, [ledger.entries, ledger.isLoading]);
 
   const source = held ?? ledger.entries;
-  const rows = source.filter((e) => (kind === "all" || (kind === "money") === isMoney(e)) && (!party || organizationsOf(e).includes(party))).slice(0, LEDGER_ROWS);
+  const matching = source.filter((e) => (kind === "all" || (kind === "money") === isMoney(e)) && (!party || organizationsOf(e).includes(party)));
+  const pages = Math.max(1, Math.ceil(matching.length / LEDGER_ROWS));
+  const shownPage = Math.min(ledgerPage, pages);
+  const rows = matching.slice((shownPage - 1) * LEDGER_ROWS, shownPage * LEDGER_ROWS);
   // Cash-outs have no event, so the Flow leaves them to the ledger.
   const flowEntries = ledger.entries.filter((e) => e.event !== null);
   const hasData = ledger.entries.length > 0;
@@ -174,6 +179,7 @@ export function TransparencyView() {
   const openParty = (name: string) => {
     setKind("all");
     setParty(name);
+    setLedgerPage(1);
     setView("ledger");
   };
 
@@ -251,7 +257,10 @@ export function TransparencyView() {
                       type="button"
                       role="tab"
                       aria-selected={kind === value}
-                      onClick={() => setKind(value)}
+                      onClick={() => {
+                        setKind(value);
+                        setLedgerPage(1);
+                      }}
                       className={cn("-mb-px border-b-2 px-3 py-2 text-sm whitespace-nowrap", kind === value ? "border-foreground font-semibold text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
                     >
                       {label}
@@ -261,7 +270,10 @@ export function TransparencyView() {
                 {party && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-0.5 pr-1 pl-3 text-[13px]">
                     Only {party}
-                    <button type="button" aria-label="Show everyone" onClick={() => setParty("")} className="grid size-5 place-items-center rounded-full bg-secondary">
+                    <button type="button" aria-label="Show everyone" onClick={() => {
+                        setParty("");
+                        setLedgerPage(1);
+                      }} className="grid size-5 place-items-center rounded-full bg-secondary">
                       <XIcon className="size-3" aria-hidden="true" />
                     </button>
                   </span>
@@ -275,6 +287,7 @@ export function TransparencyView() {
               >
                 <LedgerList entries={rows} fresh={fresh} onCheck={(e) => e.activityId && setChecking({ activityId: e.activityId, line: checkLine(e) })} />
               </div>
+              <Pager page={shownPage} pageSize={LEDGER_ROWS} total={matching.length} onPage={setLedgerPage} />
             </div>
           )}
         </>

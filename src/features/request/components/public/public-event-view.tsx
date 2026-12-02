@@ -1,6 +1,6 @@
 "use client";
 
-import { CategoryChip, lookFor } from "@/components/display/category-chip";
+import { CategoryFilterPill, lookFor } from "@/components/display/category-chip";
 import { EventCover } from "@/components/display/event-cover";
 import { MalaysiaMap, type MalaysiaMapHandle, type MapPin } from "@/components/display/malaysia-map";
 import { OrgTileGrid } from "@/components/display/org-tile-grid";
@@ -263,16 +263,7 @@ export function PublicEventView() {
           </div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by what is needed">
             {categories.map((code) => (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={category === code}
-                onClick={() => setCategory(category === code ? null : code)}
-                className={cn(chip, "pl-1", category === code ? chipOn : chipOff)}
-              >
-                <CategoryChip code={code} size="sm" />
-                {lookFor(code).label}
-              </button>
+              <CategoryFilterPill key={code} code={code} label={lookFor(code).label} on={category === code} onClick={() => setCategory(category === code ? null : code)} />
             ))}
             {selected && (
               <button type="button" onClick={() => pick(null)} className={cn(chip, chipOn)}>

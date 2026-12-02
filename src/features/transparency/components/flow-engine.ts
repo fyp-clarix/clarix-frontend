@@ -162,8 +162,9 @@ export class FlowEngine {
           if (i && t === 2 && list[i - 1].eventId !== n.eventId) u += 0.8;
           return u++;
         });
-        const top = t === 2 ? 60 : H * 0.22;
-        const bottom = t === 2 ? H - 70 : H * 0.74;
+        // Organizations use most of the height (their labels sit beside their dots); events keep their margins.
+        const top = t === 2 ? 60 : t === 1 ? 72 : H * 0.22;
+        const bottom = t === 2 ? H - 70 : t === 1 ? H - 56 : H * 0.74;
         const span = Math.max(1, u - 1);
         list.forEach((n, i) => {
           n.x = W * TIER_X[t];

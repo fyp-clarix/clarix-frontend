@@ -25,6 +25,10 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
   const end = useRef<HTMLDivElement>(null);
   const items = useMemo(() => messages.data ?? [], [messages.data]);
   const mine = live.threadId === threadId;
+  // The messages query can refetch mid-turn (window focus, or a new conversation's first read), bringing the stored
+  // copy of what was just sent; then the local bubble steps aside so the message never shows twice.
+  const storedUserMessages = items.filter((m) => m.role === "USER").length;
+  const showSent = mine && !!live.sent && storedUserMessages <= live.sent.priorUserMessages;
 
   // Each card's stored answer, from the user's "Confirmed" or "Cancelled" message.
   const answers = useMemo(() => {
@@ -91,7 +95,7 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
         </Message>
       ))}
 
-      {mine && live.sent && (
+      {showSent && live.sent && (
         <UserBubble text={live.sent.text} attachmentIds={live.sent.attachmentIds} />
       )}
       {mine && running && (

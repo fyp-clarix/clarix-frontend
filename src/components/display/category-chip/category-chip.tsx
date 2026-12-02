@@ -57,3 +57,28 @@ export function CategoryChip({ code, size = "md" }: { code: string; size?: keyof
     </span>
   );
 }
+
+/**
+ * A category as a round filter pill: a round icon (filled for goods, outlined for services) and its name. Selected,
+ * it takes the category's own colour. Used by every "filter by what is needed" row, so they always look alike.
+ */
+export function CategoryFilterPill({ code, label, on, onClick }: { code: string; label: string; on: boolean; onClick: () => void }) {
+  const { icon: Icon, service } = lookFor(code);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      style={categoryColor(code)}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border py-0.5 pr-3 pl-0.5 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        on ? "border-(--c) bg-[color-mix(in_srgb,var(--c)_14%,var(--card))]" : "border-border bg-card hover:border-foreground/40",
+      )}
+    >
+      <span className={cn("grid size-6 place-items-center rounded-full [&_svg]:size-3.5", service ? "border border-(--c)" : "bg-[color-mix(in_srgb,var(--c)_28%,var(--card))]")}>
+        <Icon aria-hidden="true" />
+      </span>
+      {label}
+    </button>
+  );
+}

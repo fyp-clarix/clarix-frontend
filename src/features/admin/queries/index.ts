@@ -108,3 +108,5 @@ export function useSetFeatured(eventId: string) {
       ]),
   });
 }
+
+export * from "./dashboard";

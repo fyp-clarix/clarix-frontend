@@ -1,6 +1,6 @@
 "use client";
 
-import { categoryColor, lookFor } from "@/components/display/category-chip";
+import { CategoryFilterPill } from "@/components/display/category-chip";
 import { Pager } from "@/components/table/pager";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EVENT_STATUS } from "@/features/event/constants";
@@ -103,28 +103,9 @@ export function BrowseEvents({ full = false }: { full?: boolean }) {
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter by what is needed">
-        {(categoryList.data ?? []).map((category) => {
-          const { icon: Icon, service } = lookFor(category.code);
-          const on = categories.includes(category.code);
-          return (
-            <button
-              key={category.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => toggle(category.code)}
-              style={categoryColor(category.code)}
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full border py-0.5 pr-3 pl-0.5 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                on ? "border-(--c) bg-[color-mix(in_srgb,var(--c)_14%,var(--card))]" : "border-border bg-card hover:border-foreground/40",
-              )}
-            >
-              <span className={cn("grid size-6 place-items-center rounded-full [&_svg]:size-3.5", service ? "border border-(--c)" : "bg-[color-mix(in_srgb,var(--c)_28%,var(--card))]")}>
-                <Icon aria-hidden="true" />
-              </span>
-              {category.name}
-            </button>
-          );
-        })}
+        {(categoryList.data ?? []).map((category) => (
+          <CategoryFilterPill key={category.id} code={category.code} label={category.name} on={categories.includes(category.code)} onClick={() => toggle(category.code)} />
+        ))}
       </div>
 
       {events.isLoading ? (

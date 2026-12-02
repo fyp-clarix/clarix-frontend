@@ -1,13 +1,17 @@
 "use client";
 
-import { ApiError, copilotApi, queryKeys, type CopilotPart, type TurnBody } from "@/lib/api";
+import { ApiError, copilotApi, queryKeys, type CopilotMessage, type CopilotPart, type TurnBody } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
 export type LiveTurn = {
   threadId: string | null;
-  /** What the user just sent, shown until the stored history catches up. */
-  sent: { text: string; attachmentIds: string[] } | null;
+  /**
+   * What the user just sent, shown until the stored history catches up. `priorUserMessages` is how many USER messages
+   * the history held before sending: once it holds more, the stored copy is on screen and this one hides. Counting,
+   * not comparing text, so sending the same words twice in a row still shows the new one.
+   */
+  sent: { text: string; attachmentIds: string[]; priorUserMessages: number } | null;
   progress: string | null;
   text: string;
   cards: CopilotPart[];
@@ -34,10 +38,14 @@ export function useTurn() {
       busy.current = true;
       setRunning(true);
       setUnavailable(false);
+      const history = qc.getQueryData<CopilotMessage[]>(queryKeys.copilot.messages(threadId)) ?? [];
       setLive({
         ...IDLE,
         threadId,
-        sent: "message" in body ? { text: body.message, attachmentIds: body.attachmentIds ?? [] } : null,
+        sent:
+          "message" in body
+            ? { text: body.message, attachmentIds: body.attachmentIds ?? [], priorUserMessages: history.filter((m) => m.role === "USER").length }
+            : null,
       });
       try {
         await copilotApi.streamTurn(threadId, body, (e) => {
