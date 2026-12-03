@@ -96,10 +96,3 @@ export function checkLocally({ record, privateDigest, leafHash, anchor }: CheckI
     contractMatches: !anchor || anchor.contractAddress.toLowerCase() === ANCHOR_CONTRACT,
   };
 }
-
-/** Twelve bar heights (0–1) from a hash: the "fingerprint" the check draws. Same hash, same bars. */
-export function fingerprintBars(value: Hex | null, count = 12): number[] {
-  if (!value) return Array.from({ length: count }, () => 0.12);
-  const clean = value.replace(/^0x/, "");
-  return Array.from({ length: count }, (_, i) => 0.18 + (parseInt(clean.slice(i * 2, i * 2 + 2) || "0", 16) / 255) * 0.82);
-}

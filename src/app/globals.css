@@ -95,13 +95,41 @@
   --sidebar-accent-foreground: #1a2026;
   --sidebar-border: #d6d1c5;
   --sidebar-ring: #7e5f2a;
-  /* Category identity; validated for contrast and colour-blind separation in this order */
   /* One colour per active event on the home map and in the transparency flow. */
   --event-1: #4a6a5c;
   --event-2: #4f667b;
   --event-3: #8a5e3f;
   --event-4: #6f5a7e;
   --event-5: #3f6f73;
+  /* Transparency: the Flow's parties and lights (flow-*), and the Merkle check (proof-*). */
+  --flow-ground: #566c72;
+  --flow-ground-lit: #6b8185;
+  --flow-text: #f6f4ee;
+  --flow-icon: #2c3e45;
+  --flow-donors: #f1d08f;
+  --flow-member: #eab4bd;
+  --flow-organization: #b8d0ef;
+  --flow-missions: #a6dfcd;
+  --flow-payout: #cfc0ee;
+  --flow-event-1: #b5dbb9;
+  --flow-event-2: #b3cdea;
+  --flow-event-3: #efc39c;
+  --flow-event-4: #d5bde6;
+  --flow-event-5: #a4d9dc;
+  --flow-money: #ffd787;
+  --flow-aid: #a5f2dc;
+  --proof-node: #61777c;
+  --proof-line: #8da0a4;
+  --proof-mute: #dde5e4;
+  --proof-ink: #fbf8f0;
+  --proof-record: var(--event-3);
+  --proof-root: var(--event-4);
+  --proof-neighbour: var(--event-2);
+  --proof-chain: var(--event-5);
+  --proof-tint: 40%;
+  --proof-ok: var(--chart-2);
+  --proof-bad: var(--destructive);
+  /* Category identity; validated for contrast and colour-blind separation in this order */
   --cat-teal: #008a7a;
   --cat-violet: #7e52c4;
   --cat-orange: #b05a1e;
@@ -155,6 +183,33 @@
   --event-3: #b58a6b;
   --event-4: #a08cb4;
   --event-5: #74a3a6;
+  --flow-ground: #11171b;
+  --flow-ground-lit: #1b252b;
+  --flow-text: #e4e2dc;
+  --flow-icon: #ffffff;
+  --flow-donors: #c4923f;
+  --flow-member: #b87589;
+  --flow-organization: #6482b4;
+  --flow-missions: #38938f;
+  --flow-payout: #8b71ad;
+  --flow-event-1: var(--event-1);
+  --flow-event-2: var(--event-2);
+  --flow-event-3: var(--event-3);
+  --flow-event-4: var(--event-4);
+  --flow-event-5: var(--event-5);
+  --flow-money: #f0b458;
+  --flow-aid: #5fd0c0;
+  --proof-node: #1e272d;
+  --proof-line: #3a4852;
+  --proof-mute: #97a1a7;
+  --proof-ink: #f3efe6;
+  --proof-record: var(--event-3);
+  --proof-root: var(--event-4);
+  --proof-neighbour: var(--event-2);
+  --proof-chain: var(--event-5);
+  --proof-tint: 85%;
+  --proof-ok: var(--chart-2);
+  --proof-bad: var(--destructive);
   --cat-teal: #14a08f;
   --cat-violet: #9a6bd8;
   --cat-orange: #c2743b;
@@ -274,12 +329,58 @@ html[data-splash="seen"] [data-splash-screen] { display: none; }
   from { background-color: color-mix(in oklab, var(--primary) 16%, transparent); }
 }
 
+/* The ground under the Flow and the Merkle check: one calm colour with a slow, soft light drifting across it. */
+.calm-ground {
+  position: relative;
+  overflow: hidden;
+  background: var(--flow-ground);
+}
+.calm-ground::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(closest-side, var(--flow-ground-lit), transparent);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calm-ground::before { animation: calm-drift 26s ease-in-out infinite alternate; }
+}
+@keyframes calm-drift {
+  from { transform: translate3d(-16%, -8%, 0); }
+  to { transform: translate3d(16%, 8%, 0); }
+}
+
 /* The record check: the beam to the blockchain flows while it waits, and the result lands like a stamp. */
 @keyframes check-beam {
   to { stroke-dashoffset: -24; }
 }
+@keyframes check-breathe {
+  from { transform: scale(0.82); }
+  to { transform: scale(1.16); }
+}
+@keyframes check-pop {
+  from { transform: scale(0.4); opacity: 0; }
+}
+/* Comes down onto the page, presses in a little, then settles. The tilt itself is the element's own. */
 @keyframes check-stamp {
-  from { transform: scale(1.18); opacity: 0.4; }
+  0% { transform: scale(1.6) rotate(-5deg); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5); }
+  62% { transform: scale(0.95); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  100% { transform: scale(1); }
+}
+@keyframes check-rise {
+  from { transform: translateY(8px); opacity: 0; }
+}
+@keyframes check-draw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes check-ring {
+  from { transform: scale(0.8); opacity: 0.5; }
+  to { transform: scale(1.7); opacity: 0; }
+}
+@keyframes check-spark {
+  from { transform: translateY(-18px) scale(1); opacity: 0.9; }
+  to { transform: translateY(-45px) scale(0.3); opacity: 0; }
 }
 
 /* Reports print (and save as PDF) on paper colours, without the app chrome (print:hidden on the nav and rails). */

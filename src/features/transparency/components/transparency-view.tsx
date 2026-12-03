@@ -172,8 +172,6 @@ export function TransparencyView() {
   const pages = Math.max(1, Math.ceil(matching.length / LEDGER_ROWS));
   const shownPage = Math.min(ledgerPage, pages);
   const rows = matching.slice((shownPage - 1) * LEDGER_ROWS, shownPage * LEDGER_ROWS);
-  // Cash-outs have no event, so the Flow leaves them to the ledger.
-  const flowEntries = ledger.entries.filter((e) => e.event !== null);
   const hasData = ledger.entries.length > 0;
 
   const openParty = (name: string) => {
@@ -240,7 +238,7 @@ export function TransparencyView() {
           <Tiles summary={ledger.summary} />
           <h2 className={cn(sectionTitle, "mt-4")}>{view === "flow" ? "Where it went" : "Ledger"}</h2>
           {view === "flow" ? (
-            <FlowView entries={flowEntries} onPick={openParty} />
+            <FlowView entries={ledger.entries} onPick={openParty} />
           ) : (
             <div className="grid gap-3">
               <div className="flex flex-wrap items-center gap-3">

@@ -3,7 +3,7 @@
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ApiError, applyFieldErrors, errorMessage, type Donation, type PublicRequest, type PublicRequestItem } from "@/lib/api";
 import { shortHex, txUrl } from "@/lib/etherscan";
