@@ -8,9 +8,21 @@ import Link from "next/link";
 import { MISSION_STATUS } from "../../constants";
 import { portion } from "../../lib/units";
 import { volunteerCount } from "../../lib/volunteers";
+import { OwnerLabel } from "../owner-label";
 
 /** One mission in a list: what, whose, where, volunteers and state, linking to its page. */
-export function MissionRow({ mission, showContributor = true, showEvent = false }: { mission: Mission; showContributor?: boolean; showEvent?: boolean }) {
+export function MissionRow({
+  mission,
+  showContributor = true,
+  showEvent = false,
+  ownOrgId,
+}: {
+  mission: Mission;
+  showContributor?: boolean;
+  showEvent?: boolean;
+  /** With it, the contributor shows as a labelled owner, and your own organization's as "Allocated to your org". */
+  ownOrgId?: string;
+}) {
   return (
     <LiveFlashLi value={`${mission.status}:${mission.volunteers?.length ?? 0}`}>
       <Link
@@ -22,12 +34,15 @@ export function MissionRow({ mission, showContributor = true, showEvent = false 
           <span className="truncate text-sm font-semibold text-foreground">{mission.item.description}</span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             {showEvent && <span className="truncate">{mission.event.title}</span>}
-            {showContributor && (
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <EntityAvatar url={mission.contributor.logoUrl} id={mission.contributor.id} name={mission.contributor.name} size={16} kind="organization" />
-                <span className="truncate">{mission.contributor.name}</span>
-              </span>
-            )}
+            {showContributor &&
+              (ownOrgId ? (
+                <OwnerLabel owner={mission.contributor} ownOrgId={ownOrgId} />
+              ) : (
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <EntityAvatar url={mission.contributor.logoUrl} id={mission.contributor.id} name={mission.contributor.name} size={16} kind="organization" />
+                  <span className="truncate">{mission.contributor.name}</span>
+                </span>
+              ))}
             <span className="inline-flex items-center gap-1">
               <MapPinIcon className="size-3.5" aria-hidden="true" />
               {mission.request.location.name}

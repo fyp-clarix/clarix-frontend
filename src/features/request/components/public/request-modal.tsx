@@ -3,10 +3,21 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { PublicRequest } from "@/lib/api";
 import { XIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { RequestDetail } from "./request-detail";
 
 /** The event page's request window: large on desktop, full screen on phones. Its open state lives in ?request= so it can be linked. */
-export function RequestModal({ request, eventStatus, onClose }: { request: PublicRequest | null; eventStatus: string; onClose: () => void }) {
+export function RequestModal({
+  request,
+  eventStatus,
+  onClose,
+  itemAction,
+}: {
+  request: PublicRequest | null;
+  eventStatus: string;
+  onClose: () => void;
+  itemAction?: (item: PublicRequest["items"][number]) => ReactNode;
+}) {
   return (
     <Dialog open={request !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -26,6 +37,7 @@ export function RequestModal({ request, eventStatus, onClose }: { request: Publi
             <RequestDetail
               request={request}
               eventStatus={eventStatus}
+              itemAction={itemAction}
               heading={<DialogTitle className="pr-12 font-heading text-4xl leading-[0.98] font-extrabold text-balance break-words text-foreground uppercase lg:pr-0">{request.title}</DialogTitle>}
             />
           </>

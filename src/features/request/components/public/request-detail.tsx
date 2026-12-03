@@ -45,7 +45,22 @@ function Ring({ percent }: { percent: number }) {
  * Everything public about one request: who asked, where, what for, and each item's progress with Donate on funds.
  * Two panes on wide screens; used in the event page's request window and on an appeal's page.
  */
-export function RequestDetail({ request, eventStatus, kind = "Request", actions, heading }: { request: PublicRequest; eventStatus: string; kind?: string; actions?: ReactNode; heading?: ReactNode }) {
+export function RequestDetail({
+  request,
+  eventStatus,
+  kind = "Request",
+  actions,
+  heading,
+  itemAction,
+}: {
+  request: PublicRequest;
+  eventStatus: string;
+  kind?: string;
+  actions?: ReactNode;
+  heading?: ReactNode;
+  /** An extra action on each item, e.g. Allocate for the event lead's lead coordinators. */
+  itemAction?: (item: PublicRequest["items"][number]) => ReactNode;
+}) {
   const shares = requestShares(request.items);
   const open = request.items.filter((item) => item.status === "OPEN").length;
   const codes = [...new Set(request.items.map((item) => item.category.code))];
@@ -123,7 +138,15 @@ export function RequestDetail({ request, eventStatus, kind = "Request", actions,
           {request.items.map((item) => (
             <div key={item.id} className="rounded-sm border border-border bg-card p-4">
               <ul>
-                <ItemRow item={item} action={<DonateButton request={request} item={item} eventStatus={eventStatus} />} />
+                <ItemRow
+                  item={item}
+                  action={
+                    <span className="flex flex-wrap items-center justify-end gap-2">
+                      {itemAction?.(item)}
+                      <DonateButton request={request} item={item} eventStatus={eventStatus} />
+                    </span>
+                  }
+                />
               </ul>
             </div>
           ))}

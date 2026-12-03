@@ -24,12 +24,14 @@ type EventDetailViewProps = {
   action?: (event: EventDetail) => ReactNode;
   /** Shown between the declared stock and "Organized by", such as the lead's allocation. */
   beforeOrganizations?: ReactNode;
-  /** Shown right under the title, such as the event briefing. */
+  /** Shown right under the title, such as the lead's allocation. */
   afterHeader?: ReactNode;
+  /** On the description's row, at its end, such as the AI briefing button. */
+  besideDescription?: ReactNode;
 };
 
 /** One event for the system admin or an organization in it: who leads, who takes part, and the stock they declared. */
-export function EventDetailView({ eventId, backHref, backLabel, action, beforeOrganizations, afterHeader }: EventDetailViewProps) {
+export function EventDetailView({ eventId, backHref, backLabel, action, beforeOrganizations, afterHeader, besideDescription }: EventDetailViewProps) {
   const detail = useEventDetail(eventId);
 
   if (detail.isLoading) {
@@ -79,7 +81,12 @@ export function EventDetailView({ eventId, backHref, backLabel, action, beforeOr
           <StatusLabel status={EVENT_STATUS[event.status]} />
           <span className="font-mono text-xs text-muted-foreground tabular-nums">Created {dateFormat.format(new Date(event.createdAt))}</span>
         </div>
-        {event.description && <p className="max-w-prose text-sm text-muted-foreground">{event.description}</p>}
+        {(event.description || besideDescription) && (
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+            {event.description && <p className="max-w-prose min-w-0 flex-1 text-sm text-muted-foreground">{event.description}</p>}
+            {besideDescription && <div className="shrink-0">{besideDescription}</div>}
+          </div>
+        )}
       </header>
 
       {afterHeader}

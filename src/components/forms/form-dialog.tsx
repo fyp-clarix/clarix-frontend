@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { Loader2Icon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { ComponentProps, FormEventHandler, ReactNode } from "react";
 
 type FormDialogProps = {
@@ -19,14 +20,16 @@ type FormDialogProps = {
   /** Optional action beside the refusal, such as Reload. */
   rootAction?: ReactNode;
   onSubmit: FormEventHandler<HTMLFormElement>;
+  /** Raise it above another open window (e.g. `z-80` over a z-70 window). */
+  layerClassName?: string;
   children: ReactNode;
 };
 
 /** A dialog holding one form. It can't be dismissed while the form is submitting. */
-export function FormDialog({ open, onClose, title, description, submitLabel, submitVariant = "default", pending, rootError, rootAction, onSubmit, children }: FormDialogProps) {
+export function FormDialog({ open, onClose, title, description, submitLabel, submitVariant = "default", pending, rootError, rootAction, onSubmit, layerClassName, children }: FormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
-      <DialogContent className="rounded-sm sm:max-w-md" showCloseButton={false}>
+      <DialogContent className={cn("rounded-sm sm:max-w-md", layerClassName)} showCloseButton={false}>
         <form noValidate onSubmit={onSubmit} className="grid gap-5">
           <DialogHeader>
             <DialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">{title}</DialogTitle>

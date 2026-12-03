@@ -19,10 +19,15 @@ export type MapPin = {
   count: number;
   /** Adds the breathing red ring. */
   attention: boolean;
-  /** Fills the pin, e.g. with its event's colour; any CSS colour. Omitted: the neutral pin. */
+  /** Fills the pin, e.g. with its event's colour; any CSS colour or gradient. Omitted: the neutral pin. */
   color?: string;
+  /** A small number on the pin's corner, e.g. how many events share this place. Omitted or under 2: none. */
+  badge?: number;
   ariaLabel: string;
 };
+
+/** A fixed place shown for context, such as one of the organization's stock sites: an icon, not a pin; not clickable. */
+export type MapSite = { id: string; latitude: number; longitude: number; label: string };
 
 /** A line drawn from one place to another, curved; `moving` sends a dot along it. Display only. */
 export type MapRoute = {
@@ -43,11 +48,16 @@ type MalaysiaMapProps = {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   renderTooltip: (pin: MapPin) => ReactNode;
-  /** Frames the pins once when the map opens, instead of showing the whole country. */
+  /**
+   * Frames the pins and routes instead of the whole country, refitting as they load until the user moves the
+   * map; choosing a pin with routes then frames that pin and the far ends of its routes.
+   */
   fitToPins?: boolean;
   handleRef?: Ref<MalaysiaMapHandle>;
   /** Curved lines between places, drawn under the pins. */
   routes?: MapRoute[];
+  /** Context places drawn as small site icons under the pins. */
+  sites?: MapSite[];
   className?: string;
 };
 
@@ -66,19 +76,38 @@ function arc(from: [number, number], to: [number, number]): [number, number][] {
   });
 }
 
+// A point part-way along a polyline, between its vertices, so a dot glides every frame instead of stepping.
+function along(points: [number, number][], t: number): [number, number] {
+  const x = Math.min(Math.max(t, 0), 1) * (points.length - 1);
+  const i = Math.max(0, Math.min(Math.floor(x), points.length - 2));
+  const f = x - i;
+  const [a, b] = [points[i], points[i + 1]];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+
 const NAMES_FROM_ZOOM = 6.6;
 const STREET_ZOOM = 16;
+// Close enough to read the area around a set of places, never down to single streets.
+// Room at the sides for place names, and at the bottom for a legend over the map.
+const PADDING = { top: 50, right: 90, bottom: 90, left: 90 };
+const FRAME = { padding: PADDING, maxZoom: 12 };
+const same = (a: [number, number], b: [number, number]) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+// Lucide's warehouse, drawn into each site marker (markers are built outside React).
+const SITE_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></svg>';
 const pinSize = (count: number) => Math.round(Math.min(44, 26 + count * 1.8));
 
 /** An interactive street map of Malaysia with numbered pins. Knows nothing about what the pins count. Browser only. */
-export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPins, handleRef, routes, className }: MalaysiaMapProps) {
+export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPins, handleRef, routes, sites, className }: MalaysiaMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const libRef = useRef<typeof import("maplibre-gl") | null>(null);
-  const fittedRef = useRef(false);
   const movedRef = useRef(false);
+  // Whether the map's style has loaded, so the map is drawn and can glide. Not "load": that waits for every first tile
+  // and can come very late or never; nor `map.loaded()`, which is false whenever tiles are still coming.
+  const firstLoadRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [tip, setTip] = useState<{ pin: MapPin; el: HTMLElement } | null>(null);
@@ -88,10 +117,39 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
 
   // The map's event handlers outlive any one render, so they read the latest props from here.
   const fitToPinsRef = useRef(fitToPins);
-  const latest = useRef({ pins, selectedId, onSelect, dark });
+  const latest = useRef({ pins, selectedId, onSelect, dark, routes });
   useEffect(() => {
-    latest.current = { pins, selectedId, onSelect, dark };
+    latest.current = { pins, selectedId, onSelect, dark, routes };
   });
+
+  // The pins and both ends of each route, centred on them. Sites with no route only give context, so they don't
+  // widen or shift the frame. Null when there's nothing to frame.
+  function overview() {
+    const lib = libRef.current;
+    const { pins, routes } = latest.current;
+    const points: [number, number][] = [...pins.map((p) => [p.longitude, p.latitude] as [number, number]), ...(routes ?? []).flatMap((r) => [r.from, r.to])];
+    if (!lib || points.length === 0) return null;
+    const bounds = new lib.LngLatBounds();
+    points.forEach((point) => bounds.extend(point));
+    return bounds;
+  }
+
+  // A pin with routes: frame it and where its routes start. Without routes: its streets.
+  function focus(pin: MapPin) {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!map || !lib) return;
+    movedRef.current = true;
+    const at: [number, number] = [pin.longitude, pin.latitude];
+    const ends = (latest.current.routes ?? []).flatMap((r) => (same(r.to, at) ? [r.from] : same(r.from, at) ? [r.to] : []));
+    if (ends.length === 0) {
+      map.flyTo({ center: at, zoom: STREET_ZOOM, duration: 900 });
+      return;
+    }
+    const bounds = new lib.LngLatBounds(at, at);
+    ends.forEach((end) => bounds.extend(end));
+    map.fitBounds(bounds, { padding: PADDING, maxZoom: 14, duration: 900 });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -118,6 +176,9 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
         attributionControl: { compact: false },
       });
       created.touchZoomRotate.disableRotation();
+      created.once("style.load", () => {
+        firstLoadRef.current = true;
+      });
       created.on("style.load", () => applyMonsoonColors(created, latest.current.dark));
       const syncNames = () => stageRef.current?.classList.toggle(styles.showNames, created.getZoom() >= NAMES_FROM_ZOOM);
       created.on("zoom", syncNames);
@@ -130,7 +191,11 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       observer = new ResizeObserver(() => {
         created.resize();
         // Until the user has moved it, keep the whole country in frame as the container changes.
-        if (!movedRef.current && !fitToPinsRef.current) created.fitBounds(MALAYSIA_BOUNDS, { padding: 30, duration: 0 });
+        // A framed map waits for its first load, then glides in (see the fit below).
+        // Nor cut short a glide in progress: the layout often settles just as it starts.
+        if (movedRef.current || created.isMoving() || (fitToPinsRef.current && !firstLoadRef.current)) return;
+        const framed = fitToPinsRef.current && overview();
+        created.fitBounds(framed || MALAYSIA_BOUNDS, framed ? { ...FRAME, duration: 0 } : { padding: 30, duration: 0 });
       });
       observer.observe(hostRef.current);
       map = created;
@@ -143,7 +208,6 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       observer?.disconnect();
       map?.remove();
       mapRef.current = null;
-      fittedRef.current = false;
       setReady(false);
     };
   }, []);
@@ -161,7 +225,7 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       type: "FeatureCollection" as const,
       features: lines
         .filter(({ route }) => route.moving)
-        .map(({ route, points }) => ({ type: "Feature" as const, properties: { color: route.color }, geometry: { type: "Point" as const, coordinates: points[Math.round(t * ROUTE_STEPS)] } })),
+        .map(({ route, points }) => ({ type: "Feature" as const, properties: { color: route.color }, geometry: { type: "Point" as const, coordinates: along(points, t) } })),
     });
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
@@ -177,18 +241,30 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       }
     };
     const run = (start: number) => (now: number) => {
-      const t = ((now - start) % 3000) / 3000;
+      // A frame's timestamp can come slightly before `start`, which would make t negative.
+      const t = (Math.max(0, now - start) % 3000) / 3000;
       (map.getSource("route-dots") as import("maplibre-gl").GeoJSONSource | undefined)?.setData(dotData(t));
       frame = requestAnimationFrame(run(start));
     };
-    const onStyle = () => add();
-    if (map.isStyleLoaded()) add();
-    map.on("style.load", onStyle);
+    // Add as soon as the style itself is ready. Not `isStyleLoaded()`: that is also false while tiles are loading (say,
+    // mid-zoom), and nothing would retry. Adding throws only while the style is still loading; then retry when idle.
+    const tryAdd = () => {
+      try {
+        add();
+      } catch {
+        map.once("idle", tryAdd);
+      }
+    };
+    tryAdd();
+    map.on("style.load", tryAdd);
     if (!still) frame = requestAnimationFrame(run(performance.now()));
 
     return () => {
       cancelAnimationFrame(frame);
-      map.off("style.load", onStyle);
+      map.off("style.load", tryAdd);
+      map.off("idle", tryAdd);
+      // Leaving the page removes the map first (its effect cleans up earlier); its layers went with it.
+      if (mapRef.current !== map) return;
       for (const id of ["route-dots", "routes"]) {
         if (map.getLayer(id)) map.removeLayer(id);
         if (map.getSource(id)) map.removeSource(id);
@@ -203,6 +279,28 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
     appliedDark.current = dark;
     mapRef.current?.setStyle(styleUrl(dark));
   }, [dark, ready]);
+
+  // Sites: a small icon each, under the pins, named on hover and once zoomed in like the pins.
+  useEffect(() => {
+    const map = mapRef.current;
+    const lib = libRef.current;
+    if (!ready || !map || !lib || !sites?.length) return;
+    const markers = sites.map((site) => {
+      const el = document.createElement("div");
+      el.className = styles.site;
+      el.innerHTML = SITE_ICON;
+      el.title = site.label;
+      const name = document.createElement("span");
+      name.className = styles.name;
+      name.textContent = site.label;
+      el.appendChild(name);
+      const marker = new lib.Marker({ element: el }).setLngLat([site.longitude, site.latitude]).addTo(map);
+      el.setAttribute("role", "img");
+      el.setAttribute("aria-label", site.label);
+      return marker;
+    });
+    return () => markers.forEach((marker) => marker.remove());
+  }, [sites, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -226,6 +324,13 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
       name.className = styles.name;
       name.textContent = pin.label;
       el.appendChild(name);
+      if (pin.badge && pin.badge > 1) {
+        const badge = document.createElement("span");
+        badge.className = styles.badge;
+        badge.textContent = String(pin.badge);
+        badge.setAttribute("aria-hidden", "true");
+        el.appendChild(badge);
+      }
       el.addEventListener("click", (event) => {
         event.stopPropagation();
         if (pin.id === latest.current.selectedId) {
@@ -234,8 +339,7 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
         }
         latest.current.onSelect(pin.id);
         // Picking a pin takes you to its streets; picking it again only clears the selection.
-        movedRef.current = true;
-        map.flyTo({ center: [pin.longitude, pin.latitude], zoom: STREET_ZOOM, duration: 900 });
+        focus(pin);
       });
       const show = () => setTip({ pin, el });
       const hide = () => setTip(null);
@@ -256,29 +360,33 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
 
   useEffect(() => {
     const map = mapRef.current;
-    const lib = libRef.current;
-    if (!ready || !map || !lib || !fitToPins || fittedRef.current || pins.length === 0) return;
-    fittedRef.current = true;
-    const bounds = new lib.LngLatBounds();
-    pins.forEach((pin) => bounds.extend([pin.longitude, pin.latitude]));
+    if (!ready || !map || !fitToPins || movedRef.current) return;
+    const bounds = overview();
+    if (!bounds) return;
     const fit = () => {
       map.resize();
-      map.fitBounds(bounds, { padding: 60, maxZoom: 8, duration: 0 });
+      map.fitBounds(bounds, { ...FRAME, duration: 900 });
     };
-    if (map.loaded()) fit();
-    else map.once("load", fit);
-  }, [fitToPins, pins, ready]);
+    // Glide from where the map is, even when the data was cached and arrived first (coming from another page): then
+    // wait for the first load, so the move is seen rather than done before the map is drawn.
+    if (firstLoadRef.current) fit();
+    else map.once("style.load", fit);
+    return () => {
+      map.off("style.load", fit);
+    };
+  }, [fitToPins, pins, routes, ready]);
 
   useImperativeHandle(handleRef, () => ({
     showAll() {
       setTip(null);
       movedRef.current = false;
-      mapRef.current?.fitBounds(MALAYSIA_BOUNDS, { padding: 30, duration: 550 });
+      // A map framed on its places goes back to that frame; otherwise to the whole country.
+      const framed = fitToPins && overview();
+      mapRef.current?.fitBounds(framed || MALAYSIA_BOUNDS, framed ? { ...FRAME, duration: 550 } : { padding: 30, duration: 550 });
     },
     focusPin(id) {
       const pin = latest.current.pins.find((p) => p.id === id);
-      movedRef.current = true;
-      if (pin) mapRef.current?.flyTo({ center: [pin.longitude, pin.latitude], zoom: STREET_ZOOM, duration: 900 });
+      if (pin) focus(pin);
     },
   }));
 

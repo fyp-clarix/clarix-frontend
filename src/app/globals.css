@@ -77,6 +77,12 @@
   --ring: #7e5f2a;
   --chart-1: #7e5f2a;
   --chart-2: #4a6a5c; /* sage */
+  /* Progress bars: done runs from → to, underway is the lighter part after it (components/display/progress-bar). */
+  --progress-from: #4a6a5c;
+  --progress-to: #6f9a86;
+  --progress-underway: color-mix(in srgb, #6f9a86 24%, transparent);
+  --progress-track: color-mix(in srgb, var(--muted-foreground) 20%, transparent);
+  --progress-glow: rgb(111 154 134 / 0.6);
   --chart-3: #4f667b;
   --chart-4: #8a5e3f;
   --chart-5: #566169;
@@ -127,6 +133,11 @@
   --ring: #c9a66b;
   --chart-1: #c9a66b;
   --chart-2: #7f9a8e;
+  --progress-from: #6f9a86;
+  --progress-to: #9cc7b2;
+  --progress-underway: color-mix(in srgb, #9cc7b2 24%, transparent);
+  --progress-track: color-mix(in srgb, var(--muted-foreground) 22%, transparent);
+  --progress-glow: rgb(143 211 176 / 0.65);
   --chart-3: #7c93a8;
   --chart-4: #b58a6b;
   --chart-5: #8a9399;
@@ -169,10 +180,10 @@
   from { width: 0; }
   to { width: 100%; }
 }
-/* The hero's event progress: the met part glows, light flows along it, and the underway stripes drift. */
+/* Progress bars (components/display/progress-bar): the glowing fill breathes, and light sweeps along all of it. */
 @keyframes need-glow {
-  0%, 100% { box-shadow: 0 0 6px 0 rgb(125 196 160 / 0.45); }
-  50% { box-shadow: 0 0 16px 3px rgb(125 196 160 / 0.8); }
+  0%, 100% { box-shadow: 0 0 6px 0 color-mix(in srgb, var(--pb-glow) 55%, transparent); }
+  50% { box-shadow: 0 0 16px 3px var(--pb-glow); }
 }
 @keyframes need-flow {
   from { transform: translateX(-100%); }
@@ -221,11 +232,6 @@
   50% {
     transform: translateY(-3px) rotate(4deg);
   }
-}
-
-@keyframes portion-breathe {
-  0%, 100% { opacity: 0.35; box-shadow: 0 0 0 0 transparent; }
-  50% { opacity: 1; box-shadow: 0 0 14px 3px color-mix(in oklab, var(--primary) 55%, transparent); }
 }
 /* First-load splash: letters rise out of a clip, the route draws, the pin lands and pulses. */
 @keyframes splash-letter {
@@ -293,6 +299,10 @@ html[data-splash="seen"] [data-splash-screen] { display: none; }
     --border: #d6d1c5;
     --chart-1: #7e5f2a;
     --chart-2: #4a6a5c;
+    --progress-from: #4a6a5c;
+    --progress-to: #6f9a86;
+    --progress-underway: color-mix(in srgb, #6f9a86 24%, transparent);
+    --progress-track: color-mix(in srgb, #566169 20%, transparent);
     --chart-3: #4f667b;
     --chart-4: #8a5e3f;
     --chart-5: #566169;

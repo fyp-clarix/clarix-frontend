@@ -980,6 +980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/missions/{missionId}/item-portions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MissionController_getItemPortions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/missions/{missionId}/completion": {
         parameters: {
             query?: never;
@@ -4821,9 +4837,20 @@ export interface operations {
                             progress: {
                                 /** @example 100.5 */
                                 completedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                 * @example 100.5
+                                 */
                                 committedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                 * @example 100.5
+                                 */
+                                pendingQuantity: string;
+                                /**
+                                 * @description What is still open to give: the target less completed, committed and pending donations
+                                 * @example 100.5
+                                 */
                                 availableQuantity: string;
                             };
                             proof: {
@@ -4984,9 +5011,20 @@ export interface operations {
                             progress: {
                                 /** @example 100.5 */
                                 completedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                 * @example 100.5
+                                 */
                                 committedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                 * @example 100.5
+                                 */
+                                pendingQuantity: string;
+                                /**
+                                 * @description What is still open to give: the target less completed, committed and pending donations
+                                 * @example 100.5
+                                 */
                                 availableQuantity: string;
                             };
                             proof: {
@@ -5123,9 +5161,20 @@ export interface operations {
                                 progress: {
                                     /** @example 100.5 */
                                     completedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                     * @example 100.5
+                                     */
                                     committedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                     * @example 100.5
+                                     */
+                                    pendingQuantity: string;
+                                    /**
+                                     * @description What is still open to give: the target less completed, committed and pending donations
+                                     * @example 100.5
+                                     */
                                     availableQuantity: string;
                                 };
                                 proof: {
@@ -5242,9 +5291,20 @@ export interface operations {
                             progress: {
                                 /** @example 100.5 */
                                 completedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                 * @example 100.5
+                                 */
                                 committedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                 * @example 100.5
+                                 */
+                                pendingQuantity: string;
+                                /**
+                                 * @description What is still open to give: the target less completed, committed and pending donations
+                                 * @example 100.5
+                                 */
                                 availableQuantity: string;
                             };
                             proof: {
@@ -5373,9 +5433,20 @@ export interface operations {
                             progress: {
                                 /** @example 100.5 */
                                 completedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                 * @example 100.5
+                                 */
                                 committedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                 * @example 100.5
+                                 */
+                                pendingQuantity: string;
+                                /**
+                                 * @description What is still open to give: the target less completed, committed and pending donations
+                                 * @example 100.5
+                                 */
                                 availableQuantity: string;
                             };
                             proof: {
@@ -5490,9 +5561,20 @@ export interface operations {
                         progress: {
                             /** @example 100.5 */
                             completedQuantity: string;
-                            /** @example 100.5 */
+                            /**
+                             * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                             * @example 100.5
+                             */
                             committedQuantity: string;
-                            /** @example 100.5 */
+                            /**
+                             * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                             * @example 100.5
+                             */
+                            pendingQuantity: string;
+                            /**
+                             * @description What is still open to give: the target less completed, committed and pending donations
+                             * @example 100.5
+                             */
                             availableQuantity: string;
                         };
                         proof: {
@@ -5601,9 +5683,20 @@ export interface operations {
                         progress: {
                             /** @example 100.5 */
                             completedQuantity: string;
-                            /** @example 100.5 */
+                            /**
+                             * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                             * @example 100.5
+                             */
                             committedQuantity: string;
-                            /** @example 100.5 */
+                            /**
+                             * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                             * @example 100.5
+                             */
+                            pendingQuantity: string;
+                            /**
+                             * @description What is still open to give: the target less completed, committed and pending donations
+                             * @example 100.5
+                             */
                             availableQuantity: string;
                         };
                         proof: {
@@ -5745,9 +5838,20 @@ export interface operations {
                                 progress: {
                                     /** @example 100.5 */
                                     completedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                     * @example 100.5
+                                     */
                                     committedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                     * @example 100.5
+                                     */
+                                    pendingQuantity: string;
+                                    /**
+                                     * @description What is still open to give: the target less completed, committed and pending donations
+                                     * @example 100.5
+                                     */
                                     availableQuantity: string;
                                 };
                                 proof: {
@@ -6048,9 +6152,20 @@ export interface operations {
                                 progress: {
                                     /** @example 100.5 */
                                     completedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                     * @example 100.5
+                                     */
                                     committedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                     * @example 100.5
+                                     */
+                                    pendingQuantity: string;
+                                    /**
+                                     * @description What is still open to give: the target less completed, committed and pending donations
+                                     * @example 100.5
+                                     */
                                     availableQuantity: string;
                                 };
                                 proof: {
@@ -6153,9 +6268,20 @@ export interface operations {
                                 progress: {
                                     /** @example 100.5 */
                                     completedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                     * @example 100.5
+                                     */
                                     committedQuantity: string;
-                                    /** @example 100.5 */
+                                    /**
+                                     * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                     * @example 100.5
+                                     */
+                                    pendingQuantity: string;
+                                    /**
+                                     * @description What is still open to give: the target less completed, committed and pending donations
+                                     * @example 100.5
+                                     */
                                     availableQuantity: string;
                                 };
                                 proof: {
@@ -6260,9 +6386,20 @@ export interface operations {
                             progress: {
                                 /** @example 100.5 */
                                 completedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Goods or services reserved by active commitments; always 0 for funds (money is never committed)
+                                 * @example 100.5
+                                 */
                                 committedQuantity: string;
-                                /** @example 100.5 */
+                                /**
+                                 * @description Donations sent and waiting for their receipt (funds only; 0 otherwise). Shown as pending until confirmed
+                                 * @example 100.5
+                                 */
+                                pendingQuantity: string;
+                                /**
+                                 * @description What is still open to give: the target less completed, committed and pending donations
+                                 * @example 100.5
+                                 */
                                 availableQuantity: string;
                             };
                             proof: {
@@ -7101,6 +7238,65 @@ export interface operations {
                                 status: "OFFERED" | "ACCEPTED" | "DECLINED" | "RELEASED";
                             } | null;
                         };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Mission not found, or not linked to you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MissionController_getItemPortions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                missionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request item's portions, this mission's marked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 120.5 */
+                        target: string;
+                        unit: string;
+                        /** @description Done portions first (in order of completion), then those on the way (in order of acceptance); cancelled ones left out */
+                        items: {
+                            /** Format: uuid */
+                            commitmentId: string;
+                            /**
+                             * @description Accepted less any cancelled part
+                             * @example 120.5
+                             */
+                            quantity: string;
+                            /** @enum {string} */
+                            state: "DONE" | "ON_THE_WAY";
+                            /** @description This mission's own portion */
+                            mine: boolean;
+                            organization: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            };
+                        }[];
                     };
                 };
             };

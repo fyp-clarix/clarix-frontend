@@ -1,5 +1,6 @@
 "use client";
 
+import { Pager } from "@/components/table/pager";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { EventAssignmentStatus, MissionStatus } from "@/lib/api";
 import { useState } from "react";
@@ -15,17 +16,29 @@ import { ProposalsList } from "./proposals-list";
 type Tab = "open" | "proposals" | "missions";
 type MissionFilter = (typeof MISSION_FILTERS)[number]["value"];
 
-// One page of 100 covers a simulation event's proposals and missions.
+// One page of 100 covers a simulation event's proposals and missions; they are shown 5 at a time.
 const ALL = { pageSize: 100 } as const;
+const PAGE = 5;
+
+/** Your own organization's allocations first, then the rest in their order. */
+const ownFirst = <T,>(rows: T[], isOwn: (row: T) => boolean) => [...rows.filter(isOwn), ...rows.filter((r) => !isOwn(r))];
+// A page past the end (rows went away) shows the last one instead of nothing.
+const clamp = (rows: unknown[], page: number) => Math.min(page, Math.max(1, Math.ceil(rows.length / PAGE)));
+const pageOf = <T,>(rows: T[], page: number) => {
+  const p = clamp(rows, page);
+  return rows.slice((p - 1) * PAGE, p * PAGE);
+};
 
 /**
  * Workspace → Events → one event, for the lead organization: match declared stock to what requests still need.
  * Allocating and withdrawing are for its lead coordinators (`canAllocate`); every member can read.
  */
-export function AllocationSection({ orgId, eventId, canAllocate }: { orgId: string; eventId: string; canAllocate: boolean }) {
+export function AllocationSection({ orgId, eventId, canAllocate, canDecide = false }: { orgId: string; eventId: string; canAllocate: boolean; canDecide?: boolean }) {
   const [tab, setTab] = useState<Tab>("open");
   const [proposalStatus, setProposalStatus] = useState<EventAssignmentStatus>("PROPOSED");
   const [missionFilter, setMissionFilter] = useState<MissionFilter>("open");
+  const [proposalPage, setProposalPage] = useState(1);
+  const [missionPage, setMissionPage] = useState(1);
 
   const needs = useEventNeeds(eventId);
   const stock = useEventStock(eventId);
@@ -34,6 +47,8 @@ export function AllocationSection({ orgId, eventId, canAllocate }: { orgId: stri
   const missions = useEventMissions(orgId, eventId, { status: missionFilter === "open" ? undefined : (missionFilter as MissionStatus), ...ALL });
 
   const openCount = needs.data?.requests.flatMap((r) => r.items).filter(isAllocatable).length;
+  const proposalRows = ownFirst(proposals.data?.items ?? [], (p) => p.stock.owner.id === orgId);
+  const missionRows = ownFirst(missions.data?.items ?? [], (m) => m.contributor.id === orgId);
 
   return (
     <section aria-labelledby="allocation-heading" className="grid gap-4">
@@ -75,7 +90,10 @@ export function AllocationSection({ orgId, eventId, canAllocate }: { orgId: stri
             label="Proposal status"
             options={ASSIGNMENT_TABS.map((value) => ({ value, label: ASSIGNMENT_STATUS[value].label }))}
             value={proposalStatus}
-            onChange={setProposalStatus}
+            onChange={(status) => {
+              setProposalStatus(status);
+              setProposalPage(1);
+            }}
           />
           <ListState
             isLoading={proposals.isLoading}
@@ -85,14 +103,23 @@ export function AllocationSection({ orgId, eventId, canAllocate }: { orgId: stri
             empty={`No ${ASSIGNMENT_STATUS[proposalStatus].label.toLowerCase()} proposals.`}
             onRetry={() => proposals.refetch()}
           >
-            <ProposalsList orgId={orgId} eventId={eventId} proposals={proposals.data?.items ?? []} busy={proposals.isPlaceholderData} canWithdraw={canAllocate} />
+            <ProposalsList orgId={orgId} eventId={eventId} proposals={pageOf(proposalRows, proposalPage)} busy={proposals.isPlaceholderData} canWithdraw={canAllocate} canDecide={canDecide} />
+            <Pager page={clamp(proposalRows, proposalPage)} pageSize={PAGE} total={proposalRows.length} onPage={setProposalPage} />
           </ListState>
         </div>
       )}
 
       {tab === "missions" && (
         <div className="grid gap-3">
-          <FilterChips label="Mission status" options={MISSION_FILTERS} value={missionFilter} onChange={setMissionFilter} />
+          <FilterChips
+            label="Mission status"
+            options={MISSION_FILTERS}
+            value={missionFilter}
+            onChange={(filter) => {
+              setMissionFilter(filter);
+              setMissionPage(1);
+            }}
+          />
           <ListState
             isLoading={missions.isLoading}
             isError={missions.isError}
@@ -102,10 +129,11 @@ export function AllocationSection({ orgId, eventId, canAllocate }: { orgId: stri
             onRetry={() => missions.refetch()}
           >
             <RowList busy={missions.isPlaceholderData}>
-              {missions.data?.items.map((mission) => (
-                <MissionRow key={mission.id} mission={mission} />
+              {pageOf(missionRows, missionPage).map((mission) => (
+                <MissionRow key={mission.id} mission={mission} ownOrgId={orgId} />
               ))}
             </RowList>
+            <Pager page={clamp(missionRows, missionPage)} pageSize={PAGE} total={missionRows.length} onPage={setMissionPage} />
           </ListState>
         </div>
       )}

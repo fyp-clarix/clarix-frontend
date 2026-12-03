@@ -13,10 +13,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, CircleXIcon, ExternalLinkIcon, HourglassIcon, Loader2Icon, WalletIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/api";
 import { Controller, useForm } from "react-hook-form";
 import { donateSchema, type DonateValues } from "../form-schemas";
 import { exceeds, maxDonation } from "../lib/donate";
-import { useDonate, useDonorWallet } from "../queries";
+import { useDonate, useDonationSince, useDonationStatus, useDonorWallet } from "../queries";
+
+// Read only in the submit handler, never while rendering.
+const clock = () => Date.now();
 
 const labelClass = "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 
@@ -28,13 +33,25 @@ type DonateDialogProps = {
 };
 
 /**
- * Donate tokens (shown as USDC) from the signed-in account's wallet straight to the item's recipient wallet. The request waits for the
- * Sepolia receipt, so the dialog shows waiting, then confirmed, still pending or failed.
+ * Donate tokens (shown as USDC) from the signed-in account's wallet straight to the item's recipient wallet. A PENDING
+ * answer is not an end (2026-12-03): the dialog keeps confirming, reading the donation every few seconds until it is
+ * CONFIRMED (received, with its transaction) or FAILED (nothing moved). A network error or 5xx on the donate call is
+ * treated as still confirming, since the transfer may already be sent: the dialog looks for the new donation and
+ * follows it once it appears.
  */
 export function DonateDialog({ open, request, item, onClose }: DonateDialogProps) {
   const wallet = useDonorWallet(open);
   const donate = useDonate(request.id, item.id);
   const [result, setResult] = useState<Donation | null>(null);
+  // Set when the donate call itself was lost in transit: the time it was sent, to find the donation it may have made.
+  const [lostAt, setLostAt] = useState<number | null>(null);
+  const client = useQueryClient();
+  const followed = useDonationStatus(result && result.status === "PENDING" ? result.id : null);
+  const found = useDonationSince(item.id, lostAt);
+  const lostDonation = found.data ?? null;
+  // What the dialog shows: the freshest read of the donation, once there is one.
+  const current = followed.data ?? lostDonation ?? result;
+  const confirming = (!!current && current.status === "PENDING") || (lostAt !== null && !lostDonation);
   const form = useForm<DonateValues>({ resolver: zodResolver(donateSchema), defaultValues: { amount: "" } });
   const { reset, setError, setValue, control } = form;
 
@@ -43,6 +60,13 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
   }, [open, reset]);
 
   const waiting = donate.isPending;
+
+  // Once settled, the wallet, the donor's donations and every request view are read again.
+  const settledStatus = current && current.status !== "PENDING" ? current.status : null;
+  useEffect(() => {
+    if (!settledStatus) return;
+    for (const queryKey of [queryKeys.wallet.mine(), queryKeys.donation.all, queryKeys.request.all]) void client.invalidateQueries({ queryKey });
+  }, [settledStatus, client]);
   const balance = wallet.data?.balances.trnsk;
   const stillNeeded = item.progress.availableQuantity;
   const max = balance ? maxDonation(balance, stillNeeded) : null;
@@ -51,6 +75,7 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
   function close() {
     if (waiting) return;
     setResult(null);
+    setLostAt(null);
     onClose();
   }
 
@@ -60,9 +85,17 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
       setError("amount", { message: `At most ${formatAmount(max)} ${TOKEN_SYMBOL}.` });
       return;
     }
+    const sentAt = clock();
     try {
       setResult(await donate.mutateAsync({ amount }));
     } catch (error) {
+      // No answer, or the server broke mid-way: the transfer may already be on its way, so never say it failed.
+      if (!(error instanceof ApiError) || error.status >= 500) {
+        if (!(error instanceof ApiError && error.status === 503)) {
+          setLostAt(sentAt);
+          return;
+        }
+      }
       if (error instanceof ApiError && [403, 409, 503].includes(error.status)) setError("root", { message: errorMessage(error, "Couldn't donate.") });
       else if (applyFieldErrors(error, setError, ["amount"]).length) setError("root", { message: errorMessage(error, "Couldn't donate. Try again.") });
     }
@@ -86,8 +119,24 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
           </div>
         </div>
 
-        {result ? (
-          <Outcome donation={result} />
+        {confirming ? (
+          <div className="grid justify-items-center gap-2 py-4 text-center" role="status">
+            <Loader2Icon className="size-8 text-primary motion-safe:animate-spin" aria-hidden="true" />
+            <p className="font-semibold text-foreground">Confirming on the blockchain…</p>
+            <p className="text-sm text-muted-foreground">
+              {lostAt !== null && !lostDonation
+                ? "We lost the connection while sending, so your donation may already be on its way. This updates as soon as it shows up."
+                : "Sepolia is taking a little longer. You can close this; your wallet's transactions update when it's done."}
+            </p>
+            {current?.chainTxHash && (
+              <a href={txUrl(current.chainTxHash)} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "rounded-sm font-mono")}>
+                {shortHex(current.chainTxHash)}
+                <ExternalLinkIcon aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        ) : current ? (
+          <Outcome donation={current} />
         ) : waiting ? (
           <div className="grid justify-items-center gap-2 py-4 text-center" role="status">
             <Loader2Icon className="size-8 text-primary motion-safe:animate-spin" aria-hidden="true" />
@@ -133,12 +182,10 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
                       </button>
                     )}
                   </div>
-                  {!fieldState.invalid && max && <FieldDescription>Up to the smaller of your balance and what&apos;s still needed.</FieldDescription>}
                   <FieldError errors={[fieldState.error]} />
                 </Field>
               )}
             />
-            <p className="text-xs text-muted-foreground">The request shows the amount, time and transaction, never your name.</p>
             {form.formState.errors.root?.message && (
               <p className="text-sm text-destructive" role="alert">
                 {form.formState.errors.root.message}
@@ -148,7 +195,11 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
         )}
 
         <DialogFooter className="rounded-b-sm">
-          {result ? (
+          {confirming ? (
+            <Button type="button" variant="outline" className="rounded-sm" onClick={close}>
+              Close
+            </Button>
+          ) : current ? (
             <Button type="button" className="rounded-sm" onClick={close}>
               Done
             </Button>
@@ -171,11 +222,11 @@ export function DonateDialog({ open, request, item, onClose }: DonateDialogProps
   );
 }
 
-/** What happened: received (with the transaction), still confirming, or failed with no tokens moved. */
+/** How it ended: received (with the transaction) or failed with no tokens moved. PENDING is shown as confirming above. */
 function Outcome({ donation }: { donation: Donation }) {
   const look = {
     CONFIRMED: { icon: CheckIcon, tone: "bg-chart-2/15 text-chart-2", title: `${formatAmount(donation.tokenAmount)} ${TOKEN_SYMBOL} received in the recipient's wallet`, note: null },
-    PENDING: { icon: HourglassIcon, tone: "bg-primary/15 text-primary", title: "Still confirming", note: "Sepolia is slow right now. It will update in your wallet's transactions." },
+    PENDING: { icon: HourglassIcon, tone: "bg-primary/15 text-primary", title: "Confirming on the blockchain", note: "It will update in your wallet's transactions." },
     FAILED: { icon: CircleXIcon, tone: "bg-destructive/15 text-destructive", title: "The transfer failed", note: "No tokens left your wallet. Try again in a moment." },
   }[donation.status];
   const Icon = look.icon;

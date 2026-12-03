@@ -1,5 +1,9 @@
 import type { EventItemCounts } from "@/lib/api";
+import { ProgressBar, type ProgressColors } from "@/components/display/progress-bar";
 import { cn } from "@/lib/utils";
+
+// Bright greens that read on a dark photo in either theme.
+const HERO_COLORS: ProgressColors = { from: "#4a8a6f", to: "#8fd3b0", underway: "rgb(143 211 176 / 0.34)", track: "rgb(255 255 255 / 0.1)", glow: "rgb(125 196 160 / 0.8)" };
 
 /**
  * How an event's request items stand: met, underway (something committed or completed) and still open.
@@ -10,37 +14,34 @@ export function NeedBar({
   labelled = true,
   onImage = false,
   hero = false,
+  colors,
   className,
 }: {
   counts: EventItemCounts;
   labelled?: boolean;
   onImage?: boolean;
-  /** The home slider's large bar: thicker, the met part glowing with light flowing along it. */
+  /** The home slider's large bar: thicker, glowing, with light flowing along the met and underway parts. */
   hero?: boolean;
+  /** Overrides the bar's colours (defaults: the theme's progress tokens; the hero's own bright greens on a photo). */
+  colors?: ProgressColors;
   className?: string;
 }) {
   const total = counts.met + counts.underway + counts.open;
-  const width = (n: number) => `${total ? (n / total) * 100 : 0}%`;
+  const pct = (n: number) => (total ? (n / total) * 100 : 0);
   const label = total ? `${counts.met} items met, ${counts.underway} underway, ${counts.open} still open` : "No items requested yet";
 
   return (
     <div className={cn("grid gap-1.5", className)}>
-      {hero ? (
-        <div role="img" aria-label={label} className="flex h-3.5 rounded-full bg-white/20 p-0.5 backdrop-blur-sm">
-          <span
-            className="relative h-full overflow-hidden rounded-full bg-linear-to-r from-[#4a8a6f] to-[#8fd3b0] motion-safe:animate-[need-glow_2.4s_ease-in-out_infinite,grow_1.1s_ease-out]"
-            style={{ width: width(counts.met) }}
-          >
-            <span className="absolute inset-y-0 left-0 w-2/5 bg-linear-to-r from-transparent via-white/70 to-transparent motion-safe:animate-[need-flow_2.2s_ease-in-out_infinite] motion-reduce:hidden" />
-          </span>
-          <span className="h-full rounded-r-full bg-[#8fd3b0]/45 motion-safe:animate-[grow_1.1s_ease-out]" style={{ width: width(counts.underway) }} />
-        </div>
-      ) : (
-        <div role="img" aria-label={label} className={cn("flex h-1.5 overflow-hidden rounded-full", onImage ? "bg-white/20" : "bg-muted-foreground/20")}>
-          <span className="h-full bg-chart-2" style={{ width: width(counts.met) }} />
-          <span className="h-full bg-[repeating-linear-gradient(-45deg,var(--chart-2)_0_3px,color-mix(in_srgb,var(--chart-2)_45%,transparent)_3px_6px)]" style={{ width: width(counts.underway) }} />
-        </div>
-      )}
+      <ProgressBar
+        done={pct(counts.met)}
+        underway={pct(counts.underway)}
+        size={hero ? "hero" : "sm"}
+        glow={hero}
+        grow={hero}
+        label={label}
+        colors={hero ? { ...HERO_COLORS, ...colors } : onImage ? { track: "rgb(255 255 255 / 0.2)", ...colors } : colors}
+        className={hero ? "backdrop-blur-sm" : undefined}
+      />
       {labelled && (
         <p className={cn("flex flex-wrap gap-x-3 gap-y-0.5 text-xs", hero ? "text-white/85" : "text-muted-foreground")} aria-hidden="true">
           {total ? (

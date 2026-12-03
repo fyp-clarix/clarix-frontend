@@ -25,3 +25,7 @@ export type OfferedVolunteer = Json<Offer["responses"][201]>;
 
 /** Without a status, the open missions: CREATED and IN_PROGRESS. */
 export type ListMissionsParams = { status?: MissionStatus; page?: number; pageSize?: number };
+
+/** A request item split into its portions, for the mission page (GET /missions/{id}/item-portions). */
+export type ItemPortions = Json<paths["/api/v1/missions/{missionId}/item-portions"]["get"]["responses"][200]>;
+export type ItemPortion = ItemPortions["items"][number];

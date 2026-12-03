@@ -23,3 +23,31 @@ export function useDonate(requestId: string, itemId: string) {
 export function useMyDonations(params: ListMyDonationsParams) {
   return useQuery({ queryKey: queryKeys.donation.mine(params), queryFn: () => donationApi.listMyDonations(params) });
 }
+
+const CONFIRM_POLL_MS = 3_000;
+const settled = (status: string | undefined) => status === "CONFIRMED" || status === "FAILED";
+
+/** A donation still waiting for its Sepolia receipt, read again every few seconds until it is CONFIRMED or FAILED. */
+export function useDonationStatus(donationId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.donation.detail(donationId ?? ""),
+    queryFn: () => donationApi.getMyDonation(donationId!),
+    enabled: !!donationId,
+    refetchInterval: (query) => (settled(query.state.data?.status) ? false : CONFIRM_POLL_MS),
+  });
+}
+
+/**
+ * After a donate call that failed in transit (network error or 5xx) the transfer may still have gone: look for the
+ * donor's newest donation to this item made since `since`, so the dialog can follow it like any other.
+ */
+export function useDonationSince(itemId: string, since: number | null) {
+  const params = { pageSize: 5 };
+  return useQuery({
+    queryKey: queryKeys.donation.mine(params),
+    queryFn: () => donationApi.listMyDonations(params),
+    enabled: since !== null,
+    refetchInterval: since !== null ? CONFIRM_POLL_MS : false,
+    select: (page) => page.items.find((d) => d.item.id === itemId && since !== null && Date.parse(d.createdAt) >= since - 5_000) ?? null,
+  });
+}

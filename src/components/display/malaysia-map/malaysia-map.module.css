@@ -26,6 +26,43 @@
   background: var(--foreground);
   color: var(--background);
 }
+/* A context place (e.g. the organization's stock site): a small square icon, under the pins, not clickable. */
+.site {
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+  color: var(--foreground);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 25%, transparent);
+}
+.site svg {
+  width: 14px;
+  height: 14px;
+}
+.pin {
+  z-index: 1;
+}
+/* How many share the pin (e.g. events at one place), on its top-right edge. The marker is already positioned. */
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  border: 2px solid var(--card);
+  font: 600 10px/1 var(--font-plex-mono), ui-monospace, monospace;
+  pointer-events: none;
+}
 .attention {
   border-color: var(--destructive);
 }

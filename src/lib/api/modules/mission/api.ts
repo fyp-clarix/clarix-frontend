@@ -1,7 +1,7 @@
 import { api } from "../../client";
 import { unwrap } from "../../errors";
 import { imagesBody } from "../../upload";
-import type { CancelMissionBody, ListMissionsParams, Mission, MissionList, OfferedVolunteer, OfferVolunteerBody, RequestMissions } from "./types";
+import type { CancelMissionBody, ListMissionsParams, Mission, MissionList, OfferedVolunteer, OfferVolunteerBody, RequestMissions, ItemPortions } from "./types";
 
 // MissionModule: MissionController (/missions/{missionId}), OrganizationMissionController (/organizations/{orgId}/missions),
 // EventMissionController (/organizations/{orgId}/events/{eventId}/missions) and RequestMissionController (/requests/{requestId}/missions).
@@ -12,6 +12,11 @@ const page = ({ status, page = 1, pageSize = 20 }: ListMissionsParams) => ({ sta
 // The requester, the contributing organization, the event's lead and the volunteers offered it. Anyone else gets ApiError 404.
 export async function getMission(missionId: string): Promise<Mission> {
   return unwrap(await api.GET("/api/v1/missions/{missionId}", { params: { path: { missionId } } }));
+}
+
+/** The mission's request item split into its portions (done first, then on the way), this mission's marked. */
+export async function getItemPortions(missionId: string): Promise<ItemPortions> {
+  return unwrap(await api.GET("/api/v1/missions/{missionId}/item-portions", { params: { path: { missionId } } }));
 }
 
 // An accepted volunteer of a mission in progress, with 1–5 JPEG, PNG or WebP photos of up to 5 MB each. Completes the

@@ -24,6 +24,7 @@ import { canRequestAsMember } from "../../lib/permissions";
 import { usePublicEvent } from "../../queries";
 import { RequestCard } from "./request-card";
 import { RequestModal } from "./request-modal";
+import { AllocateItemButton } from "@/features/mission/components/allocation/allocate-item-button";
 
 const sectionHeading = "font-heading text-2xl leading-none font-extrabold text-foreground uppercase";
 const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -133,6 +134,10 @@ export function PublicEventView() {
   const { event, organizations } = detail.data;
   const selected = places.find((p) => p.id === placeId) ?? null;
   const canRequest = event.status === "ACTIVE" && canRequestAsMember(account);
+  // The event lead's lead coordinators allocate from here too (convenience only; the backend decides).
+  const leadId = organizations.find((o) => o.role === "LEAD")?.id;
+  const allocatorOrg =
+    event.status === "ACTIVE" && account?.membership?.role === "LEAD_COORDINATOR" && account.membership.organizationId === leadId ? leadId : null;
   const filtered = !!placeId || !!category || status !== "ALL" || fundsOnly;
 
   function pick(id: string | null) {
@@ -299,7 +304,16 @@ export function PublicEventView() {
         <OrgTileGrid orgs={organizations.map((org) => ({ id: org.id, name: org.name, logoUrl: org.logoUrl, lead: org.role === "LEAD", caption: org.role === "LEAD" ? "Lead" : TYPE_LABEL[org.type] }))} />
       </section>
 
-      <RequestModal request={opened} eventStatus={event.status} onClose={() => openRequest(null)} />
+      <RequestModal
+        request={opened}
+        eventStatus={event.status}
+        onClose={() => openRequest(null)}
+        itemAction={
+          allocatorOrg && opened
+            ? (item) => <AllocateItemButton orgId={allocatorOrg} eventId={event.id} item={item} requestTitle={opened.title} place={opened.location.name} />
+            : undefined
+        }
+      />
     </main>
   );
 }

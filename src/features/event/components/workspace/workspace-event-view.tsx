@@ -85,20 +85,21 @@ export function WorkspaceEventView() {
             </div>
           );
         }}
-        afterHeader={takesPart ? <BriefingCard eventId={eventId} /> : null}
+        // The AI briefing button sits on the description's row; for the lead, Allocation comes before the declared stock.
+        besideDescription={takesPart ? <BriefingCard eventId={eventId} /> : null}
+        afterHeader={
+          detail.data && takesPart && leadsEvent(detail.data, orgId) ? (
+            <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} canDecide={role === "LEAD_COORDINATOR" || role === "COORDINATOR"} />
+          ) : null
+        }
         beforeOrganizations={
           detail.data && takesPart ? (
-            <>
-              <EventUrgencySection
-                eventId={eventId}
-                orgId={orgId}
-                canOverride={canAllocate(detail.data, account)}
-                showSuggestions={leadsEvent(detail.data, orgId) && role === "LEAD_COORDINATOR"}
-              />
-              {leadsEvent(detail.data, orgId) && (
-                <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} />
-              )}
-            </>
+            <EventUrgencySection
+              eventId={eventId}
+              orgId={orgId}
+              canOverride={canAllocate(detail.data, account)}
+              showSuggestions={leadsEvent(detail.data, orgId) && role === "LEAD_COORDINATOR"}
+            />
           ) : null
         }
       />

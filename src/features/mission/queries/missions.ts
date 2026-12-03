@@ -15,6 +15,11 @@ export function useOrganizationMissions(orgId: string, params: ListMissionsParam
   });
 }
 
+/** The request item's portions for the mission page; refreshed with the mission (same "mission" key group). */
+export function useItemPortions(missionId: string) {
+  return useQuery({ queryKey: queryKeys.mission.portions(missionId), queryFn: () => missionApi.getItemPortions(missionId) });
+}
+
 /** Every portion of a request, for its requester. */
 export function useRequestMissions(requestId: string) {
   return useQuery({ queryKey: queryKeys.mission.request(requestId), queryFn: () => missionApi.listRequestMissions(requestId) });

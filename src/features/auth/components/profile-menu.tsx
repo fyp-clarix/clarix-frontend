@@ -10,14 +10,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { PlatformRole } from "@/lib/api";
-import { HandHeartIcon, LogOutIcon, RouteIcon, UserRoundIcon } from "lucide-react";
+import type { MembershipRole, PlatformRole } from "@/lib/api";
+import { BriefcaseIcon, HandHeartIcon, LogOutIcon, RouteIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "../hooks/use-auth";
 
 const ROLE_LABEL: Record<PlatformRole, string> = { SYSTEM_ADMIN: "System administrator", MEMBER: "Member" };
+const MEMBER_ROLE: Record<MembershipRole, string> = { ORG_ADMIN: "Org admin", LEAD_COORDINATOR: "Lead coordinator", COORDINATOR: "Coordinator", STAFF: "Staff" };
 
 /** Rounded account button: who is signed in, then Profile, My requests, My missions and Log out. Everything else is on /profile. */
 export function ProfileMenu() {
@@ -48,9 +49,30 @@ export function ProfileMenu() {
           <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
             <span className="text-sm font-medium text-foreground">{account.displayName}</span>
             <span className="truncate text-xs text-muted-foreground">{account.email}</span>
-            <span className="mt-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">{ROLE_LABEL[account.platformRole]}</span>
+            {!account.membership && <span className="mt-1 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">{ROLE_LABEL[account.platformRole]}</span>}
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        {/* A member sees their organization and their role in it, and gets to its workspace in one click. */}
+        {account.membership && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href={`/organizations/${account.membership.organizationId}/workspace`} />} className="gap-2.5 py-2">
+              <EntityAvatar
+                url={account.membership.organizationLogoUrl}
+                id={account.membership.organizationId}
+                name={account.membership.organizationName}
+                size={28}
+                kind="organization"
+                className="rounded-sm"
+              />
+              <span className="grid min-w-0 flex-1">
+                <span className="truncate text-sm font-medium text-foreground">{account.membership.organizationName}</span>
+                <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">{MEMBER_ROLE[account.membership.role]}</span>
+              </span>
+              <BriefcaseIcon className="text-muted-foreground" aria-label="Open workspace" />
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/profile" />}>
           <UserRoundIcon />

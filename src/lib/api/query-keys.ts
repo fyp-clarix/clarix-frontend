@@ -73,6 +73,7 @@ export const queryKeys = {
   mission: {
     all: ["mission"] as const,
     detail: (missionId: string) => [...queryKeys.mission.all, "detail", missionId] as const,
+    portions: (missionId: string) => [...queryKeys.mission.all, "portions", missionId] as const,
     organization: (orgId: string, params: ListMissionsParams = {}) => [...queryKeys.mission.all, "organization", orgId, params] as const,
     event: (orgId: string, eventId: string, params: ListMissionsParams = {}) => [...queryKeys.mission.all, "event", orgId, eventId, params] as const,
     request: (requestId: string) => [...queryKeys.mission.all, "request", requestId] as const,

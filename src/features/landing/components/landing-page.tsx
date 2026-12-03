@@ -132,7 +132,7 @@ export function LandingPage() {
           </svg>
           <div className={styles.foot}>
             <div className={`${styles.wrap} ${styles.footInner}`}>
-              <span>Agent roles are illustrative</span>
+              <span>Clarix&apos;s own agents · event and figures simulated</span>
             </div>
           </div>
         </World>

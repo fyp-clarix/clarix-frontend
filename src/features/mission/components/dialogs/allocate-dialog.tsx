@@ -84,6 +84,8 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
     <FormDialog
       open={target !== null}
       onClose={onClose}
+      // Above the event page's request window (z-70), where it can also open.
+      layerClassName="z-80"
       title={action}
       description={`Pick contributed ${service ? "help" : "stock"} that matches this item. Its owner accepts before it becomes a mission.`}
       submitLabel={action}
@@ -133,11 +135,13 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
                     </span>
                     <EntityAvatar url={owner.logoUrl} id={owner.id} name={owner.name} size={28} kind="organization" />
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-foreground">{owner.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {contribution.inventory.name}
-                        {owner.id === orgId && " · your organization"}
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-sm font-medium text-foreground">{owner.name}</span>
+                        {owner.id === orgId && (
+                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-primary-foreground uppercase">Your organization</span>
+                        )}
                       </span>
+                      <span className="block truncate text-xs text-muted-foreground">{contribution.inventory.name}</span>
                     </span>
                     <span className="font-mono text-sm whitespace-nowrap tabular-nums">
                       {formatQuantity(contribution.remainingQuantity)} <span className="text-xs text-muted-foreground">{units(contribution.remainingQuantity)} left</span>

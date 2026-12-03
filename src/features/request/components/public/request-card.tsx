@@ -1,5 +1,6 @@
 "use client";
 
+import { ProgressBar } from "@/components/display/progress-bar";
 import { CategoryChip, lookFor } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { LiveFlashLi } from "@/components/display/live-flash-li";
@@ -43,10 +44,7 @@ export function RequestCard({ request, onOpen }: { request: PublicRequest; onOpe
           ))}
         </span>
         <span className="grid gap-1.5">
-          <span className="flex h-2 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
-            <span className="h-full bg-chart-2 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${shares.completed}%` }} />
-            <span className="h-full bg-chart-2/40 transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${shares.committed}%` }} />
-          </span>
+          <ProgressBar done={shares.completed} underway={shares.committed} size="md" />
           <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
             {shares.completed}% met{shares.committed > 0 && ` · ${shares.committed}% on the way`}
           </span>

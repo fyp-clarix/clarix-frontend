@@ -100,7 +100,7 @@ export const CACHE_WRITES: Partial<Record<LiveEventName, Write>> = {
   mission: (client, { id, data }) => {
     if (!id) return;
     client.setQueryData(queryKeys.mission.detail(id), data as Mission);
-    invalidate(client, [...queryKeys.mission.all, "organization"], [...queryKeys.mission.all, "event"], [...queryKeys.mission.all, "request"]);
+    invalidate(client, [...queryKeys.mission.all, "organization"], [...queryKeys.mission.all, "event"], [...queryKeys.mission.all, "request"], [...queryKeys.mission.all, "portions"]);
   },
   // These carry one row of a list the page holds per filter, so the lists on screen fetch again instead.
   assignment: (client) => invalidate(client, ["eventAssignment"]),

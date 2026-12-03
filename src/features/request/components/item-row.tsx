@@ -16,7 +16,7 @@ import { ItemProgress } from "./item-progress";
 export function ItemRow({ item, action, children }: { item: PublicRequestItem; action?: ReactNode; children?: ReactNode }) {
   return (
     <LiveFlashLi
-      value={`${item.status}:${item.progress.completedQuantity}:${item.progress.committedQuantity}:${item.proof.completedPortions}`}
+      value={`${item.status}:${item.progress.completedQuantity}:${item.progress.committedQuantity}:${item.progress.pendingQuantity}:${item.proof.completedPortions}`}
       className="-mx-2 grid gap-2.5 rounded-sm px-2 py-3 first:pt-0 last:pb-0"
     >
       <div className="flex items-start gap-2.5">

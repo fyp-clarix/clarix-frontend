@@ -12,6 +12,10 @@ import { portion } from "../../lib/units";
 import { useProposeAssignment } from "../../queries/allocation";
 import { AllocateDialog, type AllocationTarget } from "../dialogs/allocate-dialog";
 import { RowList } from "../list-state";
+import { Pager } from "@/components/table/pager";
+
+// Shown 5 at a time, like the rest of Allocation.
+const PAGE = 5;
 
 type OpenItemsProps = {
   orgId: string;
@@ -26,9 +30,11 @@ type OpenItemsProps = {
 export function OpenItems({ orgId, eventId, needs, event, proposals, canAllocate }: OpenItemsProps) {
   const propose = useProposeAssignment(orgId, eventId);
   const [target, setTarget] = useState<AllocationTarget | null>(null);
+  const [page, setPage] = useState(1);
   const stock = eventStock(event);
   const pending = pendingByItem(proposals);
   const rows = needs.requests.flatMap((request) => request.items.filter(isAllocatable).map((item) => ({ request, item })));
+  const shownPage = Math.min(page, Math.max(1, Math.ceil(rows.length / PAGE)));
 
   async function allocate(body: ProposeAssignmentBody) {
     const created = await propose.mutateAsync(body);
@@ -42,7 +48,7 @@ export function OpenItems({ orgId, eventId, needs, event, proposals, canAllocate
   return (
     <>
       <RowList>
-        {rows.map(({ request, item }) => {
+        {rows.slice((shownPage - 1) * PAGE, shownPage * PAGE).map(({ request, item }) => {
           const fits = matchingStock(item, stock);
           const waiting = pending.get(item.id);
           const service = item.type === "SERVICE";
@@ -85,6 +91,7 @@ export function OpenItems({ orgId, eventId, needs, event, proposals, canAllocate
           );
         })}
       </RowList>
+      <Pager page={shownPage} pageSize={PAGE} total={rows.length} onPage={setPage} />
       <AllocateDialog target={target} stock={stock}orgId={orgId} onClose={() => setTarget(null)} onSubmit={allocate} />
     </>
   );

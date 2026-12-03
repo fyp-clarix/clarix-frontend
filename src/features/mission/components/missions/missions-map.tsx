@@ -1,9 +1,10 @@
 "use client";
 
-import { MalaysiaMap, type MalaysiaMapHandle, type MapPin, type MapRoute } from "@/components/display/malaysia-map";
+import { groupByPlace, MalaysiaMap, splitColor, type MalaysiaMapHandle, type MapPin, type MapRoute, type MapSite } from "@/components/display/malaysia-map";
 import type { Mission } from "@/lib/api";
 import { plural } from "@/lib/quantity";
 import { cn } from "@/lib/utils";
+import { WarehouseIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { usePlaces, useStockRows } from "../../queries/missions";
@@ -26,33 +27,60 @@ export function MissionsMap({ orgId, missions }: { orgId: string; missions: Miss
   const mapRef = useRef<MalaysiaMapHandle>(null);
   const ongoing = useMemo(() => missions.filter((m) => m.status === "CREATED" || m.status === "IN_PROGRESS"), [missions]);
 
+  // One pin per place: several missions to one shelter share it, and its number counts them. Each mission keeps its
+  // own route from the nearest site.
+  const groups = useMemo(() => groupByPlace(ongoing, (m) => m.request.location), [ongoing]);
   const { pins, routes } = useMemo(() => {
     const where = new Map((places.data ?? []).map((p) => [p.id, [p.longitude, p.latitude] as [number, number]]));
     const pins: MapPin[] = [];
     const routes: MapRoute[] = [];
-    for (const mission of ongoing) {
-      const to = where.get(mission.request.location.id);
+    for (const group of groups) {
+      const to = where.get(group.id);
       if (!to) continue;
+      const waiting = group.items.filter((m) => m.status === "CREATED").length;
       pins.push({
-        id: mission.id,
+        id: group.id,
         latitude: to[1],
         longitude: to[0],
-        label: mission.request.location.name,
-        count: 1,
-        attention: mission.status === "CREATED",
-        color: COLORS[mission.status as keyof typeof COLORS],
-        ariaLabel: `${mission.item.description} to ${mission.request.location.name}`,
+        label: group.place.name,
+        count: group.items.length,
+        attention: waiting > 0,
+        // Missions on the way and waiting at one place split the pin into both colours.
+        color: splitColor(group.items.map((m) => COLORS[m.status as keyof typeof COLORS])),
+        ariaLabel: `${group.place.name}: ${plural(group.items.length, "mission")}${waiting ? `, ${waiting} waiting for volunteers` : ""}`,
       });
-      const sites = (stock.data?.items ?? []).filter((row) => row.category.code === mission.item.category.code).map((row) => where.get(row.location.id)).filter((p): p is [number, number] => !!p);
-      const from = sites.sort((a, b) => near(a, to) - near(b, to))[0];
-      if (from && near(from, to) > 0.0004) routes.push({ id: mission.id, from, to, color: COLORS[mission.status as keyof typeof COLORS], moving: mission.status === "IN_PROGRESS" });
+      for (const mission of group.items) {
+        const sites = (stock.data?.items ?? []).filter((row) => row.category.code === mission.item.category.code).map((row) => where.get(row.location.id)).filter((p): p is [number, number] => !!p);
+        const from = sites.sort((a, b) => near(a, to) - near(b, to))[0];
+        if (from && near(from, to) > 0.0004) routes.push({ id: mission.id, from, to, color: COLORS[mission.status as keyof typeof COLORS], moving: mission.status === "IN_PROGRESS" });
+      }
     }
     return { pins, routes };
-  }, [ongoing, places.data, stock.data]);
+  }, [groups, places.data, stock.data]);
 
+  // Every site where the organization holds stock, whether or not a route starts there, so the routes have a visible start.
+  const sites = useMemo(() => {
+    const where = new Map((places.data ?? []).map((p) => [p.id, p]));
+    const seen = new Map<string, MapSite>();
+    for (const row of stock.data?.items ?? []) {
+      const place = where.get(row.location.id);
+      if (place && !seen.has(place.id)) seen.set(place.id, { id: place.id, latitude: place.latitude, longitude: place.longitude, label: `Your site · ${row.location.name}` });
+    }
+    return [...seen.values()];
+  }, [places.data, stock.data]);
+
+  // `selected` is a place. Picking a mission in the list flies to its place; deselecting (in the list, or the pin
+  // again) zooms back out. Every mission at the selected place is highlighted in the list.
   function pick(id: string | null) {
     setSelected(id);
     if (id) mapRef.current?.focusPin(id);
+    else mapRef.current?.showAll();
+  }
+
+  // The map flies to a pin by itself when it's clicked, so only the deselect needs handling here.
+  function pickOnMap(id: string | null) {
+    setSelected(id);
+    if (!id) mapRef.current?.showAll();
   }
 
   return (
@@ -63,15 +91,20 @@ export function MissionsMap({ orgId, missions }: { orgId: string; missions: Miss
           handleRef={mapRef}
           pins={pins}
           routes={routes}
+          sites={sites}
           selectedId={selected}
-          onSelect={setSelected}
+          onSelect={pickOnMap}
           fitToPins
           renderTooltip={(pin) => {
-            const mission = ongoing.find((m) => m.id === pin.id);
-            return mission && (
+            const group = groups.find((g) => g.id === pin.id);
+            return group && (
               <span className="grid gap-0.5 text-left">
-                <span className="font-medium">{mission.item.description}</span>
-                <span className="text-xs text-muted-foreground">{mission.request.location.name}</span>
+                <span className="font-medium">{group.place.name}</span>
+                {group.items.map((m) => (
+                  <span key={m.id} className="text-xs text-muted-foreground">
+                    {m.item.description} · {STATUS[m.status as keyof typeof STATUS]}
+                  </span>
+                ))}
               </span>
             );
           }}
@@ -84,6 +117,10 @@ export function MissionsMap({ orgId, missions }: { orgId: string; missions: Miss
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full" style={{ background: COLORS.CREATED }} aria-hidden="true" />
             Waiting for volunteers
+          </span>
+          <span className="flex items-center gap-1.5">
+            <WarehouseIcon className="size-3.5 text-foreground" aria-hidden="true" />
+            Your site
           </span>
           <span>– – from your nearest site (shown, not tracked)</span>
         </div>
@@ -98,11 +135,11 @@ export function MissionsMap({ orgId, missions }: { orgId: string; missions: Miss
               <li key={mission.id} className="relative">
                 <button
                   type="button"
-                  onClick={() => pick(selected === mission.id ? null : mission.id)}
-                  aria-pressed={selected === mission.id}
+                  onClick={() => pick(selected === mission.request.location.id ? null : mission.request.location.id)}
+                  aria-pressed={selected === mission.request.location.id}
                   className={cn(
                     "grid w-full gap-1 rounded-sm border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                    selected === mission.id ? "border-primary bg-primary/5" : "border-border hover:border-foreground/40",
+                    selected === mission.request.location.id ? "border-primary bg-primary/5" : "border-border hover:border-foreground/40",
                   )}
                 >
                   <span className="flex items-center justify-between gap-2">

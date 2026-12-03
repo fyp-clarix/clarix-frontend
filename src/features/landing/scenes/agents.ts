@@ -9,8 +9,9 @@ import type { Scene, SceneContext } from "./types";
 type Node = { n: string; d: string; p: THREE.Vector3; core: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>; halo: THREE.Sprite; ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>; lab: Label };
 type Status = "draft" | "await" | "approved";
 
-// "Many agents. One decision.": a simulated event drops a request into the intake agent, the
-// request is handed from agent to agent, and a person approves the proposal. Agent roles are illustrative.
+// "Many agents. One decision.": a simulated event drops a request into the copilot, and it passes through
+// Clarix's real agents (clarix-agents: triage, review flags, allocation, briefing) to a suggestion the event lead
+// approves. The roles are the real ones; the event and its figures are simulated.
 export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene | null {
   const R = createRenderer(role(stage, "gl"));
   if (!R) return null;
@@ -29,11 +30,11 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
 
   const L = createLabels(role(stage, "labels"));
   const nodeSpec = [
-    ["Intake agent", "New request: 1,200 L water", [0, 0, 0]],
-    ["Need agent", "770 L still open", [3.4, 1.1, -2.8]],
-    ["Stock agent", "900 L found at Kuantan", [6.9, -0.7, -5.6]],
-    ["Route agent", "Gua Musang road open", [10.1, 0.9, -8.7]],
-    ["Proposal agent", "Drafts P-0147: send 600 L", [13.4, -0.1, -11.8]],
+    ["Copilot", "New request: 1,200 L water", [0, 0, 0]],
+    ["Triage agent", "Urgency 86 · 770 L open", [3.4, 1.1, -2.8]],
+    ["Flag agent", "No duplicate found", [6.9, -0.7, -5.6]],
+    ["Allocation agent", "Suggests 600 L from Kuantan", [10.1, 0.9, -8.7]],
+    ["Briefing agent", "1 suggestion for the lead", [13.4, -0.1, -11.8]],
   ] as const;
   const NODES: Node[] = nodeSpec.map(([n, d, xyz]) => {
     const p = new THREE.Vector3(...xyz);
@@ -116,7 +117,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
   let entered = false;
   const tick = frameClock();
 
-  // The proposal card, held in front of the camera
+  // The suggestion card, held in front of the camera
   const cv = document.createElement("canvas");
   cv.width = 1024;
   cv.height = 600;
@@ -150,7 +151,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     g.stroke();
     g.font = `600 24px ${F.mono}`;
     g.fillStyle = C.mute;
-    g.fillText("P-0147 · PROPOSAL", 52, 70);
+    g.fillText("S-0147 · SUGGESTION", 52, 70);
     const chip = { draft: "DRAFTING", await: "AWAITING LEAD", approved: "APPROVED" }[status];
     g.textAlign = "right";
     g.fillStyle = status === "await" ? C.brass : status === "approved" ? C.sage : C.mute;
@@ -159,7 +160,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     g.font = `800 66px ${F.display}`;
     g.fillStyle = C.ink;
     g.fillText("600 L WATER → KUALA KRAI", 52, 158);
-    ([["NEED", "770 L still open"], ["STOCK", "900 L at Kuantan"], ["ROUTE", "Gua Musang road open"]] as const).forEach(([a, b], i) => {
+    ([["URGENCY", "86 · 770 L still open"], ["STOCK", "900 L at Kuantan"], ["DISTANCE", "Nearest site, 210 km"]] as const).forEach(([a, b], i) => {
       const y = 232 + i * 64;
       if (i < lines) {
         g.font = `600 24px ${F.mono}`;
@@ -303,7 +304,7 @@ export function createAgentsScene(stage: HTMLElement, ctx: SceneContext): Scene 
     } else cam.position.lerp(camP, 0.1);
     cam.lookAt(camT);
 
-    // The proposal and a person's approval
+    // The suggestion and a person's approval
     const lines = Math.floor(clamp((p - 0.72) / 0.05) * 3.99);
     const status: Status = p < 0.78 ? "draft" : p < 0.87 ? "await" : "approved";
     const pressed = p > 0.84 && p < 0.87;
