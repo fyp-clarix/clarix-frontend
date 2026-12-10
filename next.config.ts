@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
 
 const nextConfig: NextConfig = {
+  // A self-contained server.js with only the files it needs, for the Docker image.
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
