@@ -27,8 +27,9 @@ jobs:
 
       - run: npm ci
 
+      # next typegen writes the route types (PageProps, LayoutProps) into .next/types, which a fresh checkout lacks.
       - name: Type-check
-        run: npx tsc --noEmit -p tsconfig.json
+        run: npm run typecheck
 
       - name: Lint
         run: npm run lint
