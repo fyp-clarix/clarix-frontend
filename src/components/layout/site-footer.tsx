@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SITE_PAGES } from "./site-pages";
+import { DEVELOPER_GITHUB as GITHUB, SITE_PAGES } from "./site-pages";
 
 // The same pinned contract the Transparency check reads (public, not a secret).
 const CONTRACT = process.env.NEXT_PUBLIC_ANCHOR_CONTRACT || "0xCB042b9Ef8C4A9b3DdF49EC6F825462FDD8f6bd0";
-const GITHUB = "https://github.com/sirius-04";
 
 // The same pages as the top nav, from the one shared list.
 const EXPLORE = SITE_PAGES;

@@ -10,6 +10,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties 
 import styles from "./landing.module.css";
 import { MagneticLink } from "./magnetic-link";
 import { SplitFlap } from "@/components/display/split-flap";
+import { DEVELOPER_GITHUB } from "@/components/layout/site-pages";
 import { SplashScreen } from "@/components/layout/splash-screen";
 import { useWorldLoop } from "../hooks/use-world-loop";
 import { World } from "./world";
@@ -199,6 +200,9 @@ export function LandingPage() {
           <footer className={styles.footer}>
             <div className={`${styles.wrap} ${styles.footerInner}`}>
               <span>CLARIX · Final-year academic project</span>
+              <a className={styles.footerLink} href={DEVELOPER_GITHUB} target="_blank" rel="noreferrer">
+                Developer · github.com/sirius-04 ↗
+              </a>
               <span>Simulated events and data. No real money moves.</span>
             </div>
           </footer>

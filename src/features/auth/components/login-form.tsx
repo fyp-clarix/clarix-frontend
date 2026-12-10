@@ -9,8 +9,10 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { DemoAccountsDialog } from "./demo-accounts-dialog";
 import { SubmitButton, TextField } from "./form-parts";
 import { useSignedInRedirect } from "../hooks/use-signed-in-redirect";
+import { DEMO_ACCOUNTS_ON } from "../lib/demo-accounts";
 import { clearRegisteredEmail, peekRegisteredEmail } from "../lib/registered-email";
 import { loginSchema, type LoginValues } from "../form-schemas";
 import { useAuth } from "../hooks/use-auth";
@@ -76,6 +78,7 @@ export function LoginForm() {
           </p>
         )}
         <SubmitButton pending={login.isPending || login.isSuccess}>Sign in</SubmitButton>
+        {DEMO_ACCOUNTS_ON && <DemoAccountsDialog />}
       </FieldGroup>
       <p className="mt-6 text-sm text-muted-foreground">
         New here?{" "}

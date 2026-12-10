@@ -7,3 +7,6 @@ export const SITE_PAGES = [
   { href: "/transparency", label: "Transparency" },
   { href: "/leaderboard", label: "Leaderboard" },
 ] as const;
+
+/** The developer's GitHub, credited in the site footer and the landing page's footer. */
+export const DEVELOPER_GITHUB = "https://github.com/sirius-04";
