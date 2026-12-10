@@ -84,3 +84,15 @@ jobs:
             NEXT_PUBLIC_DEMO_PASSWORD=${{ vars.NEXT_PUBLIC_DEMO_PASSWORD }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Tell clarix-deploy to bump versions.env to this image and deploy it. The org secret is a fine-grained
+      # token with Contents: write on clarix-deploy only (GITHUB_TOKEN can't start another repo's workflow).
+      - name: Trigger deploy
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/fyp-clarix/clarix-deploy/dispatches \
+            -f event_type=image-published \
+            -f 'client_payload[service]=frontend' \
+            -f "client_payload[tag]=sha-${GITHUB_SHA::7}"
