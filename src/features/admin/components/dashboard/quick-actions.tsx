@@ -2,76 +2,115 @@
 
 import { CreateEventDialog } from "@/features/event/components/dialogs/create-event-dialog";
 import type { CreateEventOutput } from "@/features/event/form-schemas";
-import { cn } from "@/lib/utils";
-import { Building2Icon, HandHeartIcon, MailPlusIcon, PlusIcon, ShieldCheckIcon, StarIcon, UserCogIcon } from "lucide-react";
+import {
+  Building2Icon,
+  HandHeartIcon,
+  MailPlusIcon,
+  PlusIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useCreateEvent } from "../../queries";
 
-const tile =
-  "group flex items-center gap-3 rounded-md border border-border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+// Pills on a tinted band, so the actions read as buttons, apart from the bordered figure tiles below.
+const pill =
+  "group inline-flex h-10 min-w-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const primaryPill =
+  "inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-[13.5px] font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-function Tile({ icon, title, hint, badge, primary }: { icon: ReactNode; title: string; hint: string; badge?: number; primary?: boolean }) {
+function Badge({ count }: { count: number }) {
+  if (!count) return null;
   return (
-    <>
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", primary ? "bg-primary text-primary-foreground" : "bg-primary/12 text-primary")} aria-hidden="true">
-        {icon}
-      </span>
-      <span className="grid min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-[14px] font-semibold">
-          {title}
-          {!!badge && <span className="rounded-full bg-destructive px-1.5 font-mono text-[10.5px] text-white tabular-nums">{badge}</span>}
-        </span>
-        <span className="truncate text-[12px] text-muted-foreground">{hint}</span>
-      </span>
-    </>
+    <span className="rounded-full bg-destructive px-1.5 font-mono text-[10.5px] text-white tabular-nums">
+      {count}
+    </span>
   );
 }
 
 /**
  * The admin's common jobs, one click away: create an event (then invite its lead on the event's page), review
- * applications, invite a lead to an event that has none, feature events, manage accounts and check the public record.
+ * applications, invite a lead to an event that has none, and review appeals. Everything else is in the admin rail.
  */
-export function QuickActions({ pendingApplications, eventWithoutLead }: { pendingApplications: number; eventWithoutLead: { id: string; title: string } | null }) {
+export function QuickActions({
+  pendingApplications,
+  eventWithoutLead,
+}: {
+  pendingApplications: number;
+  eventWithoutLead: { id: string; title: string } | null;
+}) {
   const router = useRouter();
   const create = useCreateEvent();
   const [creating, setCreating] = useState(false);
 
-  async function createEvent(values: CreateEventOutput) {
-    const event = await create.mutateAsync(values);
+  async function createEvent(values: CreateEventOutput, cover: File | null) {
+    const { event, coverSaved } = await create.mutateAsync({
+      body: values,
+      cover,
+    });
+    if (!coverSaved)
+      toast.warning(
+        `${event.title} was created, but its cover didn't upload. Add it from the event's page.`,
+      );
     toast.success(`${event.title} created. Invite its lead next.`);
     router.push(`/admin/events/${event.id}`);
   }
 
   return (
-    <section aria-label="Quick actions" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-      <button type="button" className={tile} onClick={() => setCreating(true)} aria-haspopup="dialog">
-        <Tile primary icon={<PlusIcon className="size-4.5" />} title="Create event" hint="Start a relief operation, then invite its lead" />
+    <section
+      aria-label="Quick actions"
+      className="flex flex-wrap items-center gap-2 rounded-xl bg-secondary/70 p-2 ring-1 ring-border/60 ring-inset"
+    >
+      <span className="px-2.5 font-mono text-[10.5px] tracking-[0.14em] text-muted-foreground uppercase">
+        Quick actions
+      </span>
+      <button
+        type="button"
+        className={primaryPill}
+        onClick={() => setCreating(true)}
+        aria-haspopup="dialog"
+      >
+        <PlusIcon className="size-4" aria-hidden="true" />
+        Create event
       </button>
-      <Link href="/admin/organizations" className={tile}>
-        <Tile icon={<Building2Icon className="size-4.5" />} title="Review applications" hint="Approve or reject organizations" badge={pendingApplications} />
+      <Link
+        href="/admin/organizations"
+        className={pill}
+        title="Approve or reject organizations"
+      >
+        <Building2Icon className="size-4 text-primary" aria-hidden="true" />
+        Review applications
+        <Badge count={pendingApplications} />
       </Link>
-      {eventWithoutLead ? (
-        <Link href={`/admin/events/${eventWithoutLead.id}`} className={tile}>
-          <Tile icon={<MailPlusIcon className="size-4.5" />} title="Invite a lead" hint={`${eventWithoutLead.title} has no lead yet`} />
-        </Link>
-      ) : (
-        <Link href="/admin/events" className={tile}>
-          <Tile icon={<StarIcon className="size-4.5" />} title="Feature events" hint="Choose what the home page shows first" />
+      {eventWithoutLead && (
+        <Link
+          href={`/admin/events/${eventWithoutLead.id}`}
+          className={pill}
+          title={`${eventWithoutLead.title} has no lead yet`}
+        >
+          <MailPlusIcon
+            className="size-4 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          <span className="truncate">
+            Invite a lead · {eventWithoutLead.title}
+          </span>
         </Link>
       )}
-      <Link href="/admin/accounts" className={tile}>
-        <Tile icon={<UserCogIcon className="size-4.5" />} title="Manage accounts" hint="Find, suspend or reactivate people" />
+      <Link
+        href="/admin/appeals"
+        className={pill}
+        title="Flags and urgency for funds-only appeals"
+      >
+        <HandHeartIcon className="size-4 text-primary" aria-hidden="true" />
+        Review appeals
       </Link>
-      <Link href="/admin/appeals" className={tile}>
-        <Tile icon={<HandHeartIcon className="size-4.5" />} title="Review appeals" hint="Flags and urgency for funds-only appeals" />
-      </Link>
-      <Link href="/transparency" className={tile}>
-        <Tile icon={<ShieldCheckIcon className="size-4.5" />} title="Check the public record" hint="Money trail, activity and blockchain proofs" />
-      </Link>
-      <CreateEventDialog open={creating} onClose={() => setCreating(false)} onSubmit={createEvent} />
+      <CreateEventDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        onSubmit={createEvent}
+      />
     </section>
   );
 }

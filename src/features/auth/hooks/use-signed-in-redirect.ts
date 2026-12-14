@@ -16,7 +16,12 @@ const WORKSPACE = /^\/organizations\/([^/?#]+)\/workspace(?:[/?#]|$)/;
  * backend still decides access.
  */
 export function canReach(path: string, account: Account) {
-  if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/admin?")) return account.platformRole === "SYSTEM_ADMIN";
+  if (
+    path === "/admin" ||
+    path.startsWith("/admin/") ||
+    path.startsWith("/admin?")
+  )
+    return account.platformRole === "SYSTEM_ADMIN";
   const workspace = WORKSPACE.exec(path);
   if (workspace) return account.membership?.organizationId === workspace[1];
   return true;
@@ -27,6 +32,7 @@ export function useSignedInRedirect(next?: string | null) {
   const { account, isLoading } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (!isLoading && account) router.replace(next && canReach(next, account) ? next : homeFor(account));
+    if (!isLoading && account)
+      router.replace(next && canReach(next, account) ? next : homeFor(account));
   }, [account, isLoading, router, next]);
 }

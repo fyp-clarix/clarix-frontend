@@ -28,6 +28,50 @@ const DARK = {
   glowBrass: "#C9A66B",
   glowSage: "#7F9A8E",
   glowInk: "#E4E2DC",
+  // The hero's travelling pulse takes each layer's colour in turn: these two ends, with glowSage at the agents
+  // and glowBrass at the approval between them.
+  pulseNeeds: "#D8C7A0",
+  pulseRecord: "#E4E2DC",
+  // The hero's seven agents, each its own soft earth pastel around the ring: sea glass, sage, celadon, moss,
+  // wheat, apricot, dusty rose (2026-12-12). Cores and halos, by node.
+  agentGlows: [
+    "#A3D0C6",
+    "#A8CBB9",
+    "#B8D3AE",
+    "#C8CF9A",
+    "#E3C893",
+    "#E9B994",
+    "#DFB2AE",
+  ],
+  agentCores: [
+    "#A3D0C6",
+    "#A8CBB9",
+    "#B8D3AE",
+    "#C8CF9A",
+    "#E3C893",
+    "#E9B994",
+    "#DFB2AE",
+  ],
+  // The pulse as it reaches each agent: first from the map (pulseNeeds mixed with that agent), then from the agent
+  // before it on the ring (the two agents mixed). Mixed once in OKLab, 55% towards the agent, and written down here.
+  pulseEntry: [
+    "#BCCCB5",
+    "#BFC9AE",
+    "#C7CEA8",
+    "#CFCB9D",
+    "#DEC899",
+    "#E2BF99",
+    "#DCBCA8",
+  ],
+  pulseMix: [
+    "#C1C3BB",
+    "#A6CDBF",
+    "#B1CFB3",
+    "#C1D1A3",
+    "#D7CB96",
+    "#E6C094",
+    "#E3B5A3",
+  ],
   // The multi-agent world's node cores.
   agentCore: "#E4E2DC",
   // The map world's routes and relief centre. Dark keeps the brand brass; light uses green and red (2026-12-02).
@@ -64,6 +108,46 @@ const LIGHT: typeof DARK = {
   glowBrass: "#E3C893",
   glowSage: "#A8CBB9",
   glowInk: "#A9BDD0",
+  // A soft wheat leaving the map, a light stone going into the paper blocks (2026-12-12).
+  pulseNeeds: "#D2B57C",
+  pulseRecord: "#BDB4A3",
+  agentGlows: [
+    "#A3D0C6",
+    "#A8CBB9",
+    "#B8D3AE",
+    "#C8CF9A",
+    "#E3C893",
+    "#E9B994",
+    "#DFB2AE",
+  ],
+  // Deeper versions of the halos, so each core reads as a point on paper.
+  agentCores: [
+    "#609E91",
+    "#6A9982",
+    "#7DA070",
+    "#939B53",
+    "#B49147",
+    "#BC7F4D",
+    "#B17975",
+  ],
+  pulseEntry: [
+    "#BAC5A6",
+    "#BDC29F",
+    "#C5C698",
+    "#CDC38D",
+    "#DBBF89",
+    "#DFB789",
+    "#D9B498",
+  ],
+  pulseMix: [
+    "#C1C3BB",
+    "#A6CDBF",
+    "#B1CFB3",
+    "#C1D1A3",
+    "#D7CB96",
+    "#E6C094",
+    "#E3B5A3",
+  ],
   agentCore: "#7FA493",
   // On paper: delivery routes in green, the relief centre that needs help in red (2026-12-02).
   route: "#2F8A57",
@@ -86,9 +170,15 @@ export const isDark = () => dark;
 /** Fired on window once the landing worlds are built; the splash opens after it. */
 export const LANDING_READY = "clarix:landing-ready";
 
-export const glowBlending = (): THREE.Blending => (dark ? THREE.AdditiveBlending : THREE.NormalBlending);
+export const glowBlending = (): THREE.Blending =>
+  dark ? THREE.AdditiveBlending : THREE.NormalBlending;
 
-export type CanvasFonts = { display: string; stencil: string; sans: string; mono: string };
+export type CanvasFonts = {
+  display: string;
+  stencil: string;
+  sans: string;
+  mono: string;
+};
 
 /**
  * next/font gives each face a generated family name, exposed as a CSS variable on <html>.
@@ -96,7 +186,8 @@ export type CanvasFonts = { display: string; stencil: string; sans: string; mono
  */
 export function canvasFonts(): CanvasFonts {
   const cs = getComputedStyle(document.documentElement);
-  const read = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+  const read = (name: string, fallback: string) =>
+    cs.getPropertyValue(name).trim() || fallback;
   return {
     display: read("--font-big-shoulders", "sans-serif"),
     stencil: read("--font-bs-stencil", "sans-serif"),

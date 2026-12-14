@@ -1,4 +1,8 @@
-import type { MoneyTrailEntry, MoneyTrailParty, PublicLedgerItem } from "@/lib/api";
+import type {
+  MoneyTrailEntry,
+  MoneyTrailParty,
+  PublicLedgerItem,
+} from "@/lib/api";
 import { displayUnit, formatAmount } from "@/lib/token-amount";
 import { formatQuantity } from "@/lib/quantity";
 
@@ -6,7 +10,8 @@ import { formatQuantity } from "@/lib/quantity";
 // cash-outs, each with its Sepolia transaction) and the aid movements of the public activity ledger (accepted stock
 // and completed missions). Only the public projection: organizations by name, a member never named, donors never shown.
 
-export type LedgerKind = "DONATION" | "CASH_OUT" | "ASSIGNMENT_ACCEPTED" | "MISSION_COMPLETED";
+export type LedgerKind =
+  "DONATION" | "CASH_OUT" | "ASSIGNMENT_ACCEPTED" | "MISSION_COMPLETED";
 
 export type LedgerParty =
   | { kind: "DONORS" }
@@ -48,9 +53,13 @@ export type LedgerSummary = {
   cashedOutByDay: number[];
 };
 
-export const isMoney = (entry: LedgerEntry) => entry.kind === "DONATION" || entry.kind === "CASH_OUT";
+export const isMoney = (entry: LedgerEntry) =>
+  entry.kind === "DONATION" || entry.kind === "CASH_OUT";
 
-const party = (p: MoneyTrailParty): LedgerParty => (p.type === "ORGANIZATION" ? { kind: "ORGANIZATION", id: p.organization.id, name: p.organization.name } : { kind: "MEMBER" });
+const party = (p: MoneyTrailParty): LedgerParty =>
+  p.type === "ORGANIZATION"
+    ? { kind: "ORGANIZATION", id: p.organization.id, name: p.organization.name }
+    : { kind: "MEMBER" };
 
 const CASH_OUT_STATUS: Record<string, LedgerEntry["status"]> = {
   PENDING: { label: "Payout pending", tone: "pending" },
@@ -61,7 +70,10 @@ const CASH_OUT_STATUS: Record<string, LedgerEntry["status"]> = {
 
 export type AnchorOf = Map<string, LedgerEntry["anchor"]>;
 
-export function fromMoneyTrail(entry: MoneyTrailEntry, anchors: AnchorOf = new Map()): LedgerEntry {
+export function fromMoneyTrail(
+  entry: MoneyTrailEntry,
+  anchors: AnchorOf = new Map(),
+): LedgerEntry {
   if (entry.kind === "DONATION") {
     return {
       key: `DONATION:${entry.id}`,
@@ -89,7 +101,9 @@ export function fromMoneyTrail(entry: MoneyTrailEntry, anchors: AnchorOf = new M
     txHash: entry.depositTxHash,
     event: null,
     amount: entry.tokenAmount,
-    fiat: entry.fiatAmount ? `${entry.fiatCurrency} ${formatAmount(entry.fiatAmount)}` : null,
+    fiat: entry.fiatAmount
+      ? `${entry.fiatCurrency} ${formatAmount(entry.fiatAmount)}`
+      : null,
     item: null,
     from: party(entry.sender),
     to: { kind: "PAYOUT" },
@@ -97,7 +111,11 @@ export function fromMoneyTrail(entry: MoneyTrailEntry, anchors: AnchorOf = new M
 }
 
 /** An organization whose name the record doesn't carry (older seeded records); never in the party filter. */
-const UNNAMED: LedgerParty = { kind: "ORGANIZATION", id: "", name: "An organization" };
+const UNNAMED: LedgerParty = {
+  kind: "ORGANIZATION",
+  id: "",
+  name: "An organization",
+};
 
 /**
  * An aid movement, or null for what the money trail already shows (donations). A record missing its organization or
@@ -105,21 +123,34 @@ const UNNAMED: LedgerParty = { kind: "ORGANIZATION", id: "", name: "An organizat
  */
 export function fromActivity(item: PublicLedgerItem): LedgerEntry | null {
   if (item.action === "DONATION_CONFIRMED") return null;
-  const quantity = item.quantity ? ` (${formatQuantity(item.quantity.value)} ${displayUnit(item.quantity.unit)})` : "";
+  const quantity = item.quantity
+    ? ` (${formatQuantity(item.quantity.value)} ${displayUnit(item.quantity.unit)})`
+    : "";
   return {
     key: `${item.action}:${item.activityId}`,
     activityId: item.activityId,
     anchor: item.anchor,
     kind: item.action,
     occurredAt: item.occurredAt,
-    status: { label: item.action === "MISSION_COMPLETED" ? "Completed" : "Accepted", tone: "done" },
+    status: {
+      label: item.action === "MISSION_COMPLETED" ? "Completed" : "Accepted",
+      tone: "done",
+    },
     txHash: null,
     event: item.event,
     amount: null,
     fiat: null,
     item: item.itemDescription ? `${item.itemDescription}${quantity}` : null,
-    from: item.organization ? { kind: "ORGANIZATION", id: item.organization.id, name: item.organization.name } : UNNAMED,
-    to: item.event ? { kind: "EVENT", id: item.event.id, name: item.event.title } : { kind: "PAYOUT" },
+    from: item.organization
+      ? {
+          kind: "ORGANIZATION",
+          id: item.organization.id,
+          name: item.organization.name,
+        }
+      : UNNAMED,
+    to: item.event
+      ? { kind: "EVENT", id: item.event.id, name: item.event.title }
+      : { kind: "PAYOUT" },
   };
 }
 
@@ -127,10 +158,22 @@ export function fromActivity(item: PublicLedgerItem): LedgerEntry | null {
  * Both sources as one list, newest first. Donation records from the public ledger aren't listed twice: they only lend
  * each money-trail donation its blockchain state, matched by activity id.
  */
-export function mergeLedger(trail: MoneyTrailEntry[], activity: PublicLedgerItem[]): LedgerEntry[] {
-  const anchors: AnchorOf = new Map(activity.filter((i) => i.action === "DONATION_CONFIRMED").map((i) => [i.activityId, i.anchor]));
-  const aid = activity.map(fromActivity).filter((e): e is LedgerEntry => e !== null);
-  return [...trail.map((t) => fromMoneyTrail(t, anchors)), ...aid].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt) || b.key.localeCompare(a.key));
+export function mergeLedger(
+  trail: MoneyTrailEntry[],
+  activity: PublicLedgerItem[],
+): LedgerEntry[] {
+  const anchors: AnchorOf = new Map(
+    activity
+      .filter((i) => i.action === "DONATION_CONFIRMED")
+      .map((i) => [i.activityId, i.anchor]),
+  );
+  const aid = activity
+    .map(fromActivity)
+    .filter((e): e is LedgerEntry => e !== null);
+  return [...trail.map((t) => fromMoneyTrail(t, anchors)), ...aid].sort(
+    (a, b) =>
+      b.occurredAt.localeCompare(a.occurredAt) || b.key.localeCompare(a.key),
+  );
 }
 
 const DAY = 86_400_000;
@@ -141,16 +184,24 @@ export function summarize(entries: LedgerEntry[], now: number): LedgerSummary {
   start.setHours(0, 0, 0, 0);
   const first = start.getTime() - 6 * DAY;
   const empty = () => Array.from({ length: 7 }, () => 0);
-  const summary = { donatedByDay: empty(), aidByDay: empty(), cashedOutByDay: empty() };
+  const summary = {
+    donatedByDay: empty(),
+    aidByDay: empty(),
+    cashedOutByDay: empty(),
+  };
   for (const e of entries) {
     const day = Math.floor((Date.parse(e.occurredAt) - first) / DAY);
     if (day < 0 || day > 6) continue;
     if (e.kind === "DONATION") summary.donatedByDay[day] += Number(e.amount);
-    else if (e.kind === "CASH_OUT") summary.cashedOutByDay[day] += Number(e.amount);
+    else if (e.kind === "CASH_OUT")
+      summary.cashedOutByDay[day] += Number(e.amount);
     else summary.aidByDay[day] += 1;
   }
   return summary;
 }
 
 /** The organizations an entry names, for the ledger's party filter. */
-export const organizationsOf = (e: LedgerEntry) => [e.from, e.to].flatMap((p) => (p.kind === "ORGANIZATION" && p.id ? [p.name] : []));
+export const organizationsOf = (e: LedgerEntry) =>
+  [e.from, e.to].flatMap((p) =>
+    p.kind === "ORGANIZATION" && p.id ? [p.name] : [],
+  );

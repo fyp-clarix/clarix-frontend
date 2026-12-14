@@ -9,7 +9,13 @@ export function useAvatarChange() {
   const queryClient = useQueryClient();
   const onSuccess = () => queryClient.invalidateQueries();
   return {
-    upload: useMutation({ mutationFn: (file: File) => authApi.uploadAvatar(file), onSuccess }),
-    remove: useMutation({ mutationFn: () => authApi.removeAvatar(), onSuccess }),
+    upload: useMutation({
+      mutationFn: (file: File) => authApi.uploadAvatar(file),
+      onSuccess,
+    }),
+    remove: useMutation({
+      mutationFn: () => authApi.removeAvatar(),
+      onSuccess,
+    }),
   };
 }

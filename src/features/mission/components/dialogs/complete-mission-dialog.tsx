@@ -1,10 +1,23 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ApiError, errorMessage, type Mission } from "@/lib/api";
 import { formatQuantity } from "@/lib/quantity";
-import { EyeIcon, ImageUpIcon, Loader2Icon, PlusIcon, XIcon } from "lucide-react";
+import {
+  EyeIcon,
+  ImageUpIcon,
+  Loader2Icon,
+  PlusIcon,
+  XIcon,
+} from "lucide-react";
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -20,7 +33,11 @@ type CompleteMissionDialogProps = {
 };
 
 /** An accepted volunteer completes the whole portion with 1–5 photos. There is no partial completion. */
-export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissionDialogProps) {
+export function CompleteMissionDialog({
+  mission,
+  open,
+  onClose,
+}: CompleteMissionDialogProps) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const picker = usePhotoPicker();
@@ -39,11 +56,15 @@ export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissio
     setRefusal(null);
     try {
       await complete.mutateAsync(picker.photos.map((p) => p.file));
-      toast.success("Mission complete. Proof attached.");
+      toast.success("Marked delivered. Photos attached.");
       close();
     } catch (error) {
-      if (error instanceof ApiError && [400, 409, 413].includes(error.status)) setRefusal(errorMessage(error, "Couldn't complete the mission."));
-      else toast.error(errorMessage(error, "Couldn't complete the mission. Try again."));
+      if (error instanceof ApiError && [400, 409, 413].includes(error.status))
+        setRefusal(errorMessage(error, "Couldn't complete the mission."));
+      else
+        toast.error(
+          errorMessage(error, "Couldn't complete the mission. Try again."),
+        );
     }
   }
 
@@ -51,9 +72,13 @@ export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissio
     <Dialog open={open} onOpenChange={(next) => !next && !pending && close()}>
       <DialogContent className="rounded-sm sm:max-w-lg" showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">Mark complete with photos</DialogTitle>
+          <DialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">
+            Mark delivered
+          </DialogTitle>
           <DialogDescription>
-            This completes the whole portion: {formatQuantity(quantity)} {unitLabel(mission.item.unit, quantity)} of {mission.item.description}. Add {PROOF_LIMITS.minPhotos} to{" "}
+            This completes the whole portion: {formatQuantity(quantity)}{" "}
+            {unitLabel(mission.item.unit, quantity)} of{" "}
+            {mission.item.description}. Add {PROOF_LIMITS.minPhotos} to{" "}
             {PROOF_LIMITS.maxPhotos} photos of the delivery.
           </DialogDescription>
         </DialogHeader>
@@ -81,9 +106,13 @@ export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissio
               picker.add(event.dataTransfer.files);
             }}
           >
-            <ImageUpIcon className="size-6 text-foreground" aria-hidden="true" />
+            <ImageUpIcon
+              className="size-6 text-foreground"
+              aria-hidden="true"
+            />
             <span>
-              <b className="font-medium text-foreground">Choose photos</b> or drop them here
+              <b className="font-medium text-foreground">Choose photos</b> or
+              drop them here
             </span>
             <span className="text-xs">JPEG, PNG or WebP · up to 5 MB each</span>
           </label>
@@ -91,8 +120,17 @@ export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissio
           <div className="grid gap-2">
             <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {picker.photos.map((photo, i) => (
-                <li key={photo.id} className="relative aspect-square overflow-hidden rounded-sm bg-muted">
-                  <Image src={photo.preview} alt={`Photo ${i + 1}`} fill unoptimized className="object-cover" />
+                <li
+                  key={photo.id}
+                  className="relative aspect-square overflow-hidden rounded-sm bg-muted"
+                >
+                  <Image
+                    src={photo.preview}
+                    alt={`Photo ${i + 1}`}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() => picker.remove(photo.id)}
@@ -129,9 +167,13 @@ export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissio
         )}
 
         <p className="flex gap-2 border-l-2 border-primary bg-primary/5 px-3 py-2.5 text-xs text-muted-foreground">
-          <EyeIcon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
-          The requester, {mission.contributor.name} and the accepted volunteers will see these photos. The public sees only that proof is attached. It&apos;s labelled{" "}
-          {PROOF_LABEL}.
+          <EyeIcon
+            className="mt-0.5 size-3.5 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          The requester, {mission.contributor.name} and the accepted volunteers
+          will see these photos. The public sees only that proof is attached.
+          It&apos;s labelled {PROOF_LABEL}.
         </p>
 
         {refusal && (
@@ -141,12 +183,29 @@ export function CompleteMissionDialog({ mission, open, onClose }: CompleteMissio
         )}
 
         <DialogFooter className="rounded-b-sm">
-          <Button type="button" variant="outline" className="rounded-sm" disabled={pending} onClick={close}>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-sm"
+            disabled={pending}
+            onClick={close}
+          >
             Cancel
           </Button>
-          <Button type="button" className="rounded-sm" disabled={pending || picker.photos.length < PROOF_LIMITS.minPhotos} aria-busy={pending} onClick={submit}>
-            {pending && <Loader2Icon className="motion-safe:animate-spin" aria-hidden="true" />}
-            Mark complete
+          <Button
+            type="button"
+            className="rounded-sm"
+            disabled={pending || picker.photos.length < PROOF_LIMITS.minPhotos}
+            aria-busy={pending}
+            onClick={submit}
+          >
+            {pending && (
+              <Loader2Icon
+                className="motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+            )}
+            Mark delivered
           </Button>
         </DialogFooter>
       </DialogContent>

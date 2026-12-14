@@ -27,12 +27,27 @@ type ConfirmDialogProps = {
 };
 
 /** A plain yes-or-no step: accept, reject or withdraw a proposal. It can't be dismissed while the action runs. */
-export function ConfirmDialog({ open, title, description, children, confirmLabel, destructive, pending, onClose, onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  title,
+  description,
+  children,
+  confirmLabel,
+  destructive,
+  pending,
+  onClose,
+  onConfirm,
+}: ConfirmDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => !next && !pending && onClose()}
+    >
       <AlertDialogContent className="rounded-sm sm:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">{title}</AlertDialogTitle>
+          <AlertDialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">
+            {title}
+          </AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         {children}
@@ -50,7 +65,12 @@ export function ConfirmDialog({ open, title, description, children, confirmLabel
               onConfirm();
             }}
           >
-            {pending && <Loader2Icon className="motion-safe:animate-spin" aria-hidden="true" />}
+            {pending && (
+              <Loader2Icon
+                className="motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+            )}
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

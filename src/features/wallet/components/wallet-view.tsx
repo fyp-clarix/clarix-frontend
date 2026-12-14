@@ -31,7 +31,12 @@ type WalletViewProps = {
 };
 
 /** A wallet: its address, its balance with Add funds and Withdraw, and one list of its transactions. */
-export function WalletView({ query, orgId, errorTitle = "Couldn't load the wallet", embedded = false }: WalletViewProps) {
+export function WalletView({
+  query,
+  orgId,
+  errorTitle = "Couldn't load the wallet",
+  embedded = false,
+}: WalletViewProps) {
   const popup = useTransakPopup();
   const onRamp = useStartOnRamp();
   const offRamp = useStartOffRamp(orgId);
@@ -41,10 +46,17 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
   const [following, setFollowing] = useState<FollowedOrder[]>([]);
 
   function follow({ session, window }: StartedOrder) {
-    client.setQueryData(queryKeys.providerOrder.detail(session.order.id), session.order);
-    setFollowing((list) => [...list, { orderId: session.order.id, purpose: session.order.purpose, window }]);
+    client.setQueryData(
+      queryKeys.providerOrder.detail(session.order.id),
+      session.order,
+    );
+    setFollowing((list) => [
+      ...list,
+      { orderId: session.order.id, purpose: session.order.purpose, window },
+    ]);
   }
-  const settle = (orderId: string) => setFollowing((list) => list.filter((o) => o.orderId !== orderId));
+  const settle = (orderId: string) =>
+    setFollowing((list) => list.filter((o) => o.orderId !== orderId));
   const personal = !orgId;
   const [tab, setTab] = useState<"activity" | "statement">("activity");
 
@@ -60,9 +72,18 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
   if (query.isError || !query.data) {
     return (
       <div className="grid max-w-md gap-3 pt-6">
-        <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">{errorTitle}</h1>
-        <p className="text-sm text-muted-foreground">{errorMessage(query.error, "Something went wrong.")}</p>
-        <Button variant="outline" size="sm" className="justify-self-start rounded-sm" onClick={() => query.refetch()}>
+        <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">
+          {errorTitle}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {errorMessage(query.error, "Something went wrong.")}
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="justify-self-start rounded-sm"
+          onClick={() => query.refetch()}
+        >
           Retry
         </Button>
       </div>
@@ -74,14 +95,22 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {embedded ? (
-          <h2 className="font-heading text-3xl leading-none font-extrabold text-foreground uppercase">Wallet</h2>
+          <h2 className="font-heading text-3xl leading-none font-extrabold text-foreground uppercase">
+            Wallet
+          </h2>
         ) : (
-          <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Wallet</h1>
+          <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">
+            Wallet
+          </h1>
         )}
         <AddressChip address={wallet.address} />
       </div>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as "activity" | "statement")} className="print:hidden">
+      <Tabs
+        value={tab}
+        onValueChange={(value) => setTab(value as "activity" | "statement")}
+        className="print:hidden"
+      >
         <TabsList variant="line">
           <TabsTrigger value="activity">Activity</TabsTrigger>
           <TabsTrigger value="statement">Statement</TabsTrigger>
@@ -89,13 +118,30 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
       </Tabs>
 
       {popup.blocked && (
-        <div className="flex flex-wrap items-center gap-3 rounded-sm border border-primary/45 bg-primary/5 px-4 py-3 text-sm" role="status">
-          <span className="min-w-0 flex-1">Your browser blocked the payment window. Open it from here; the link works once and expires in a few minutes.</span>
-          <a href={popup.blocked.url} target="_blank" rel="noopener noreferrer" onClick={popup.dismiss} className={cn(buttonVariants({ size: "sm" }), "rounded-sm")}>
+        <div
+          className="flex flex-wrap items-center gap-3 rounded-sm border border-primary/45 bg-primary/5 px-4 py-3 text-sm"
+          role="status"
+        >
+          <span className="min-w-0 flex-1">
+            Your browser blocked the payment window. Open it from here; the link
+            works once and expires in a few minutes.
+          </span>
+          <a
+            href={popup.blocked.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={popup.dismiss}
+            className={cn(buttonVariants({ size: "sm" }), "rounded-sm")}
+          >
             <ExternalLinkIcon aria-hidden="true" />
             Open payment window
           </a>
-          <button type="button" onClick={popup.dismiss} aria-label="Dismiss" className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary">
+          <button
+            type="button"
+            onClick={popup.dismiss}
+            aria-label="Dismiss"
+            className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-secondary"
+          >
             <XIcon className="size-4" aria-hidden="true" />
           </button>
         </div>
@@ -105,25 +151,33 @@ export function WalletView({ query, orgId, errorTitle = "Couldn't load the walle
         <StatementView orgId={orgId ?? null} />
       ) : (
         <>
-      <BalanceCard
-        trnsk={wallet.balances.trnsk}
-        actions={
-          <>
-            {personal && (
-              <Button className="h-10 rounded-sm px-4" onClick={() => setDialog("add")}>
-                <PlusIcon aria-hidden="true" />
-                Add funds
-              </Button>
-            )}
-            <Button variant={personal ? "outline" : "default"} className="h-10 rounded-sm px-4" disabled={!isPositive(wallet.balances.trnsk)} onClick={() => setDialog("withdraw")}>
-              <LandmarkIcon aria-hidden="true" />
-              Withdraw
-            </Button>
-          </>
-        }
-      />
+          <BalanceCard
+            trnsk={wallet.balances.trnsk}
+            actions={
+              <>
+                {personal && (
+                  <Button
+                    className="h-10 rounded-sm px-4"
+                    onClick={() => setDialog("add")}
+                  >
+                    <PlusIcon aria-hidden="true" />
+                    Add funds
+                  </Button>
+                )}
+                <Button
+                  variant={personal ? "outline" : "default"}
+                  className="h-10 rounded-sm px-4"
+                  disabled={!isPositive(wallet.balances.trnsk)}
+                  onClick={() => setDialog("withdraw")}
+                >
+                  <LandmarkIcon aria-hidden="true" />
+                  Withdraw
+                </Button>
+              </>
+            }
+          />
 
-      <TransactionList wallet={wallet} canAddFunds={personal} />
+          <TransactionList wallet={wallet} canAddFunds={personal} />
         </>
       )}
       {following.map((order) => (

@@ -138,9 +138,19 @@ export function StatementView({ orgId }: { orgId: string | null }) {
   );
 }
 
-function Body({ statement, personal }: { statement: WalletStatement; personal: boolean }) {
+function Body({
+  statement,
+  personal,
+}: {
+  statement: WalletStatement;
+  personal: boolean;
+}) {
   // An organization's wallet neither adds funds nor donates: only what it received and withdrew applies.
-  const kinds = personal ? KINDS : KINDS.filter((k) => k.kind === "DONATION_RECEIVED" || k.kind === "WITHDRAWAL");
+  const kinds = personal
+    ? KINDS
+    : KINDS.filter(
+        (k) => k.kind === "DONATION_RECEIVED" || k.kind === "WITHDRAWAL",
+      );
   const [now] = useState(() => Date.now());
   const { totals, entries, wallet } = statement;
   const weeks = byWeek(entries, now);
@@ -172,7 +182,10 @@ function Body({ statement, personal }: { statement: WalletStatement; personal: b
 
       <section
         aria-label="Totals"
-        className={cn("grid gap-3 sm:grid-cols-2", personal && "lg:grid-cols-4")}
+        className={cn(
+          "grid gap-3 sm:grid-cols-2",
+          personal && "lg:grid-cols-4",
+        )}
       >
         {kinds.map((k) => (
           <div

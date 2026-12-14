@@ -3,7 +3,16 @@ import { BOR, PEN, samplePoly } from "../lib/geo";
 import { clamp, ease, frameClock, isMobile, pixelRatio, ss } from "../lib/math";
 import { pointer } from "../lib/pointer";
 import { C, glowBlending, isDark } from "../theme";
-import { createLabels, createRenderer, disposeObject, disposeRenderer, glow, points, project, role } from "../three/helpers";
+import {
+  createLabels,
+  createRenderer,
+  disposeObject,
+  disposeRenderer,
+  glow,
+  points,
+  project,
+  role,
+} from "../three/helpers";
 import type { Scene } from "./types";
 
 // "The stack": needs on a dotted Malaysia, a ring of agents, and a ring of record blocks.
@@ -14,7 +23,12 @@ export function createHeroScene(hero: HTMLElement): Scene | null {
   const mob = isMobile();
   const DPR = pixelRatio();
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
+  const cam = new THREE.PerspectiveCamera(
+    32,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100,
+  );
   cam.position.set(0, 2.6, 11);
   cam.lookAt(0, 0, 0);
   const stack = new THREE.Group();
@@ -56,13 +70,27 @@ p.y+=I*.07;vI=I;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*
 void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mix(uA,uB,clamp(vI*1.4,0.,1.)),uOp*(.55+vI));}`,
   });
   needs.add(new THREE.Points(points(mp), mapMat));
-  const NEEDS = ([[102.08, 5.4], [103.42, 4.76], [102.42, 3.45], [102.82, 2.51], [111.82, 2.29], [115.75, 5.35]] as const).map(([lo, la], i) => {
+  const NEEDS = (
+    [
+      [102.08, 5.4],
+      [103.42, 4.76],
+      [102.42, 3.45],
+      [102.82, 2.51],
+      [111.82, 2.29],
+      [115.75, 5.35],
+    ] as const
+  ).map(([lo, la], i) => {
     const [x, z] = PX(lo, la);
     const g = new THREE.Group();
     g.position.set(x, 0.01, z);
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.06, 0.085, 32),
-      new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+      new THREE.MeshBasicMaterial({
+        color: C.brass,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
     );
     ring.rotation.x = -Math.PI / 2;
     const gl = glow(C.glowBrass, isDark() ? 0.2 : 0.26);
@@ -74,14 +102,19 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
   // AGENTS: a ring of nodes
   const agents = new THREE.Group();
   stack.add(agents);
-  const NA = mob ? 6 : 7;
+  const NA = 7; // one per colour in C.agentGlows
   const AR = 2.05;
   const nodes = [...Array(NA)].map((_, i) => {
     const a = (i / NA) * Math.PI * 2;
     const g = new THREE.Group();
     g.position.set(Math.cos(a) * AR, 0, Math.sin(a) * AR);
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), new THREE.MeshBasicMaterial({ color: C.agentCore })));
-    const h = glow(C.glowSage, 0.55);
+    g.add(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(0.05, 16, 16),
+        new THREE.MeshBasicMaterial({ color: C.agentCores[i] }),
+      ),
+    );
+    const h = glow(C.agentGlows[i], 0.55);
     g.add(h);
     agents.add(g);
     return { g, h, heat: 0 };
@@ -91,18 +124,46 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     const a = (i / 96) * Math.PI * 2;
     ringPts.push(new THREE.Vector3(Math.cos(a) * AR, 0, Math.sin(a) * AR));
   }
-  const ringMat = new THREE.LineBasicMaterial({ color: C.mute, transparent: true, opacity: 0.22 });
-  agents.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), ringMat));
+  const ringMat = new THREE.LineBasicMaterial({
+    color: C.mute,
+    transparent: true,
+    opacity: 0.22,
+  });
+  agents.add(
+    new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), ringMat),
+  );
   const thr: number[] = [];
   nodes.forEach((n, i) => {
     const m = nodes[(i + 2) % NA];
-    thr.push(n.g.position.x, 0, n.g.position.z, m.g.position.x, 0, m.g.position.z);
+    thr.push(
+      n.g.position.x,
+      0,
+      n.g.position.z,
+      m.g.position.x,
+      0,
+      m.g.position.z,
+    );
   });
-  agents.add(new THREE.LineSegments(points(thr), new THREE.LineBasicMaterial({ color: C.mute, transparent: true, opacity: 0.1 })));
+  agents.add(
+    new THREE.LineSegments(
+      points(thr),
+      new THREE.LineBasicMaterial({
+        color: C.mute,
+        transparent: true,
+        opacity: 0.1,
+      }),
+    ),
+  );
   const approval = new THREE.Group();
   approval.position.set(0, 0.75, 0);
   const apGlow = glow(C.glowBrass, isDark() ? 0.7 : 0.85);
-  approval.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), new THREE.MeshBasicMaterial({ color: C.brass })), apGlow);
+  approval.add(
+    new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 16, 16),
+      new THREE.MeshBasicMaterial({ color: C.brass }),
+    ),
+    apGlow,
+  );
   stack.add(approval);
 
   // RECORD: a ring of blocks
@@ -117,8 +178,18 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     const g = new THREE.Group();
     g.position.set(Math.cos(a) * BR, 0, Math.sin(a) * BR);
     g.rotation.y = -a;
-    const m = new THREE.Mesh(boxG, new THREE.MeshBasicMaterial({ color: C.panel2, transparent: true }));
-    const e = new THREE.LineSegments(edgeG, new THREE.LineBasicMaterial({ color: C.ink, transparent: true, opacity: 0.6 }));
+    const m = new THREE.Mesh(
+      boxG,
+      new THREE.MeshBasicMaterial({ color: C.panel2, transparent: true }),
+    );
+    const e = new THREE.LineSegments(
+      edgeG,
+      new THREE.LineBasicMaterial({
+        color: C.ink,
+        transparent: true,
+        opacity: 0.6,
+      }),
+    );
     g.add(m, e);
     record.add(g);
     return { g, e, flash: 0 };
@@ -128,26 +199,76 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
   let slot = 0;
   const spine = new THREE.Line(
     points([0, -1.7, 0, 0, 1.7, 0]),
-    new THREE.LineDashedMaterial({ color: C.mute, dashSize: 0.06, gapSize: 0.08, transparent: true, opacity: 0.35 }),
+    new THREE.LineDashedMaterial({
+      color: C.mute,
+      dashSize: 0.06,
+      gapSize: 0.08,
+      transparent: true,
+      opacity: 0.35,
+    }),
   );
   spine.computeLineDistances();
   stack.add(spine);
 
   // The pulse and its trail
-  const head = glow(C.glowInk, 0.5);
+  const head = glow(C.pulseNeeds, 0.5);
   stack.add(head);
   const TR = 14;
   const trPos = new Float32Array(TR * 3);
   const trGeo = new THREE.BufferGeometry();
   trGeo.setAttribute("position", new THREE.BufferAttribute(trPos, 3));
-  const trMat = new THREE.PointsMaterial({ color: C.ink, size: 3 * DPR, sizeAttenuation: false, transparent: true, opacity: 0.7, blending: glowBlending(), depthWrite: false });
+  const trCol = new Float32Array(TR * 3);
+  trGeo.setAttribute("color", new THREE.BufferAttribute(trCol, 3));
+  const trMat = new THREE.PointsMaterial({
+    vertexColors: true,
+    size: 3 * DPR,
+    sizeAttenuation: false,
+    transparent: true,
+    opacity: 0.7,
+    blending: glowBlending(),
+    depthWrite: false,
+  });
   stack.add(new THREE.Points(trGeo, trMat));
-  const hist: THREE.Vector3[] = [];
+  const hist: { p: THREE.Vector3; c: THREE.Color }[] = [];
+  // The pulse's colour along its journey. It takes on each agent's colour as it reaches it (the mixes are
+  // written down in the theme), then the approval's brass, then the record's stone. Each change happens over
+  // the last stretch before arrival, so it reads as mixing at the node.
+  const tint = new THREE.Color();
+  const tintA = new THREE.Color();
+  const tintB = new THREE.Color();
+  const pulseTint = (u: number, hop: number) => {
+    const agent = (k: number) => (hop + k) % NA;
+    const hopAt = (k: number) => 0.2 + (0.28 * k) / 3;
+    const stops: [number, string][] = [
+      [0, C.pulseNeeds],
+      [0.2, C.pulseEntry[agent(0)]],
+      [hopAt(1), C.pulseMix[agent(1)]],
+      [hopAt(2), C.pulseMix[agent(2)]],
+      [0.48, C.pulseMix[agent(3)]],
+      [0.62, C.glowBrass],
+      [0.7, C.glowBrass],
+      [0.84, C.pulseRecord],
+    ];
+    let i = 0;
+    while (i < stops.length - 2 && u > stops[i + 1][0]) i++;
+    const [u0, a] = stops[i];
+    const [u1, b] = stops[i + 1];
+    const from = u0 + (u1 - u0) * 0.55;
+    return tint
+      .copy(tintA.set(a))
+      .lerp(tintB.set(b), ss(from, u1, Math.min(u1, Math.max(from, u))));
+  };
   let cyc = { t0: -1e9, need: 0, hop: 0, sealed: false, rotateAt: 0 };
   const PER = 5600;
 
   const L = createLabels(role(hero, "labels"));
-  const anchors = ([[-2.9, -1.7, 0, "Needs"], [-2.5, 0, 0, "Agents"], [-2.0, 1.7, 0, "Record"]] as const).map(([x, y, z, n]) => {
+  const anchors = (
+    [
+      [-2.9, -1.7, 0, "Needs"],
+      [-2.5, 0, 0, "Agents"],
+      [-2.0, 1.7, 0, "Record"],
+    ] as const
+  ).map(([x, y, z, n]) => {
     const o = new THREE.Object3D();
     o.position.set(x, y, z);
     stack.add(o);
@@ -160,8 +281,12 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     R!.setSize(window.innerWidth, window.innerHeight);
     cam.aspect = window.innerWidth / window.innerHeight;
     cam.updateProjectionMatrix();
-    const halfW = Math.tan((16 * Math.PI) / 180) * 11.3 * cam.aspect;
-    stack.position.set(isMobile() ? 0 : halfW * 0.52, isMobile() ? 0.9 : -0.2, 0);
+    // The stack stays on the camera's centre line and the view is shifted instead: moving the stack sideways
+    // under a downward-looking camera made its uprights lean. The shift puts it about halfway to the right edge.
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    cam.setViewOffset(w, h, isMobile() ? 0 : -0.26 * w, 0, w, h);
+    stack.position.set(0, isMobile() ? 0.9 : -0.2, 0);
     stack.scale.setScalar(isMobile() ? 0.74 : Math.min(0.72, cam.aspect / 1.9));
   }
   resize();
@@ -218,7 +343,14 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     });
 
     // Pulse journey: request → agents → approval → record
-    if (!still && t - cyc.t0 > PER) cyc = { t0: t, need: (Math.random() * NEEDS.length) | 0, hop: (Math.random() * NA) | 0, sealed: false, rotateAt: 0 };
+    if (!still && t - cyc.t0 > PER)
+      cyc = {
+        t0: t,
+        need: (Math.random() * NEEDS.length) | 0,
+        hop: (Math.random() * NA) | 0,
+        sealed: false,
+        rotateAt: 0,
+      };
     const u = still ? 0.66 : (t - cyc.t0) / PER;
     let pos: THREE.Vector3 | null = null;
     const nw = local(NEEDS[cyc.need].g);
@@ -245,11 +377,23 @@ void main(){vec2 c=gl_PointCoord-.5;if(dot(c,c)>.25)discard;gl_FragColor=vec4(mi
     head.visible = !!pos && !still;
     if (pos) {
       head.position.copy(pos);
-      hist.unshift(pos.clone());
-    } else hist.unshift(hist[0] ?? new THREE.Vector3(0, -99, 0));
+      const c = pulseTint(u, cyc.hop);
+      head.material.color.copy(c);
+      hist.unshift({ p: pos.clone(), c: c.clone() });
+    } else
+      hist.unshift(
+        hist[0] ?? {
+          p: new THREE.Vector3(0, -99, 0),
+          c: new THREE.Color(C.pulseRecord),
+        },
+      );
     hist.length = TR;
-    hist.forEach((h, i) => trPos.set(h ? [h.x, h.y, h.z] : [0, -99, 0], i * 3));
+    hist.forEach((h, i) => {
+      trPos.set(h ? [h.p.x, h.p.y, h.p.z] : [0, -99, 0], i * 3);
+      if (h) trCol.set([h.c.r, h.c.g, h.c.b], i * 3);
+    });
     trGeo.attributes.position.needsUpdate = true;
+    trGeo.attributes.color.needsUpdate = true;
     trMat.opacity = pos && !still ? 0.7 : Math.max(0, trMat.opacity - 0.05);
     nodes.forEach((n) => {
       n.heat = Math.max(0, n.heat - dt / 900);

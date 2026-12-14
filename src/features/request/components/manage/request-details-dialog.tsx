@@ -1,15 +1,24 @@
 "use client";
 
-import { SelectField, TextareaField } from "@/components/forms/form-controls";
+import { TextareaField } from "@/components/forms/form-controls";
 import { FormDialog } from "@/components/forms/form-dialog";
 import { TextField } from "@/features/auth/components/form-parts";
-import { ApiError, errorMessage, type AidRequest, type UpdateRequestBody } from "@/lib/api";
+import {
+  ApiError,
+  errorMessage,
+  type AidRequest,
+  type UpdateRequestBody,
+} from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
-import { requestDetailsSchema, type RequestDetailsValues } from "../../form-schemas";
-import { useLocations } from "../../queries";
+import {
+  requestDetailsSchema,
+  type RequestDetailsOutput,
+  type RequestDetailsValues,
+} from "../../form-schemas";
+import { RequestPlaceField } from "../form/request-place-field";
 
 type RequestDetailsDialogProps = {
   open: boolean;
@@ -19,29 +28,62 @@ type RequestDetailsDialogProps = {
 };
 
 /** Edits the title, description and place. The place is fixed once any item has a contribution. */
-export function RequestDetailsDialog({ open, request, onClose, onSubmit }: RequestDetailsDialogProps) {
-  const locations = useLocations();
-  const form = useForm<RequestDetailsValues>({ resolver: zodResolver(requestDetailsSchema), defaultValues: { title: "", description: "", locationId: "" } });
+export function RequestDetailsDialog({
+  open,
+  request,
+  onClose,
+  onSubmit,
+}: RequestDetailsDialogProps) {
+  const form = useForm<RequestDetailsValues, unknown, RequestDetailsOutput>({
+    resolver: zodResolver(requestDetailsSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      place: { latitude: null, longitude: null, publicAddress: "", area: "" },
+    },
+  });
   const { reset } = form;
   const placeLocked = request.items.some((item) => item.hasContribution);
 
   useEffect(() => {
-    if (open) reset({ title: request.title, description: request.description, locationId: request.location.id });
+    if (open) {
+      const { latitude, longitude, publicAddress, area } = request.location;
+      reset({
+        title: request.title,
+        description: request.description,
+        place: { latitude, longitude, publicAddress, area: area ?? "" },
+      });
+    }
   }, [open, request, reset]);
 
-  async function submit(values: RequestDetailsValues) {
+  async function submit(values: RequestDetailsOutput) {
     const body: UpdateRequestBody = {};
     if (values.title.trim() !== request.title) body.title = values.title;
-    if (values.description.trim() !== request.description) body.description = values.description;
-    if (values.locationId !== request.location.id) body.locationId = values.locationId;
+    if (values.description.trim() !== request.description)
+      body.description = values.description;
+    // Any change to the point, address or town saves a new picked place.
+    const { place } = values;
+    const was = request.location;
+    if (
+      place.latitude !== was.latitude ||
+      place.longitude !== was.longitude ||
+      place.publicAddress !== was.publicAddress ||
+      place.area !== (was.area ?? null)
+    ) {
+      body.place = place;
+    }
     try {
       if (Object.keys(body).length > 0) await onSubmit(body);
       onClose();
     } catch (error) {
       if (error instanceof ApiError && [400, 403, 409].includes(error.status)) {
-        form.setError("root", { message: error.messages[0] ?? "This request can't be saved." });
+        form.setError("root", {
+          message: error.messages[0] ?? "This request can't be saved.",
+        });
       } else {
-        toast.error(errorMessage(error, "Couldn't save the request. Try again."));
+        toast.error(
+          errorMessage(error, "Couldn't save the request. Try again."),
+        );
       }
     }
   }
@@ -57,16 +99,28 @@ export function RequestDetailsDialog({ open, request, onClose, onSubmit }: Reque
       rootError={form.formState.errors.root?.message}
       onSubmit={form.handleSubmit(submit)}
     >
-      <TextField control={form.control} name="title" label="Title" autoComplete="off" />
-      <TextareaField control={form.control} name="description" label="What is needed and why" />
-      <SelectField
+      <TextField
         control={form.control}
-        name="locationId"
-        label="Place"
-        placeholder="Choose a public place"
-        options={(locations.data ?? []).map((l) => ({ value: l.id, label: `${l.name} · ${l.publicAddress}` }))}
-        disabled={placeLocked || !locations.data}
-        hint={placeLocked ? "Fixed: an item already has a contribution." : "Public places only."}
+        name="title"
+        label="Title"
+        autoComplete="off"
+      />
+      <TextareaField
+        control={form.control}
+        name="description"
+        label="What is needed and why"
+      />
+      <RequestPlaceField
+        form={
+          form as unknown as UseFormReturn<
+            { place: RequestDetailsValues["place"] },
+            unknown,
+            unknown
+          >
+        }
+        idPrefix="edit-place"
+        disabled={placeLocked}
+        disabledHint="Fixed: an item already has a contribution."
       />
     </FormDialog>
   );

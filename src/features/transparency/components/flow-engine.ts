@@ -1,12 +1,35 @@
-import { lightOf, placeGraph, routeOf, type FlowGraph, type FlowLink, type FlowNode, type Light, type RGB } from "../lib/flow-graph";
+import {
+  lightOf,
+  placeGraph,
+  routeOf,
+  type FlowGraph,
+  type FlowLink,
+  type FlowNode,
+  type Light,
+  type RGB,
+} from "../lib/flow-graph";
 import { paintLight, paintLink, paintNode, rgba } from "../lib/flow-paint";
 import type { LedgerEntry } from "../lib/ledger";
 
 // The Flow view's animation: each public record is a light travelling its real path (lib/flow-graph), drawn by
 // lib/flow-paint.
 
-type Particle = { legs: FlowLink[]; leg: number; t: number; speed: number; light: Light; now: boolean };
-type Pulse = { x: number; y: number; from: number; age: number; rgb: RGB; big: boolean };
+type Particle = {
+  legs: FlowLink[];
+  leg: number;
+  t: number;
+  speed: number;
+  light: Light;
+  now: boolean;
+};
+type Pulse = {
+  x: number;
+  y: number;
+  from: number;
+  age: number;
+  rgb: RGB;
+  big: boolean;
+};
 
 export class FlowEngine {
   nodes: FlowNode[] = [];
@@ -17,7 +40,8 @@ export class FlowEngine {
   private pulses: Pulse[] = [];
   private lights: Record<Light, RGB> = { money: [0, 0, 0], aid: [0, 0, 0] };
   /** The links, drawn once and reused until one of them dims or lights up. */
-  private readonly web = typeof document === "undefined" ? null : document.createElement("canvas");
+  private readonly web =
+    typeof document === "undefined" ? null : document.createElement("canvas");
   private stale = true;
   private W = 0;
   private H = 0;
@@ -37,7 +61,13 @@ export class FlowEngine {
   }
 
   /** New data, size or theme: take the graph and place every node. Lights already on their way carry on. */
-  layout(graph: FlowGraph, W: number, H: number, compact: boolean, lights: Record<Light, RGB>) {
+  layout(
+    graph: FlowGraph,
+    W: number,
+    H: number,
+    compact: boolean,
+    lights: Record<Light, RGB>,
+  ) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     for (const canvas of [this.canvas, this.web!]) {
       canvas.width = W * dpr;
@@ -45,20 +75,45 @@ export class FlowEngine {
       canvas.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     placeGraph(graph, W, H, compact);
-    for (const n of graph.nodes) n.heat = Math.max(n.base, this.byId.get(n.id)?.heat ?? 0);
+    for (const n of graph.nodes)
+      n.heat = Math.max(n.base, this.byId.get(n.id)?.heat ?? 0);
     const parts = this.parts.flatMap((p) => {
-      const legs = p.legs.map((leg) => graph.links.find((l) => l.from === leg.from && l.to === leg.to));
+      const legs = p.legs.map((leg) =>
+        graph.links.find((l) => l.from === leg.from && l.to === leg.to),
+      );
       return legs.every((l) => !!l) ? [{ ...p, legs: legs as FlowLink[] }] : [];
     });
-    Object.assign(this, { W, H, lights, parts, nodes: graph.nodes, links: graph.links, pulses: [], stale: true });
+    Object.assign(this, {
+      W,
+      H,
+      lights,
+      parts,
+      nodes: graph.nodes,
+      links: graph.links,
+      pulses: [],
+      stale: true,
+    });
     this.byId = new Map(graph.nodes.map((n) => [n.id, n]));
   }
 
   /** Sends one entry's light along its route. A live entry is larger and lands harder. */
   fire(entry: LedgerEntry, now: boolean) {
     const stops = routeOf(entry);
-    const legs = stops.slice(1).map((to, i) => this.links.find((l) => l.from === stops[i] && l.to === to)).filter((l): l is FlowLink => !!l);
-    if (legs.length) this.parts.push({ legs, leg: 0, t: 0, speed: now ? 0.32 : 0.22 + Math.random() * 0.14, light: lightOf(entry), now });
+    const legs = stops
+      .slice(1)
+      .map((to, i) =>
+        this.links.find((l) => l.from === stops[i] && l.to === to),
+      )
+      .filter((l): l is FlowLink => !!l);
+    if (legs.length)
+      this.parts.push({
+        legs,
+        leg: 0,
+        t: 0,
+        speed: now ? 0.32 : 0.22 + Math.random() * 0.14,
+        light: lightOf(entry),
+        now,
+      });
   }
 
   nearest(x: number, y: number): FlowNode | null {
@@ -76,7 +131,11 @@ export class FlowEngine {
 
   /** Whether a node is the hovered one or on one of its paths. */
   lit(id: string) {
-    return !this.hover || this.hover === id || this.links.some((l) => this.touches(l) && (l.from === id || l.to === id));
+    return (
+      !this.hover ||
+      this.hover === id ||
+      this.links.some((l) => this.touches(l) && (l.from === id || l.to === id))
+    );
   }
 
   start() {
@@ -94,7 +153,10 @@ export class FlowEngine {
 
   /** Eases parties and links towards lit or dimmed, and redraws the links only while they change. */
   private fade(dt: number) {
-    const ease = (from: number, to: number) => (Math.abs(to - from) < 0.005 ? to : from + (to - from) * (1 - Math.exp(-dt * 10)));
+    const ease = (from: number, to: number) =>
+      Math.abs(to - from) < 0.005
+        ? to
+        : from + (to - from) * (1 - Math.exp(-dt * 10));
     for (const n of this.nodes) n.on = ease(n.on, this.lit(n.id) ? 1 : 0.25);
     for (const l of this.links) {
       const on = ease(l.on, this.touches(l) ? 1 : 0.15);
@@ -105,7 +167,8 @@ export class FlowEngine {
     if (!web) return;
     this.stale = false;
     web.clearRect(0, 0, this.W, this.H);
-    for (const l of this.links) paintLink(web, l, this.byId.get(l.from)!.rgb, this.byId.get(l.to)!.rgb);
+    for (const l of this.links)
+      paintLink(web, l, this.byId.get(l.from)!.rgb, this.byId.get(l.to)!.rgb);
   }
 
   private tick = (ts: number) => {
@@ -117,7 +180,8 @@ export class FlowEngine {
     if (!this.reduced) this.time += dt;
     this.fade(dt);
     ctx.clearRect(0, 0, this.W, this.H);
-    if (this.web?.width && this.web.height) ctx.drawImage(this.web, 0, 0, this.W, this.H);
+    if (this.web?.width && this.web.height)
+      ctx.drawImage(this.web, 0, 0, this.W, this.H);
     ctx.globalCompositeOperation = "lighter";
 
     if (!this.reduced && document.visibilityState === "visible") {
@@ -135,7 +199,14 @@ export class FlowEngine {
         const end = this.byId.get(p.legs[p.leg].to)!;
         if (p.leg === p.legs.length - 1) {
           end.heat = Math.min(4, end.heat + (p.now ? 1.4 : 0.32));
-          this.pulses.push({ x: end.x, y: end.y, from: end.r, age: 0, rgb: this.lights[p.light], big: p.now });
+          this.pulses.push({
+            x: end.x,
+            y: end.y,
+            from: end.r,
+            age: 0,
+            rgb: this.lights[p.light],
+            big: p.now,
+          });
           return false;
         }
         end.heat += 0.08;
@@ -145,7 +216,14 @@ export class FlowEngine {
       const l = p.legs[p.leg];
       const progress = (p.leg + p.t) / p.legs.length;
       // Faint as it leaves, bright as it arrives.
-      paintLight(ctx, l, p.t, this.lights[p.light], (1.7 + progress) * (p.now ? 1.6 : 1), (0.5 + 0.5 * progress) * l.on);
+      paintLight(
+        ctx,
+        l,
+        p.t,
+        this.lights[p.light],
+        (1.7 + progress) * (p.now ? 1.6 : 1),
+        (0.5 + 0.5 * progress) * l.on,
+      );
       return true;
     });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { loginPath } from "@/lib/api";
 import { BackLink } from "@/components/layout/back-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -16,7 +17,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   // The proxy only checks that a session cookie exists; an expired one lands here signed out
   useEffect(() => {
-    if (!isLoading && !account) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!isLoading && !account) router.replace(loginPath(pathname));
   }, [account, isLoading, pathname, router]);
 
   if (isLoading || !account) {
@@ -33,8 +34,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
     return (
       <div className="max-w-md pt-10">
         <BackLink className="mb-6 -ml-0.5" />
-        <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">No access</h1>
-        <p className="mt-3 text-sm text-muted-foreground">This page is for system administrators.</p>
+        <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">
+          No access
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          This page is for system administrators.
+        </p>
       </div>
     );
   }

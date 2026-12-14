@@ -8,7 +8,12 @@ import {
   type ListApplicationsParams,
   type ListEventsParams,
 } from "@/lib/api";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export const PAGE_SIZE = 20;
 
@@ -23,15 +28,22 @@ export function useAccounts(params: ListAccountsParams) {
 
 /** Totals for the count tiles. */
 export function useAccountCounts() {
-  return useQuery({ queryKey: queryKeys.account.counts(), queryFn: accountApi.countAccounts });
+  return useQuery({
+    queryKey: queryKeys.account.counts(),
+    queryFn: accountApi.countAccounts,
+  });
 }
 
 /** Changes an account's status, then refreshes the table and the counts whether or not it worked. */
 export function useAccountStatusChange(action: "suspend" | "reactivate") {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: action === "suspend" ? accountApi.suspendAccount : accountApi.reactivateAccount,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.account.all }),
+    mutationFn:
+      action === "suspend"
+        ? accountApi.suspendAccount
+        : accountApi.reactivateAccount,
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.account.all }),
   });
 }
 
@@ -47,11 +59,16 @@ export function useApplications(params: ListApplicationsParams) {
 /** Approves or rejects, then refreshes the queue and the public list whether or not it worked. */
 export function useReviewApplication(action: "approve" | "reject") {
   const queryClient = useQueryClient();
-  const review = action === "approve" ? organizationApi.approveApplication : organizationApi.rejectApplication;
+  const review =
+    action === "approve"
+      ? organizationApi.approveApplication
+      : organizationApi.rejectApplication;
 
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) => review(id, { reason }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.organization.all }),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      review(id, { reason }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.organization.all }),
   });
 }
 
@@ -65,11 +82,31 @@ export function useEvents(params: ListEventsParams) {
 }
 
 /** Creates an official event; it waits for its lead. */
+/**
+ * Creates an event, then uploads its cover if one was chosen. The event is kept when only the cover fails:
+ * coverSaved says so, and the cover can be added again from the event's page.
+ */
 export function useCreateEvent() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateEventBody) => eventApi.createEvent(body),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
+    mutationFn: async ({
+      body,
+      cover,
+    }: {
+      body: CreateEventBody;
+      cover: File | null;
+    }) => {
+      const event = await eventApi.createEvent(body);
+      let coverSaved = true;
+      if (cover)
+        coverSaved = await eventApi.uploadCover(event.id, cover).then(
+          () => true,
+          () => false,
+        );
+      return { event, coverSaved };
+    },
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
   });
 }
 
@@ -77,8 +114,15 @@ export function useCreateEvent() {
 export function useInviteLead() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ eventId, organizationId }: { eventId: string; organizationId: string }) => eventApi.inviteLead(eventId, { organizationId }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
+    mutationFn: ({
+      eventId,
+      organizationId,
+    }: {
+      eventId: string;
+      organizationId: string;
+    }) => eventApi.inviteLead(eventId, { organizationId }),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.event.all }),
   });
 }
 
@@ -91,8 +135,14 @@ export function useCoverChange(eventId: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.request.all }),
     ]);
   return {
-    upload: useMutation({ mutationFn: (file: File) => eventApi.uploadCover(eventId, file), onSuccess }),
-    remove: useMutation({ mutationFn: () => eventApi.removeCover(eventId), onSuccess }),
+    upload: useMutation({
+      mutationFn: (file: File) => eventApi.uploadCover(eventId, file),
+      onSuccess,
+    }),
+    remove: useMutation({
+      mutationFn: () => eventApi.removeCover(eventId),
+      onSuccess,
+    }),
   };
 }
 

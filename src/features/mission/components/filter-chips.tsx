@@ -10,7 +10,12 @@ type FilterChipsProps<T extends string> = {
 };
 
 /** One-of-many pill filters for a list's status. */
-export function FilterChips<T extends string>({ label, options, value, onChange }: FilterChipsProps<T>) {
+export function FilterChips<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: FilterChipsProps<T>) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((option) => (
@@ -21,7 +26,9 @@ export function FilterChips<T extends string>({ label, options, value, onChange 
           onClick={() => onChange(option.value)}
           className={cn(
             "rounded-full border px-3 py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            value === option.value ? "border-foreground font-semibold text-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
+            value === option.value
+              ? "border-foreground font-semibold text-foreground"
+              : "border-border bg-card text-muted-foreground hover:text-foreground",
           )}
         >
           {option.label}

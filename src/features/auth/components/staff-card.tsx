@@ -5,9 +5,16 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
 // three.js stays out of every other page's bundle.
-const Lanyard = dynamic(() => import("@/components/display/lanyard/lanyard"), { ssr: false });
+const Lanyard = dynamic(() => import("@/components/display/lanyard/lanyard"), {
+  ssr: false,
+});
 
-const ROLE: Record<string, string> = { ORG_ADMIN: "Org admin", LEAD_COORDINATOR: "Lead coordinator", COORDINATOR: "Coordinator", STAFF: "Staff" };
+const ROLE: Record<string, string> = {
+  ORG_ADMIN: "Org admin",
+  LEAD_COORDINATOR: "Lead coordinator",
+  COORDINATOR: "Coordinator",
+  STAFF: "Staff",
+};
 const W = 1024;
 const H = 1440; // the Lanyard face for a portrait card
 const INK = "#1a2026";
@@ -18,7 +25,9 @@ const MUTE = "#566169";
 
 // next/font gives the families hashed names; read them from the variables the layout sets.
 function fontFamily(variable: string, fallback: string) {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(variable)
+    .trim();
   return value || fallback;
 }
 
@@ -33,14 +42,27 @@ function loadImage(url: string | null): Promise<HTMLImageElement | null> {
   });
 }
 
-function fitText(ctx: CanvasRenderingContext2D, text: string, font: (size: number) => string, start: number, maxWidth: number) {
+function fitText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  font: (size: number) => string,
+  start: number,
+  maxWidth: number,
+) {
   let size = start;
   ctx.font = font(size);
-  while (ctx.measureText(text).width > maxWidth && size > 24) ctx.font = font((size -= 4));
+  while (ctx.measureText(text).width > maxWidth && size > 24)
+    ctx.font = font((size -= 4));
   return size;
 }
 
-function drawImageCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, size: number) {
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  size: number,
+) {
   const scale = Math.max(size / image.width, size / image.height);
   const w = image.width * scale;
   const h = image.height * scale;
@@ -56,7 +78,9 @@ const initials = (name: string) =>
     .join("");
 
 /** Paints the badge's front and back as PNG data URLs: the Lanyard maps them onto the card. */
-async function paintCard(account: Account): Promise<{ front: string; back: string } | null> {
+async function paintCard(
+  account: Account,
+): Promise<{ front: string; back: string } | null> {
   const membership = account.membership;
   if (!membership) return null;
   await document.fonts.ready;
@@ -64,7 +88,10 @@ async function paintCard(account: Account): Promise<{ front: string; back: strin
   const stencil = fontFamily("--font-bs-stencil", heading);
   const sans = fontFamily("--font-plex-sans", "Helvetica, sans-serif");
   const mono = fontFamily("--font-plex-mono", "Menlo, monospace");
-  const [avatar, logo] = await Promise.all([loadImage(account.avatarUrl), loadImage(membership.organizationLogoUrl)]);
+  const [avatar, logo] = await Promise.all([
+    loadImage(account.avatarUrl),
+    loadImage(membership.organizationLogoUrl),
+  ]);
 
   // ── Front ──
   const front = document.createElement("canvas");
@@ -120,7 +147,11 @@ async function paintCard(account: Account): Promise<{ front: string; back: strin
   f.fillText(name, W / 2, 940);
   f.fillStyle = BRONZE;
   f.font = `600 40px ${mono}`;
-  f.fillText(ROLE[membership.role]?.toUpperCase() ?? membership.role, W / 2, 1005);
+  f.fillText(
+    ROLE[membership.role]?.toUpperCase() ?? membership.role,
+    W / 2,
+    1005,
+  );
 
   // Organization row.
   f.fillStyle = "#e9e5dc";
@@ -140,7 +171,13 @@ async function paintCard(account: Account): Promise<{ front: string; back: strin
   f.restore();
   f.textAlign = "left";
   f.fillStyle = INK;
-  fitText(f, membership.organizationName, (s) => `600 ${s}px ${sans}`, 46, W - 140 - logoSize - 70);
+  fitText(
+    f,
+    membership.organizationName,
+    (s) => `600 ${s}px ${sans}`,
+    46,
+    W - 140 - logoSize - 70,
+  );
   f.fillText(membership.organizationName, 230, 1158);
   f.fillStyle = MUTE;
   f.font = `400 28px ${mono}`;
@@ -182,15 +219,32 @@ async function paintCard(account: Account): Promise<{ front: string; back: strin
   b.font = `400 36px ${sans}`;
   b.fillText("If found, please return to", W / 2, H - 300);
   b.fillStyle = PAPER;
-  fitText(b, membership.organizationName, (s) => `600 ${s}px ${sans}`, 44, W - 140);
+  fitText(
+    b,
+    membership.organizationName,
+    (s) => `600 ${s}px ${sans}`,
+    44,
+    W - 140,
+  );
   b.fillText(membership.organizationName, W / 2, H - 240);
 
-  return { front: front.toDataURL("image/png"), back: back.toDataURL("image/png") };
+  return {
+    front: front.toDataURL("image/png"),
+    back: back.toDataURL("image/png"),
+  };
 }
 
 /** The member's staff badge, hanging from a lanyard they can drag. Painted in the browser from their account. */
-export function StaffCard({ account, className }: { account: Account; className?: string }) {
-  const [faces, setFaces] = useState<{ front: string; back: string } | null>(null);
+export function StaffCard({
+  account,
+  className,
+}: {
+  account: Account;
+  className?: string;
+}) {
+  const [faces, setFaces] = useState<{ front: string; back: string } | null>(
+    null,
+  );
   const key = `${account.id}|${account.displayName}|${account.avatarUrl}|${account.membership?.organizationName}|${account.membership?.organizationLogoUrl}|${account.membership?.role}`;
 
   useEffect(() => {
@@ -207,8 +261,22 @@ export function StaffCard({ account, className }: { account: Account; className?
 
   if (!faces) return <div className={className} aria-hidden="true" />;
   return (
-    <div className={className} role="img" aria-label={`Staff card: ${account.displayName}, ${ROLE[account.membership?.role ?? ""] ?? ""} at ${account.membership?.organizationName ?? ""}. Drag to swing it.`}>
-      <Lanyard frontImage={faces.front} backImage={faces.back} strapColor={INK} cardColor={PAPER} finish="glossy" metal="silver" size={0.62} strapLength={0.42} cornerRadius={0.25} />
+    <div
+      className={className}
+      role="img"
+      aria-label={`Staff card: ${account.displayName}, ${ROLE[account.membership?.role ?? ""] ?? ""} at ${account.membership?.organizationName ?? ""}. Drag to swing it.`}
+    >
+      <Lanyard
+        frontImage={faces.front}
+        backImage={faces.back}
+        strapColor={INK}
+        cardColor={PAPER}
+        finish="glossy"
+        metal="silver"
+        size={0.62}
+        strapLength={0.42}
+        cornerRadius={0.25}
+      />
     </div>
   );
 }

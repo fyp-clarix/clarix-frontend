@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizations/{orgId}/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrganizationSitesController_listSites_v1"];
+        put?: never;
+        post: operations["OrganizationSitesController_addSite_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -638,6 +654,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["OrganizationEventController_accept_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizations/{orgId}/participations/{participationId}/contributions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrganizationEventController_contribute_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3105,6 +3137,17 @@ export interface operations {
                     type: "NGO" | "GOVERNMENT_AGENCY";
                     /** @example Synthetic ROS registration PPM-001-10-01012020 */
                     verificationEvidenceRef: string;
+                    /** @default [] */
+                    sites?: {
+                        /** @example Gudang Bantuan Kuantan */
+                        name: string;
+                        /** @example Jalan Gambut, Kuantan, Pahang */
+                        publicAddress: string;
+                        /** @example Kuantan */
+                        area?: string | null;
+                        latitude: number;
+                        longitude: number;
+                    }[];
                 };
             };
         };
@@ -3128,6 +3171,18 @@ export interface operations {
                         reviewedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
+                        sites: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @example Darul Makmur Stadium */
+                            name: string;
+                            /** @example Jalan Stadium, Kuantan, Pahang */
+                            publicAddress: string;
+                            /** @example Kuantan */
+                            area: string | null;
+                            latitude: number;
+                            longitude: number;
+                        }[];
                     };
                 };
             };
@@ -3175,6 +3230,18 @@ export interface operations {
                         reviewedAt: string | null;
                         /** Format: date-time */
                         createdAt: string;
+                        sites: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @example Darul Makmur Stadium */
+                            name: string;
+                            /** @example Jalan Stadium, Kuantan, Pahang */
+                            publicAddress: string;
+                            /** @example Kuantan */
+                            area: string | null;
+                            latitude: number;
+                            longitude: number;
+                        }[];
                     };
                 };
             };
@@ -3227,6 +3294,18 @@ export interface operations {
                             reviewedAt: string | null;
                             /** Format: date-time */
                             createdAt: string;
+                            sites: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @example Darul Makmur Stadium */
+                                name: string;
+                                /** @example Jalan Stadium, Kuantan, Pahang */
+                                publicAddress: string;
+                                /** @example Kuantan */
+                                area: string | null;
+                                latitude: number;
+                                longitude: number;
+                            }[];
                             applicant: {
                                 /** Format: uuid */
                                 id: string;
@@ -3846,6 +3925,143 @@ export interface operations {
             };
             /** @description Organization, or an inventory row of it, not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationSitesController_listSites_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @example Darul Makmur Stadium */
+                            name: string;
+                            /** @example Jalan Stadium, Kuantan, Pahang */
+                            publicAddress: string;
+                            /** @example Kuantan */
+                            area: string | null;
+                            latitude: number;
+                            longitude: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member, or organization not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrganizationSitesController_addSite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example Gudang Bantuan Kuantan */
+                    name: string;
+                    /** @example Jalan Gambut, Kuantan, Pahang */
+                    publicAddress: string;
+                    /** @example Kuantan */
+                    area?: string | null;
+                    latitude: number;
+                    longitude: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @example Darul Makmur Stadium */
+                        name: string;
+                        /** @example Jalan Stadium, Kuantan, Pahang */
+                        publicAddress: string;
+                        /** @example Kuantan */
+                        area: string | null;
+                        latitude: number;
+                        longitude: number;
+                    };
+                };
+            };
+            /** @description Invalid body, or a point outside Malaysia */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member, or organization not verified */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The organization already has ten sites */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4667,6 +4883,96 @@ export interface operations {
             };
         };
     };
+    OrganizationEventController_contribute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                participationId: string;
+                /** @description The organization */
+                orgId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contributions: {
+                        /** Format: uuid */
+                        inventoryId: string;
+                        /** @example 50 */
+                        quantity: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        eventId: string;
+                        organization: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            type: "NGO" | "GOVERNMENT_AGENCY";
+                            logoUrl: string | null;
+                        };
+                        /** @enum {string} */
+                        role: "LEAD" | "PARTICIPANT";
+                        /** @enum {string} */
+                        status: "PENDING" | "ACTIVE" | "DECLINED" | "WITHDRAWN";
+                        /** Format: date-time */
+                        invitedAt: string;
+                        /** Format: date-time */
+                        acceptedAt: string | null;
+                    };
+                };
+            };
+            /** @description Invalid body (at least one row, each once), or an inventory row that is not this organization’s */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an active member with the required role, organization not verified, or a bad Origin/CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Organization not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The organization is not taking part, the event is not active, or not enough stock */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     OrganizationEventController_decline_v1: {
         parameters: {
             query?: never;
@@ -4755,7 +5061,15 @@ export interface operations {
                     title: string;
                     description: string;
                     /** Format: uuid */
-                    locationId: string;
+                    locationId?: string;
+                    place?: {
+                        /** @example Jalan Hamzah, Kota Bharu, Kelantan */
+                        publicAddress: string;
+                        /** @example Kota Bharu */
+                        area?: string | null;
+                        latitude: number;
+                        longitude: number;
+                    };
                     /** @default false */
                     asOrganization?: boolean;
                     items: {
@@ -4929,7 +5243,15 @@ export interface operations {
                     title: string;
                     description: string;
                     /** Format: uuid */
-                    locationId: string;
+                    locationId?: string;
+                    place?: {
+                        /** @example Jalan Hamzah, Kota Bharu, Kelantan */
+                        publicAddress: string;
+                        /** @example Kota Bharu */
+                        area?: string | null;
+                        latitude: number;
+                        longitude: number;
+                    };
                     /** @default false */
                     asOrganization?: boolean;
                     items: {
@@ -5364,6 +5686,14 @@ export interface operations {
                     description?: string;
                     /** Format: uuid */
                     locationId?: string;
+                    place?: {
+                        /** @example Jalan Hamzah, Kota Bharu, Kelantan */
+                        publicAddress: string;
+                        /** @example Kota Bharu */
+                        area?: string | null;
+                        latitude: number;
+                        longitude: number;
+                    };
                 };
             };
         };
@@ -6540,6 +6870,8 @@ export interface operations {
                             };
                             /** Format: uuid */
                             missionId: string | null;
+                            /** @enum {string|null} */
+                            missionStatus: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | null;
                             /** Format: date-time */
                             createdAt: string;
                             /** Format: date-time */
@@ -6653,6 +6985,8 @@ export interface operations {
                         };
                         /** Format: uuid */
                         missionId: string | null;
+                        /** @enum {string|null} */
+                        missionStatus: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | null;
                         /** Format: date-time */
                         createdAt: string;
                         /** Format: date-time */
@@ -6766,6 +7100,8 @@ export interface operations {
                         };
                         /** Format: uuid */
                         missionId: string | null;
+                        /** @enum {string|null} */
+                        missionStatus: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | null;
                         /** Format: date-time */
                         createdAt: string;
                         /** Format: date-time */
@@ -6875,6 +7211,8 @@ export interface operations {
                             };
                             /** Format: uuid */
                             missionId: string | null;
+                            /** @enum {string|null} */
+                            missionStatus: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | null;
                             /** Format: date-time */
                             createdAt: string;
                             /** Format: date-time */
@@ -6977,6 +7315,8 @@ export interface operations {
                         };
                         /** Format: uuid */
                         missionId: string | null;
+                        /** @enum {string|null} */
+                        missionStatus: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | null;
                         /** Format: date-time */
                         createdAt: string;
                         /** Format: date-time */
@@ -7082,6 +7422,8 @@ export interface operations {
                         };
                         /** Format: uuid */
                         missionId: string | null;
+                        /** @enum {string|null} */
+                        missionStatus: "CREATED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED" | null;
                         /** Format: date-time */
                         createdAt: string;
                         /** Format: date-time */
@@ -7187,8 +7529,17 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                latitude: number;
+                                longitude: number;
                             };
                         };
+                        origin: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                        } | null;
                         volunteers: {
                             /**
                              * Format: uuid
@@ -7391,8 +7742,17 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                latitude: number;
+                                longitude: number;
                             };
                         };
+                        origin: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                        } | null;
                         volunteers: {
                             /**
                              * Format: uuid
@@ -7564,8 +7924,17 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                latitude: number;
+                                longitude: number;
                             };
                         };
+                        origin: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                        } | null;
                         volunteers: {
                             /**
                              * Format: uuid
@@ -7764,8 +8133,17 @@ export interface operations {
                                     id: string;
                                     name: string;
                                     publicAddress: string;
+                                    latitude: number;
+                                    longitude: number;
                                 };
                             };
+                            origin: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                latitude: number;
+                                longitude: number;
+                            } | null;
                             volunteers: {
                                 /**
                                  * Format: uuid
@@ -7922,8 +8300,17 @@ export interface operations {
                                 id: string;
                                 name: string;
                                 publicAddress: string;
+                                latitude: number;
+                                longitude: number;
                             };
                         };
+                        origin: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            latitude: number;
+                            longitude: number;
+                        } | null;
                         volunteers: {
                             /**
                              * Format: uuid
@@ -8023,7 +8410,7 @@ export interface operations {
             header?: never;
             path: {
                 eventId: string;
-                /** @description The lead organization */
+                /** @description An organization taking part: the lead sees every mission, others their own */
                 orgId: string;
             };
             cookie?: never;
@@ -8088,8 +8475,17 @@ export interface operations {
                                     id: string;
                                     name: string;
                                     publicAddress: string;
+                                    latitude: number;
+                                    longitude: number;
                                 };
                             };
+                            origin: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                latitude: number;
+                                longitude: number;
+                            } | null;
                             volunteers: {
                                 /**
                                  * Format: uuid
@@ -8153,7 +8549,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not an active member, organization not verified, or not the event's lead organization */
+            /** @description Not an active member, organization not verified, or the organization is not taking part in the event */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8238,8 +8634,17 @@ export interface operations {
                                     id: string;
                                     name: string;
                                     publicAddress: string;
+                                    latitude: number;
+                                    longitude: number;
                                 };
                             };
+                            origin: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                latitude: number;
+                                longitude: number;
+                            } | null;
                             volunteers: {
                                 /**
                                  * Format: uuid
@@ -11405,6 +11810,19 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    pageContext?: {
+                        path: string;
+                        /** @description Where on the page, e.g. "Workdesk › Allocation › Water (bottle)" */
+                        view?: string;
+                        /** @default [] */
+                        entities?: {
+                            /** @enum {string} */
+                            kind: "event" | "request" | "mission" | "organization" | "appeal";
+                            /** Format: uuid */
+                            id: string;
+                            label: string;
+                        }[];
+                    };
                     message?: string;
                     action?: {
                         /** Format: uuid */

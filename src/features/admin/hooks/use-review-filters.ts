@@ -2,7 +2,10 @@ import type { VerificationStatus } from "@/lib/api";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
-export type ReviewStatus = Extract<VerificationStatus, "PENDING" | "VERIFIED" | "REJECTED">;
+export type ReviewStatus = Extract<
+  VerificationStatus,
+  "PENDING" | "VERIFIED" | "REJECTED"
+>;
 
 const STATUSES: readonly ReviewStatus[] = ["PENDING", "VERIFIED", "REJECTED"];
 
@@ -28,7 +31,9 @@ export function useReviewFilters() {
         else qs.delete("page");
       }
       const query = qs.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
     },
     [params, pathname, router],
   );

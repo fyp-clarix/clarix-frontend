@@ -1,18 +1,51 @@
 import * as THREE from "three";
-import { clamp, isMobile, mulberry, pixelRatio, sha256Hex, shortHash, ss } from "../lib/math";
+import {
+  clamp,
+  isMobile,
+  mulberry,
+  pixelRatio,
+  sha256Hex,
+  shortHash,
+  ss,
+} from "../lib/math";
 import { pointer, pointerActive } from "../lib/pointer";
 import { C } from "../theme";
-import { createRenderer, disposeObject, disposeRenderer, LIGHT, points, role } from "../three/helpers";
+import {
+  createRenderer,
+  disposeObject,
+  disposeRenderer,
+  LIGHT,
+  points,
+  role,
+} from "../three/helpers";
 import type { Scene, SceneContext } from "./types";
 
-type ChainRecord = { n: number; ev: string; v: string; hash: string; parent: string };
-type Block = { grp: THREE.Group; mesh: THREE.Mesh<THREE.BoxGeometry, THREE.MeshLambertMaterial>; edges: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial> };
-type Link = { l: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>; A: THREE.Vector3; B: THREE.Vector3; set: (a: THREE.Vector3, b: THREE.Vector3) => void };
+type ChainRecord = {
+  n: number;
+  ev: string;
+  v: string;
+  hash: string;
+  parent: string;
+};
+type Block = {
+  grp: THREE.Group;
+  mesh: THREE.Mesh<THREE.BoxGeometry, THREE.MeshLambertMaterial>;
+  edges: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>;
+};
+type Link = {
+  l: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshBasicMaterial>;
+  A: THREE.Vector3;
+  B: THREE.Vector3;
+  set: (a: THREE.Vector3, b: THREE.Vector3) => void;
+};
 
 // "Written in blocks": the approved block drops into a chain with a validator network.
 // "Edit a block" really rehashes it in the browser so the next link visibly breaks.
 // Simplified: SHA-256 here, where Ethereum uses Keccak-256 over more data.
-export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene | null {
+export function createChainScene(
+  stage: HTMLElement,
+  ctx: SceneContext,
+): Scene | null {
   const R = createRenderer(role(stage, "gl"));
   if (!R) return null;
   const mob = isMobile();
@@ -20,7 +53,12 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.deep);
   scene.fog = new THREE.Fog(C.deep, 9, mob ? 30 : 38);
-  const cam = new THREE.PerspectiveCamera(mob ? 55 : 40, window.innerWidth / window.innerHeight, 0.1, 200);
+  const cam = new THREE.PerspectiveCamera(
+    mob ? 55 : 40,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    200,
+  );
   scene.add(new THREE.HemisphereLight(C.sky, C.floor, 0.9 * LIGHT));
   const dl = new THREE.DirectionalLight(0xffffff, 0.7 * LIGHT);
   dl.position.set(3, 4, 5);
@@ -28,11 +66,30 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
 
   const N = 14;
   const GAP = 2.9;
-  const P = (i: number) => new THREE.Vector3(Math.sin(i * 0.5) * 1.5, Math.cos(i * 0.33) * 0.3, -i * GAP);
-  const EV = ["PROPOSAL_APPROVED", "COMMITMENT_ACCEPTED", "MISSION_COMPLETED", "PROPOSAL_APPROVED", "EVENT_LEAD_ACCEPTED", "PROPOSAL_REJECTED"];
-  const data: ChainRecord[] = [...Array(N)].map((_, i) => ({ n: 9418262 - i * 3 - (i ? 1 : 0), ev: i === 0 ? "PROPOSAL_APPROVED" : EV[i % EV.length], v: "lead coordinator", hash: "", parent: "" }));
+  const P = (i: number) =>
+    new THREE.Vector3(
+      Math.sin(i * 0.5) * 1.5,
+      Math.cos(i * 0.33) * 0.3,
+      -i * GAP,
+    );
+  const EV = [
+    "PROPOSAL_APPROVED",
+    "COMMITMENT_ACCEPTED",
+    "MISSION_COMPLETED",
+    "PROPOSAL_APPROVED",
+    "EVENT_LEAD_ACCEPTED",
+    "PROPOSAL_REJECTED",
+  ];
+  const data: ChainRecord[] = [...Array(N)].map((_, i) => ({
+    n: 9418262 - i * 3 - (i ? 1 : 0),
+    ev: i === 0 ? "PROPOSAL_APPROVED" : EV[i % EV.length],
+    v: "lead coordinator",
+    hash: "",
+    parent: "",
+  }));
   let disposed = false;
-  const hashOf = (d: ChainRecord) => sha256Hex(JSON.stringify([d.n, d.ev, d.v, d.parent]));
+  const hashOf = (d: ChainRecord) =>
+    sha256Hex(JSON.stringify([d.n, d.ev, d.v, d.parent]));
   (async () => {
     let prev = "0".repeat(64);
     for (let i = N - 1; i >= 0 && !disposed; i--) {
@@ -46,14 +103,27 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
   const edgeG = new THREE.EdgesGeometry(boxG);
   const blocks: Block[] = data.map((d, i) => {
     const grp = new THREE.Group();
-    const mesh = new THREE.Mesh(boxG, new THREE.MeshLambertMaterial({ color: C.panel2, transparent: true }));
-    const edges = new THREE.LineSegments(edgeG, new THREE.LineBasicMaterial({ color: C.ink, transparent: true, opacity: 0.85 }));
+    const mesh = new THREE.Mesh(
+      boxG,
+      new THREE.MeshLambertMaterial({ color: C.panel2, transparent: true }),
+    );
+    const edges = new THREE.LineSegments(
+      edgeG,
+      new THREE.LineBasicMaterial({
+        color: C.ink,
+        transparent: true,
+        opacity: 0.85,
+      }),
+    );
     const lc = document.createElement("canvas");
     lc.width = 512;
     lc.height = 160;
     const lg = lc.getContext("2d")!;
     const faceTex = new THREE.CanvasTexture(lc);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.425), new THREE.MeshBasicMaterial({ map: faceTex, transparent: true }));
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.36, 0.425),
+      new THREE.MeshBasicMaterial({ map: faceTex, transparent: true }),
+    );
     face.position.z = 0.405;
     const paintFace = () => {
       lg.clearRect(0, 0, 512, 160);
@@ -80,7 +150,14 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
   const links: Link[] = [...Array(N - 1)].map((_, i) => {
     const A = P(i).add(new THREE.Vector3(0, 0, -0.4));
     const B = P(i + 1).add(new THREE.Vector3(0, 0, 0.4));
-    const l = new THREE.Mesh(cylG, new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, opacity: 0.9 }));
+    const l = new THREE.Mesh(
+      cylG,
+      new THREE.MeshBasicMaterial({
+        color: C.brass,
+        transparent: true,
+        opacity: 0.9,
+      }),
+    );
     const set = (a: THREE.Vector3, b: THREE.Vector3) => {
       const d = b.clone().sub(a);
       const len = d.length();
@@ -96,11 +173,19 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
   const rnd = mulberry(3);
   const nodes: THREE.Vector3[] = [];
   for (let i = 0; i < (mob ? 28 : 46); i++) {
-    const a = rnd() * 6.28, r = 2.8 + rnd() * 4, z = 4 - rnd() * (N * GAP + 4);
+    const a = rnd() * 6.28,
+      r = 2.8 + rnd() * 4,
+      z = 4 - rnd() * (N * GAP + 4);
     nodes.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r * 0.7, z));
   }
-  const nodeMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 10, 10), new THREE.MeshBasicMaterial({ color: C.mute }), nodes.length);
-  nodes.forEach((n, i) => nodeMesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(n.x, n.y, n.z)));
+  const nodeMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.05, 10, 10),
+    new THREE.MeshBasicMaterial({ color: C.mute }),
+    nodes.length,
+  );
+  nodes.forEach((n, i) =>
+    nodeMesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(n.x, n.y, n.z)),
+  );
   scene.add(nodeMesh);
   const edges: [number, number][] = [];
   nodes.forEach((n, i) => {
@@ -114,13 +199,49 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
       });
   });
   const ePos: number[] = [];
-  edges.forEach(([i, j]) => ePos.push(nodes[i].x, nodes[i].y, nodes[i].z, nodes[j].x, nodes[j].y, nodes[j].z));
-  scene.add(new THREE.LineSegments(points(ePos), new THREE.LineBasicMaterial({ color: C.mute, transparent: true, opacity: 0.14 })));
+  edges.forEach(([i, j]) =>
+    ePos.push(
+      nodes[i].x,
+      nodes[i].y,
+      nodes[i].z,
+      nodes[j].x,
+      nodes[j].y,
+      nodes[j].z,
+    ),
+  );
+  scene.add(
+    new THREE.LineSegments(
+      points(ePos),
+      new THREE.LineBasicMaterial({
+        color: C.mute,
+        transparent: true,
+        opacity: 0.14,
+      }),
+    ),
+  );
   const puPos = new Float32Array(edges.length * 3);
   const puGeo = new THREE.BufferGeometry();
   puGeo.setAttribute("position", new THREE.BufferAttribute(puPos, 3));
-  scene.add(new THREE.Points(puGeo, new THREE.PointsMaterial({ color: C.sage, size: 3 * DPR, sizeAttenuation: false, transparent: true, opacity: 0.8, depthWrite: false })));
-  const shockMat = new THREE.MeshBasicMaterial({ color: C.brass, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  scene.add(
+    new THREE.Points(
+      puGeo,
+      new THREE.PointsMaterial({
+        color: C.sage,
+        size: 3 * DPR,
+        sizeAttenuation: false,
+        transparent: true,
+        opacity: 0.8,
+        depthWrite: false,
+      }),
+    ),
+  );
+  const shockMat = new THREE.MeshBasicMaterial({
+    color: C.brass,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
   const shock = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 64), shockMat);
   shock.rotation.x = -Math.PI / 2;
   scene.add(shock);
@@ -216,13 +337,21 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
         l.set(a, b);
       } else l.set(l.A, l.B);
     });
-    camP.set(tgt.x + (mob ? 2.2 : 3.2) + pointer.nx * 0.5, tgt.y + 1.5 + pointer.ny * 0.4, tgt.z + (mob ? 6.2 : 4.6));
+    camP.set(
+      tgt.x + (mob ? 2.2 : 3.2) + pointer.nx * 0.5,
+      tgt.y + 1.5 + pointer.ny * 0.4,
+      tgt.z + (mob ? 6.2 : 4.6),
+    );
     cam.position.lerp(camP, 0.12);
     cam.lookAt(tgt.x, tgt.y, tgt.z - 1.2);
     edges.forEach(([i, j], k) => {
       const u = (t * 0.0004 + k * 0.37) % 1;
-      const A = nodes[i], B = nodes[j];
-      puPos.set([A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u, A.z + (B.z - A.z) * u], k * 3);
+      const A = nodes[i],
+        B = nodes[j];
+      puPos.set(
+        [A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u, A.z + (B.z - A.z) * u],
+        k * 3,
+      );
     });
     puGeo.attributes.position.needsUpdate = true;
     if (pointerActive(4000) && !isMobile()) {
@@ -230,9 +359,11 @@ export function createChainScene(stage: HTMLElement, ctx: SceneContext): Scene |
       const hit = ray.intersectObjects(blocks.map((b) => b.mesh))[0];
       const hi: number = hit ? hit.object.userData.i : -1;
       if (hi !== hovered) {
-        if (hovered >= 0 && !(tampered && tampered.k === hovered)) blocks[hovered].edges.material.color.set(C.ink);
+        if (hovered >= 0 && !(tampered && tampered.k === hovered))
+          blocks[hovered].edges.material.color.set(C.ink);
         hovered = hi;
-        if (hi >= 0 && !(tampered && tampered.k === hi)) blocks[hi].edges.material.color.set(C.brass);
+        if (hi >= 0 && !(tampered && tampered.k === hi))
+          blocks[hi].edges.material.color.set(C.brass);
       }
       if (hi >= 0) {
         const d = data[hi];

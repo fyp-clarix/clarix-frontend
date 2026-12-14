@@ -11,5 +11,7 @@ import { useParams } from "next/navigation";
 export function OrganizationWalletView() {
   const { orgId } = useParams<{ orgId: string }>();
   const wallet = useOrganizationWallet(orgId);
-  return <WalletView query={wallet} orgId={orgId} errorTitle="No access" embedded />;
+  return (
+    <WalletView query={wallet} orgId={orgId} errorTitle="No access" embedded />
+  );
 }

@@ -10,7 +10,11 @@ export function useSuggestionRefresh() {
   useEffect(
     () =>
       onLive("notification", ({ data }) => {
-        if ((data as NotificationPush).notification?.type === "RECOMMENDATION_READY") void qc.invalidateQueries({ queryKey: queryKeys.recommendation.all });
+        if (
+          (data as NotificationPush).notification?.type ===
+          "RECOMMENDATION_READY"
+        )
+          void qc.invalidateQueries({ queryKey: queryKeys.recommendation.all });
       }),
     [qc],
   );

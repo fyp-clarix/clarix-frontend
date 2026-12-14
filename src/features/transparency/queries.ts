@@ -10,20 +10,35 @@ const DONATIONS = { action: "DONATION_CONFIRMED", pageSize: 100 } as const;
 const BATCHES = { pageSize: 100 };
 
 export function useMoneyTrail() {
-  return useQuery({ queryKey: queryKeys.transparency.moneyTrail(PAGE), queryFn: () => auditApi.listMoneyTrail(PAGE) });
+  return useQuery({
+    queryKey: queryKeys.transparency.moneyTrail(PAGE),
+    queryFn: () => auditApi.listMoneyTrail(PAGE),
+  });
 }
 
 export function useAidMovements() {
-  const assignments = useQuery({ queryKey: queryKeys.transparency.ledger(ASSIGNMENTS), queryFn: () => reportApi.listPublicLedger(ASSIGNMENTS) });
-  const missions = useQuery({ queryKey: queryKeys.transparency.ledger(MISSIONS), queryFn: () => reportApi.listPublicLedger(MISSIONS) });
+  const assignments = useQuery({
+    queryKey: queryKeys.transparency.ledger(ASSIGNMENTS),
+    queryFn: () => reportApi.listPublicLedger(ASSIGNMENTS),
+  });
+  const missions = useQuery({
+    queryKey: queryKeys.transparency.ledger(MISSIONS),
+    queryFn: () => reportApi.listPublicLedger(MISSIONS),
+  });
   // Listed through the money trail; read here only for each donation's blockchain state.
-  const donations = useQuery({ queryKey: queryKeys.transparency.ledger(DONATIONS), queryFn: () => reportApi.listPublicLedger(DONATIONS) });
+  const donations = useQuery({
+    queryKey: queryKeys.transparency.ledger(DONATIONS),
+    queryFn: () => reportApi.listPublicLedger(DONATIONS),
+  });
   return { assignments, missions, donations };
 }
 
 /** The batches written to the blockchain, newest first: how much of the log is recorded, and when last. */
 export function useAnchorBatches() {
-  return useQuery({ queryKey: queryKeys.transparency.batches(BATCHES), queryFn: () => auditApi.listAnchorBatches(BATCHES) });
+  return useQuery({
+    queryKey: queryKeys.transparency.batches(BATCHES),
+    queryFn: () => auditApi.listAnchorBatches(BATCHES),
+  });
 }
 
 /** One public record with its proof, for the check. Not cached for long: a waiting record may be recorded soon. */

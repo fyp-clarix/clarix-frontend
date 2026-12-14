@@ -15,7 +15,15 @@ import { DonateDialog } from "./donate-dialog";
  * Donate on a funds item that still needs something in an active event. Signed out: a sign-in link back here. Hidden
  * for the system admin and the requesting organization's members; the backend refuses them and the requester anyway.
  */
-export function DonateButton({ request, item, eventStatus }: { request: PublicRequest; item: PublicRequestItem; eventStatus: string }) {
+export function DonateButton({
+  request,
+  item,
+  eventStatus,
+}: {
+  request: PublicRequest;
+  item: PublicRequestItem;
+  eventStatus: string;
+}) {
   const { account, isLoading } = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -23,7 +31,13 @@ export function DonateButton({ request, item, eventStatus }: { request: PublicRe
   if (isLoading || !takesDonations(item, eventStatus)) return null;
   if (!account) {
     return (
-      <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "shrink-0 rounded-sm")}>
+      <Link
+        href={`/login?next=${encodeURIComponent(pathname)}`}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "shrink-0 rounded-sm",
+        )}
+      >
         Sign in to donate
       </Link>
     );
@@ -32,11 +46,20 @@ export function DonateButton({ request, item, eventStatus }: { request: PublicRe
 
   return (
     <>
-      <Button size="sm" className="shrink-0 rounded-sm" onClick={() => setOpen(true)}>
+      <Button
+        size="sm"
+        className="shrink-0 rounded-sm"
+        onClick={() => setOpen(true)}
+      >
         <HandCoinsIcon aria-hidden="true" />
         Donate
       </Button>
-      <DonateDialog open={open} request={request} item={item} onClose={() => setOpen(false)} />
+      <DonateDialog
+        open={open}
+        request={request}
+        item={item}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 }

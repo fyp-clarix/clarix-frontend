@@ -27,20 +27,30 @@ export function RegisterForm() {
   });
 
   const register = useMutation({
-    mutationFn: ({ phone, ...values }: RegisterValues) => authApi.register(phone ? { ...values, phone } : values),
+    mutationFn: ({ phone, ...values }: RegisterValues) =>
+      authApi.register(phone ? { ...values, phone } : values),
     onSuccess: (account) => {
       setRegisteredEmail(account.email);
       router.push("/login");
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
-        form.setError("email", { message: "An account with this email already exists." }, { shouldFocus: true });
+        form.setError(
+          "email",
+          { message: "An account with this email already exists." },
+          { shouldFocus: true },
+        );
         return;
       }
       const rest = applyFieldErrors(error, form.setError, FIELDS);
       const first = FIELDS.find((f) => form.getFieldState(f).error);
       if (first) form.setFocus(first);
-      if (rest.length) toast.error(error instanceof ApiError && error.status === 400 ? rest.join(" ") : "Couldn't create the account. Try again.");
+      if (rest.length)
+        toast.error(
+          error instanceof ApiError && error.status === 400
+            ? rest.join(" ")
+            : "Couldn't create the account. Try again.",
+        );
     },
   });
 
@@ -56,10 +66,24 @@ export function RegisterForm() {
   );
 
   return (
-    <form noValidate onSubmit={form.handleSubmit((values) => register.mutate(values))}>
+    <form
+      noValidate
+      onSubmit={form.handleSubmit((values) => register.mutate(values))}
+    >
       <FieldGroup>
-        <TextField control={form.control} name="displayName" label="Name" autoComplete="name" />
-        <TextField control={form.control} name="email" label="Email" type="email" autoComplete="email" />
+        <TextField
+          control={form.control}
+          name="displayName"
+          label="Name"
+          autoComplete="name"
+        />
+        <TextField
+          control={form.control}
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+        />
         <TextField
           control={form.control}
           name="password"
@@ -77,11 +101,16 @@ export function RegisterForm() {
           inputMode="tel"
           placeholder="+60123456789"
         />
-        <SubmitButton pending={register.isPending || register.isSuccess}>Create account</SubmitButton>
+        <SubmitButton pending={register.isPending || register.isSuccess}>
+          Create account
+        </SubmitButton>
       </FieldGroup>
       <p className="mt-6 text-sm text-muted-foreground">
         Already answering?{" "}
-        <Link href="/login" className="text-foreground underline underline-offset-4 hover:text-primary">
+        <Link
+          href="/login"
+          className="text-foreground underline underline-offset-4 hover:text-primary"
+        >
           Sign in
         </Link>
       </p>

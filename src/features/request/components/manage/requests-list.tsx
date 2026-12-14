@@ -29,7 +29,18 @@ type RequestsListProps = {
 };
 
 /** Requests as cards linking to each one's page. Used by My requests and the workspace's Requests. */
-export function RequestsList({ data, isLoading, isError, isPlaceholderData, page, pageSize, onPage, onRetry, empty, badge }: RequestsListProps) {
+export function RequestsList({
+  data,
+  isLoading,
+  isError,
+  isPlaceholderData,
+  page,
+  pageSize,
+  onPage,
+  onRetry,
+  empty,
+  badge,
+}: RequestsListProps) {
   if (isLoading) {
     return (
       <div className="grid gap-3" aria-busy="true">
@@ -41,20 +52,40 @@ export function RequestsList({ data, isLoading, isError, isPlaceholderData, page
   if (isError) {
     return (
       <div className="rounded-sm border border-border bg-card px-5 py-14 text-center">
-        <p className="text-sm text-muted-foreground">Couldn&apos;t load requests.</p>
-        <Button variant="outline" size="sm" className="mt-3 rounded-sm" onClick={onRetry}>
+        <p className="text-sm text-muted-foreground">
+          Couldn&apos;t load requests.
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-3 rounded-sm"
+          onClick={onRetry}
+        >
           Retry
         </Button>
       </div>
     );
   }
-  if (!data?.items.length) return <div className="rounded-sm border border-dashed border-border px-5 py-12 text-center text-sm text-muted-foreground">{empty}</div>;
+  if (!data?.items.length)
+    return (
+      <div className="rounded-sm border border-dashed border-border px-5 py-12 text-center text-sm text-muted-foreground">
+        {empty}
+      </div>
+    );
 
   return (
     <div className="grid gap-4">
-      <ul className={cn("grid gap-3 transition-opacity", isPlaceholderData && "opacity-60")} aria-busy={isPlaceholderData}>
+      <ul
+        className={cn(
+          "grid gap-3 transition-opacity",
+          isPlaceholderData && "opacity-60",
+        )}
+        aria-busy={isPlaceholderData}
+      >
         {data.items.map((request) => {
-          const inNeed = request.items.filter((item) => item.status === "OPEN" && hasNeed(item.progress)).length;
+          const inNeed = request.items.filter(
+            (item) => item.status === "OPEN" && hasNeed(item.progress),
+          ).length;
           return (
             <li key={request.id}>
               <Link
@@ -62,15 +93,22 @@ export function RequestsList({ data, isLoading, isError, isPlaceholderData, page
                 className="group grid gap-1.5 rounded-sm border border-border bg-card p-4 transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                  <span className="truncate font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{request.event?.title ?? "Appeal"}</span>
+                  <span className="truncate font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                    {request.event?.title ?? "Appeal"}
+                  </span>
                   <span className="flex items-center gap-2">
                     {badge?.(request)}
                     <StatusLabel status={REQUEST_STATUS[request.status]} />
                   </span>
                 </div>
                 <span className="flex items-center justify-between gap-3">
-                  <span className="font-heading text-xl leading-tight font-extrabold text-foreground uppercase">{request.title}</span>
-                  <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  <span className="font-heading text-xl leading-tight font-extrabold text-foreground uppercase">
+                    {request.title}
+                  </span>
+                  <ArrowRightIcon
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </span>
                 <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1">
@@ -81,14 +119,21 @@ export function RequestsList({ data, isLoading, isError, isPlaceholderData, page
                     {plural(request.items.length, "item")}
                     {inNeed > 0 && ` · ${inNeed} still in need`}
                   </span>
-                  <span className="font-mono tabular-nums">{dateFormat.format(new Date(request.createdAt))}</span>
+                  <span className="font-mono tabular-nums">
+                    {dateFormat.format(new Date(request.createdAt))}
+                  </span>
                 </span>
               </Link>
             </li>
           );
         })}
       </ul>
-      <Pager page={page} pageSize={pageSize} total={data.total} onPage={onPage} />
+      <Pager
+        page={page}
+        pageSize={pageSize}
+        total={data.total}
+        onPage={onPage}
+      />
     </div>
   );
 }

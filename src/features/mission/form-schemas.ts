@@ -14,7 +14,11 @@ export const allocateSchema = z.object({
 });
 
 export const cancelSchema = z.object({
-  reason: z.string().trim().min(1, "Say why this portion won't go ahead").max(1000, "Use 1000 characters or fewer"),
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Say why this portion won't go ahead")
+    .max(1000, "Use 1000 characters or fewer"),
 });
 
 export const offerSchema = z.object({

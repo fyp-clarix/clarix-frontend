@@ -13,12 +13,23 @@ function share(part: string, target: string) {
 /** Completed and committed widths of an item's bar; committed starts where completed ends. */
 export function progressShares(progress: ItemProgress, target: string) {
   const completed = share(progress.completedQuantity, target);
-  return { completed, committed: Math.min(100 - completed, share(progress.committedQuantity, target)) };
+  return {
+    completed,
+    committed: Math.min(
+      100 - completed,
+      share(progress.committedQuantity, target),
+    ),
+  };
 }
 
-export const hasNeed = (progress: ItemProgress) => toMilli(progress.availableQuantity) > ZERO;
+export const hasNeed = (progress: ItemProgress) =>
+  toMilli(progress.availableQuantity) > ZERO;
 
-type Shareable = { status: string; targetQuantity: string; progress: ItemProgress };
+type Shareable = {
+  status: string;
+  targetQuantity: string;
+  progress: ItemProgress;
+};
 
 /**
  * One bar for a whole request: the average completed and committed share of its items that aren't closed. Items differ
@@ -30,9 +41,15 @@ export function requestShares(items: Shareable[]) {
   let completed = 0;
   let committed = 0;
   for (const item of live) {
-    const shares = item.status === "TARGET_MET" ? { completed: 100, committed: 0 } : progressShares(item.progress, item.targetQuantity);
+    const shares =
+      item.status === "TARGET_MET"
+        ? { completed: 100, committed: 0 }
+        : progressShares(item.progress, item.targetQuantity);
     completed += shares.completed;
     committed += shares.committed;
   }
-  return { completed: Math.round(completed / live.length), committed: Math.round(committed / live.length) };
+  return {
+    completed: Math.round(completed / live.length),
+    committed: Math.round(committed / live.length),
+  };
 }

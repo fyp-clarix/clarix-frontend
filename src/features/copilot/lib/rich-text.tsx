@@ -15,9 +15,14 @@ export function RichText({ text }: { text: string }) {
         if (bullet || numbered) {
           const List = numbered ? "ol" : "ul";
           return (
-            <List key={i} className={numbered ? "list-decimal pl-5" : "list-disc pl-5"}>
+            <List
+              key={i}
+              className={numbered ? "list-decimal pl-5" : "list-disc pl-5"}
+            >
               {lines.map((l, j) => (
-                <li key={j}>{inline(l.replace(/^\s*(?:[-*]|\d+[.)])\s+/, ""))}</li>
+                <li key={j}>
+                  {inline(l.replace(/^\s*(?:[-*]|\d+[.)])\s+/, ""))}
+                </li>
               ))}
             </List>
           );

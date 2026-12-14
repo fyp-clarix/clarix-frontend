@@ -42,8 +42,9 @@ export async function getPublicEventReport(eventId: string): Promise<PublicEvent
   return unwrap(await api.GET("/api/v1/public/events/{eventId}/report", { params: { path: { eventId } } }));
 }
 
+// The response is browser-cached for 60 s; "no-cache" revalidates it, so a refetch after a logo change gets the new one.
 export async function getOrganizationProfile(orgId: string): Promise<OrganizationProfile> {
-  return unwrap(await api.GET("/api/v1/public/organizations/{orgId}/profile", { params: { path: { orgId } } }));
+  return unwrap(await api.GET("/api/v1/public/organizations/{orgId}/profile", { params: { path: { orgId } }, cache: "no-cache" }));
 }
 
 /**

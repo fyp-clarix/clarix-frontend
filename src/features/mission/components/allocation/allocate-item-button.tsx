@@ -7,9 +7,20 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { eventStock, isAllocatable } from "../../lib/allocation";
 import { useEventStock, useProposeAssignment } from "../../queries/allocation";
-import { AllocateDialog, type AllocationTarget } from "../dialogs/allocate-dialog";
+import {
+  AllocateDialog,
+  type AllocationTarget,
+} from "../dialogs/allocate-dialog";
 
-type Props = { orgId: string; eventId: string; item: PublicRequestItem; requestTitle: string; place: string };
+type Props = {
+  orgId: string;
+  eventId: string;
+  item: PublicRequestItem;
+  requestTitle: string;
+  place: string;
+  /** Offer only the allocator's own stock: a participant commits its own, never proposes another's (2026-12-14). */
+  ownStockOnly?: boolean;
+};
 
 /**
  * "Allocate" on one request item, for the event lead's lead coordinators wherever the item is shown (the event page's
@@ -24,7 +35,12 @@ export function AllocateItemButton(props: Props) {
   return (
     <>
       {allocatable && (
-        <Button size="sm" variant="outline" className="rounded-sm" onClick={() => setOpen(true)}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="rounded-sm"
+          onClick={() => setOpen(true)}
+        >
           <PackagePlusIcon aria-hidden="true" />
           {props.item.type === "SERVICE" ? "Allocate service" : "Allocate"}
         </Button>
@@ -35,18 +51,48 @@ export function AllocateItemButton(props: Props) {
 }
 
 // Loads the event's declared stock only once the button is used.
-function AllocatePanel({ orgId, eventId, item, requestTitle, place, onClose }: Props & { onClose: () => void }) {
+function AllocatePanel({
+  orgId,
+  eventId,
+  item,
+  requestTitle,
+  place,
+  ownStockOnly,
+  onClose,
+}: Props & { onClose: () => void }) {
   const stock = useEventStock(eventId);
   const propose = useProposeAssignment(orgId, eventId);
   // Fixed when the dialog opens: the dialog resets its form whenever its target changes, and the request data
   // refreshes while an allocation is being sent, so a fresh object each render would wipe the form and its loader.
-  const [opened] = useState<AllocationTarget>(() => ({ item, requestTitle, place }));
+  const [opened] = useState<AllocationTarget>(() => ({
+    item,
+    requestTitle,
+    place,
+  }));
   const target = stock.data ? opened : null;
 
   async function allocate(body: ProposeAssignmentBody) {
     const created = await propose.mutateAsync(body);
-    toast.success(`Allocation sent to ${created.stock.owner.name} for acceptance.`);
+    toast.success(
+      created.missionId
+        ? "Committed. The mission is ready for your volunteers."
+        : `Allocation sent to ${created.stock.owner.name} for acceptance.`,
+    );
   }
 
-  return <AllocateDialog target={target} stock={stock.data ? eventStock(stock.data) : []} orgId={orgId} onClose={onClose} onSubmit={allocate} />;
+  return (
+    <AllocateDialog
+      target={target}
+      stock={
+        stock.data
+          ? eventStock(stock.data).filter(
+              (s) => !ownStockOnly || s.owner.id === orgId,
+            )
+          : []
+      }
+      orgId={orgId}
+      onClose={onClose}
+      onSubmit={allocate}
+    />
+  );
 }

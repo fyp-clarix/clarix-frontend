@@ -58,6 +58,8 @@ type MalaysiaMapProps = {
   routes?: MapRoute[];
   /** Context places drawn as small site icons under the pins. */
   sites?: MapSite[];
+  /** Makes the map a point picker: a click on the map itself (not on a pin) reports where. */
+  onPick?: (point: { latitude: number; longitude: number }) => void;
   className?: string;
 };
 
@@ -98,7 +100,7 @@ const SITE_ICON =
 const pinSize = (count: number) => Math.round(Math.min(44, 26 + count * 1.8));
 
 /** An interactive street map of Malaysia with numbered pins. Knows nothing about what the pins count. Browser only. */
-export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPins, handleRef, routes, sites, className }: MalaysiaMapProps) {
+export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPins, handleRef, routes, sites, onPick, className }: MalaysiaMapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -117,9 +119,9 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
 
   // The map's event handlers outlive any one render, so they read the latest props from here.
   const fitToPinsRef = useRef(fitToPins);
-  const latest = useRef({ pins, selectedId, onSelect, dark, routes });
+  const latest = useRef({ pins, selectedId, onSelect, dark, routes, onPick });
   useEffect(() => {
-    latest.current = { pins, selectedId, onSelect, dark, routes };
+    latest.current = { pins, selectedId, onSelect, dark, routes, onPick };
   });
 
   // The pins and both ends of each route, centred on them. Sites with no route only give context, so they don't
@@ -176,6 +178,7 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
         attributionControl: { compact: false },
       });
       created.touchZoomRotate.disableRotation();
+      created.on("click", (event) => latest.current.onPick?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng }));
       created.once("style.load", () => {
         firstLoadRef.current = true;
       });
@@ -411,7 +414,7 @@ export function MalaysiaMap({ pins, selectedId, onSelect, renderTooltip, fitToPi
         <div className="absolute inset-0 grid place-items-center p-5 text-center text-sm text-muted-foreground">This browser can&apos;t draw the map.</div>
       ) : (
         <>
-          <div ref={hostRef} className="size-full" />
+          <div ref={hostRef} className={cn("size-full", onPick && "[&_.maplibregl-canvas]:cursor-crosshair!")} />
           <div className="absolute top-2.5 right-2.5 z-10 grid divide-y divide-border overflow-hidden rounded-sm border border-border bg-card">
             <button type="button" className={zoomButton} aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()}>
               <PlusIcon className="size-4" aria-hidden="true" />

@@ -21,12 +21,23 @@ function canGoBackInApp() {
 }
 
 /** "← Back" to the previous Clarix page, or to fallback. A real link, so it also works before hydration and in a new tab. */
-export function BackLink({ fallback = "/", label = "Back", className }: BackLinkProps) {
+export function BackLink({
+  fallback = "/",
+  label = "Back",
+  className,
+}: BackLinkProps) {
   const router = useRouter();
 
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
     // Leave modified clicks (new tab or window) to the browser
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     if (!canGoBackInApp()) return;
     event.preventDefault();
     router.back();
@@ -41,7 +52,10 @@ export function BackLink({ fallback = "/", label = "Back", className }: BackLink
         className,
       )}
     >
-      <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+      <ArrowLeftIcon
+        className="size-3.5 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
+        aria-hidden="true"
+      />
       {label}
     </Link>
   );

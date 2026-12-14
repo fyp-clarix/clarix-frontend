@@ -1,4 +1,11 @@
-import { lookupApi, queryKeys, reportApi, requestApi, type LeaderboardParams, type ListPublicLedgerParams } from "@/lib/api";
+import {
+  lookupApi,
+  queryKeys,
+  reportApi,
+  requestApi,
+  type LeaderboardParams,
+  type ListPublicLedgerParams,
+} from "@/lib/api";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 // Reports are snapshots calculated when opened (public ones cached a minute on the server). A 403 or 404 is final.
@@ -76,11 +83,20 @@ export const useLeaderboard = (params: LeaderboardParams, signedIn: boolean) =>
 
 /** Filter options: categories (seeded, never change) and the public events, on the same keys as their own pages. */
 export const useLeaderboardCategories = () =>
-  useQuery({ queryKey: queryKeys.lookup.categories(), queryFn: lookupApi.listCategories, staleTime: Infinity, select: (d) => d.items });
+  useQuery({
+    queryKey: queryKeys.lookup.categories(),
+    queryFn: lookupApi.listCategories,
+    staleTime: Infinity,
+    select: (d) => d.items,
+  });
 
 export const useLeaderboardEvents = () => {
   const params = { pageSize: 100 };
-  return useQuery({ queryKey: queryKeys.request.publicEvents(params), queryFn: () => requestApi.listPublicEvents(params), select: (d) => d.items });
+  return useQuery({
+    queryKey: queryKeys.request.publicEvents(params),
+    queryFn: () => requestApi.listPublicEvents(params),
+    select: (d) => d.items,
+  });
 };
 
 /** An organization's public records for its profile, on the Transparency page's ledger key. */

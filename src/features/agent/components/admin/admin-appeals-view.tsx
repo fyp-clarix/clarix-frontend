@@ -4,7 +4,8 @@ import { useAppealUrgency } from "../../queries";
 import { SuggestionsList } from "../suggestions/suggestions-list";
 import { UrgencyList } from "../urgency/urgency-list";
 
-const heading = "font-heading text-2xl leading-none font-extrabold text-foreground uppercase";
+const heading =
+  "font-heading text-2xl leading-none font-extrabold text-foreground uppercase";
 
 /**
  * Admin → Appeals: appeals (requests with no event) by urgency, which the system admin can override, and the
@@ -16,9 +17,12 @@ export function AdminAppealsView() {
   return (
     <div className="grid gap-8">
       <div>
-        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Appeals</h1>
+        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">
+          Appeals
+        </h1>
         <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-          Funds-only appeals scored by the triage agent, and what the agents flagged for you to look at. A flag blocks and hides nothing.
+          Funds-only appeals scored by the triage agent, and what the agents
+          flagged for you to look at. A flag blocks and hides nothing.
         </p>
       </div>
 
@@ -34,9 +38,17 @@ export function AdminAppealsView() {
           Appeals by urgency
         </h2>
         {urgency.isError ? (
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load the appeals&apos; urgency.</p>
+          <p className="text-sm text-muted-foreground">
+            Couldn&apos;t load the appeals&apos; urgency.
+          </p>
         ) : (
-          <UrgencyList items={urgency.data} isLoading={urgency.isLoading} canOverride hrefFor={(id) => `/appeals/${id}`} empty="No open appeal has been scored yet." />
+          <UrgencyList
+            items={urgency.data}
+            isLoading={urgency.isLoading}
+            canOverride
+            hrefFor={(id) => `/appeals/${id}`}
+            empty="No open appeal has been scored yet."
+          />
         )}
       </section>
     </div>

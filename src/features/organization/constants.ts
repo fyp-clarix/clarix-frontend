@@ -12,5 +12,9 @@ export const TYPE_LABEL: Record<OrganizationType, string> = {
   GOVERNMENT_AGENCY: "Government agency",
 };
 
-export const ROLE_OPTIONS = (Object.keys(ROLE_LABEL) as MembershipRole[]).map((value) => ({ value, label: ROLE_LABEL[value] }));
-export const TYPE_OPTIONS = (Object.keys(TYPE_LABEL) as OrganizationType[]).map((value) => ({ value, label: TYPE_LABEL[value] }));
+export const ROLE_OPTIONS = (Object.keys(ROLE_LABEL) as MembershipRole[]).map(
+  (value) => ({ value, label: ROLE_LABEL[value] }),
+);
+export const TYPE_OPTIONS = (Object.keys(TYPE_LABEL) as OrganizationType[]).map(
+  (value) => ({ value, label: TYPE_LABEL[value] }),
+);

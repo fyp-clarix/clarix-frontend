@@ -1,24 +1,48 @@
 "use client";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { usePageContext } from "@/hooks/use-page-context";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import type { EventDetail, MembershipRole } from "@/lib/api";
-import { cn } from "@/lib/utils";
-import { ChartPieIcon, ExternalLinkIcon, HandHeartIcon, PlusIcon } from "lucide-react";
-import Link from "next/link";
+import type {
+  ContributeStockBody,
+  EventDetail,
+  MembershipRole,
+} from "@/lib/api";
+import {
+  ChartPieIcon,
+  ExternalLinkIcon,
+  HandHeartIcon,
+  PackagePlusIcon,
+  PlusIcon,
+} from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AllocationSection } from "@/features/mission/components/allocation/allocation-section";
 import { BriefingCard } from "@/features/agent/components/briefing/briefing-card";
-import { EventUrgencySection } from "@/features/agent/components/urgency/event-urgency-section";
-import { canAllocate, canInviteParticipants, canSeeEventReport, leadsEvent } from "../../lib/permissions";
-import { useEventDetail, useInviteParticipant } from "../../queries";
+import {
+  canAllocate,
+  canCommitOwn,
+  canInviteParticipants,
+  canSeeEventReport,
+  leadsEvent,
+} from "../../lib/permissions";
+import {
+  useContributeStock,
+  useEventDetail,
+  useInviteParticipant,
+} from "../../queries";
+import { DeclareStockDialog } from "../dialogs/declare-stock-dialog";
 import { EventDetailView } from "../detail/event-detail-view";
+import { EventDeskTabs } from "./event-desk-tabs";
 import { InviteOrganizationDialog } from "../dialogs/invite-organization-dialog";
+import { roleAllows } from "@/lib/roles";
 
 // The organization roles that request for their organization (the backend's requester roles).
-const REQUESTER_ROLES: readonly MembershipRole[] = ["ORG_ADMIN", "LEAD_COORDINATOR", "COORDINATOR"];
+const REQUESTER_ROLES: readonly MembershipRole[] = [
+  "ORG_ADMIN",
+  "LEAD_COORDINATOR",
+  "COORDINATOR",
+];
 
 /**
  * Workspace → Events → one event. The lead organization's lead coordinators can invite other organizations from here, and a
@@ -32,14 +56,50 @@ export function WorkspaceEventView() {
   // Same cache entry EventDetailView reads, so this costs no second request.
   const detail = useEventDetail(eventId);
   const [inviting, setInviting] = useState<EventDetail | null>(null);
+  const contribute = useContributeStock(orgId);
+  const [declaring, setDeclaring] = useState(false);
+  usePageContext(
+    detail.data
+      ? {
+          entities: [
+            { kind: "event", id: eventId, label: detail.data.event.title },
+          ],
+        }
+      : null,
+  );
   // The agents' briefing and urgency are for organizations taking part in an event that has started.
   const takesPart =
     !!detail.data &&
     detail.data.event.status !== "AWAITING_LEAD" &&
-    detail.data.participations.some((p) => p.organization.id === orgId && p.status === "ACTIVE");
+    detail.data.participations.some(
+      (p) => p.organization.id === orgId && p.status === "ACTIVE",
+    );
+
+  // 2026-12-14: an organization taking part may declare more stock while the event is active (its admins and lead coordinators).
+  const ownParticipation = detail.data?.participations.find(
+    (p) => p.organization.id === orgId && p.status === "ACTIVE",
+  );
+  const canDeclare =
+    detail.data?.event.status === "ACTIVE" &&
+    !!ownParticipation &&
+    roleAllows(role, ["LEAD_COORDINATOR"]);
+
+  async function declareStock(body: ContributeStockBody) {
+    if (!ownParticipation) return;
+    await contribute.mutateAsync({
+      participationId: ownParticipation.id,
+      body,
+    });
+    toast.success(
+      `Declared ${body.contributions.length === 1 ? "1 row" : `${body.contributions.length} rows`} of stock`,
+    );
+  }
 
   // Already invited or taking part can't be invited again; declined ones can.
-  const excludeIds = inviting?.participations.filter((p) => p.status === "PENDING" || p.status === "ACTIVE").map((p) => p.organization.id) ?? [];
+  const excludeIds =
+    inviting?.participations
+      .filter((p) => p.status === "PENDING" || p.status === "ACTIVE")
+      .map((p) => p.organization.id) ?? [];
 
   async function inviteOrganization(organizationId: string) {
     const participation = await invite.mutateAsync({ organizationId });
@@ -52,56 +112,96 @@ export function WorkspaceEventView() {
         eventId={eventId}
         backHref={`/organizations/${orgId}/workspace/events`}
         backLabel="Events"
-        action={(event) => {
-          const isPublic = event.event.status !== "AWAITING_LEAD";
-          const takingPart = event.participations.some((p) => p.organization.id === orgId && p.status === "ACTIVE");
-          const canRequest = event.event.status === "ACTIVE" && takingPart && role !== undefined && REQUESTER_ROLES.includes(role);
-          return (
-            <div className="flex flex-wrap gap-2">
-              {isPublic && (
-                <Link href={`/events/${event.event.id}`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
-                  <ExternalLinkIcon aria-hidden="true" />
-                  Public page
-                </Link>
-              )}
-              {canRequest && (
-                <Link href={`/events/${event.event.id}/requests/new?from=workspace`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
-                  <HandHeartIcon aria-hidden="true" />
-                  New request
-                </Link>
-              )}
-              {canSeeEventReport(event, account) && (
-                <Link href={`/organizations/${orgId}/workspace/events/${event.event.id}/report`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
-                  <ChartPieIcon aria-hidden="true" />
-                  Report
-                </Link>
-              )}
-              {canInviteParticipants(event, account) && (
-                <Button className="h-10 rounded-sm px-4" onClick={() => setInviting(event)}>
-                  <PlusIcon aria-hidden="true" />
-                  Invite organization
-                </Button>
-              )}
-            </div>
+        actions={(event) => {
+          const takingPart = event.participations.some(
+            (p) => p.organization.id === orgId && p.status === "ACTIVE",
           );
+          const canRequest =
+            event.event.status === "ACTIVE" &&
+            takingPart &&
+            role !== undefined &&
+            REQUESTER_ROLES.includes(role);
+          return [
+            ...(canInviteParticipants(event, account)
+              ? [
+                  {
+                    label: "Invite organization",
+                    icon: PlusIcon,
+                    onClick: () => setInviting(event),
+                  },
+                ]
+              : []),
+            ...(canRequest
+              ? [
+                  {
+                    label: "New request",
+                    icon: HandHeartIcon,
+                    href: `/events/${event.event.id}/requests/new?from=workspace`,
+                  },
+                ]
+              : []),
+            ...(canSeeEventReport(event, account)
+              ? [
+                  {
+                    label: "Report",
+                    icon: ChartPieIcon,
+                    href: `/organizations/${orgId}/workspace/events/${event.event.id}/report`,
+                  },
+                ]
+              : []),
+            ...(event.event.status !== "AWAITING_LEAD"
+              ? [
+                  {
+                    label: "Public page",
+                    icon: ExternalLinkIcon,
+                    href: `/events/${event.event.id}`,
+                  },
+                ]
+              : []),
+          ];
         }}
-        // The AI briefing button sits on the description's row; for the lead, Allocation comes before the declared stock.
-        besideDescription={takesPart ? <BriefingCard eventId={eventId} /> : null}
-        afterHeader={
-          detail.data && takesPart && leadsEvent(detail.data, orgId) ? (
-            <AllocationSection orgId={orgId} eventId={eventId} canAllocate={canAllocate(detail.data, account)} canDecide={role === "LEAD_COORDINATOR" || role === "COORDINATOR"} />
-          ) : null
+        stockAction={
+          canDeclare && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-sm"
+              onClick={() => setDeclaring(true)}
+            >
+              <PackagePlusIcon aria-hidden="true" />
+              Declare stock
+            </Button>
+          )
         }
-        beforeOrganizations={
+        // The AI briefing is the header's one visible button.
+        besideDescription={
+          takesPart ? <BriefingCard eventId={eventId} /> : null
+        }
+        // The desk, in the order the work happens: what's needed, who sends what, then the missions on the way.
+        afterHeader={
           detail.data && takesPart ? (
-            <EventUrgencySection
-              eventId={eventId}
+            <EventDeskTabs
               orgId={orgId}
-              canOverride={canAllocate(detail.data, account)}
-              showSuggestions={leadsEvent(detail.data, orgId) && role === "LEAD_COORDINATOR"}
+              eventId={eventId}
+              detail={detail.data}
+              isLead={leadsEvent(detail.data, orgId)}
+              canAllocate={canAllocate(detail.data, account)}
+              canCommitOwn={canCommitOwn(detail.data, account, orgId)}
+              canDecide={roleAllows(role, ["LEAD_COORDINATOR", "COORDINATOR"])}
+              showSuggestions={
+                leadsEvent(detail.data, orgId) &&
+                roleAllows(role, ["LEAD_COORDINATOR"])
+              }
             />
           ) : null
         }
+      />
+      <DeclareStockDialog
+        orgId={orgId}
+        open={declaring}
+        eventTitle={detail.data?.event.title ?? "this event"}
+        onClose={() => setDeclaring(false)}
+        onSubmit={declareStock}
       />
       <InviteOrganizationDialog
         open={inviting !== null}

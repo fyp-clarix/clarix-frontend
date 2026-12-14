@@ -3,7 +3,10 @@ import type { ProviderOrder, WalletTransferStatus } from "@/lib/api";
 type Status = { label: string; dot: string };
 
 /** A completed Transak order's label: the wallet lists only completed top-ups and paid-out withdrawals (2026-11-30). */
-export const orderStatus = (order: ProviderOrder): Status => ({ label: order.purpose === "OFF_RAMP" ? "Paid out" : "Completed", dot: "bg-chart-2" });
+export const orderStatus = (order: ProviderOrder): Status => ({
+  label: order.purpose === "OFF_RAMP" ? "Paid out" : "Completed",
+  dot: "bg-chart-2",
+});
 
 export const TRANSFER_STATUS: Record<WalletTransferStatus, Status> = {
   PENDING: { label: "Confirming", dot: "bg-primary" },
@@ -12,7 +15,10 @@ export const TRANSFER_STATUS: Record<WalletTransferStatus, Status> = {
 };
 
 /** The payment window (Transak's widget, never named on screen): one named popup, reused for each new order. */
-export const TRANSAK_WINDOW = { name: "transak", features: "popup,width=480,height=720" } as const;
+export const TRANSAK_WINDOW = {
+  name: "transak",
+  features: "popup,width=480,height=720",
+} as const;
 
 /** How often a followed order is read again, besides its live push; two checks with the window closed end the wait. */
 export const ORDER_CHECK_MS = 15_000;
@@ -36,5 +42,5 @@ export const ORDER_TOAST = {
 } as const;
 
 /** The provider asks for KYC once; said in the Add funds and Withdraw dialogs (2026-11-30). The interface never names the provider. */
-export const KYC_NOTE = "First time only: you'll be asked to verify your identity. You won't be asked again after that.";
-
+export const KYC_NOTE =
+  "First time only: you'll be asked to verify your identity. You won't be asked again after that.";

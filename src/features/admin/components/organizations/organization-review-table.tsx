@@ -1,8 +1,19 @@
 "use client";
 
-import { TableMessageRow, TableSkeletonRows, tableHeadClass } from "@/components/table/table-parts";
+import {
+  TableMessageRow,
+  TableSkeletonRows,
+  tableHeadClass,
+} from "@/components/table/table-parts";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { TYPE_LABEL } from "@/features/organization/constants";
 import { dateFormat } from "@/lib/format";
 import type { ApplicationReviewRow } from "@/lib/api";
@@ -26,7 +37,14 @@ const EMPTY: Record<ReviewStatus, string> = {
 };
 
 /** One review tab. Pending rows offer the decisions; reviewed rows show the reason. */
-export function OrganizationReviewTable({ rows, isLoading, isError, status, onRetry, onDecide }: OrganizationReviewTableProps) {
+export function OrganizationReviewTable({
+  rows,
+  isLoading,
+  isError,
+  status,
+  onRetry,
+  onDecide,
+}: OrganizationReviewTableProps) {
   const pending = status === "PENDING";
   const columns = 5;
 
@@ -35,11 +53,19 @@ export function OrganizationReviewTable({ rows, isLoading, isError, status, onRe
       <Table className="min-w-[860px]">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className={cn(tableHeadClass, "pl-5")}>Organization</TableHead>
+            <TableHead className={cn(tableHeadClass, "pl-5")}>
+              Organization
+            </TableHead>
             <TableHead className={tableHeadClass}>Applicant</TableHead>
             <TableHead className={tableHeadClass}>Evidence</TableHead>
-            <TableHead className={tableHeadClass}>{pending ? "Submitted" : "Reviewed"}</TableHead>
-            <TableHead className={cn(tableHeadClass, "pr-5", pending && "text-right")}>{pending ? <span className="sr-only">Actions</span> : "Reason"}</TableHead>
+            <TableHead className={tableHeadClass}>
+              {pending ? "Submitted" : "Reviewed"}
+            </TableHead>
+            <TableHead
+              className={cn(tableHeadClass, "pr-5", pending && "text-right")}
+            >
+              {pending ? <span className="sr-only">Actions</span> : "Reason"}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -47,8 +73,15 @@ export function OrganizationReviewTable({ rows, isLoading, isError, status, onRe
             <TableSkeletonRows columns={columns} />
           ) : isError ? (
             <TableMessageRow colSpan={columns}>
-              <p className="text-sm text-muted-foreground">Couldn&apos;t load applications.</p>
-              <Button variant="outline" size="sm" className="mt-3 rounded-sm" onClick={onRetry}>
+              <p className="text-sm text-muted-foreground">
+                Couldn&apos;t load applications.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 rounded-sm"
+                onClick={onRetry}
+              >
                 Retry
               </Button>
             </TableMessageRow>
@@ -61,18 +94,51 @@ export function OrganizationReviewTable({ rows, isLoading, isError, status, onRe
               <TableRow key={row.id} className="align-top">
                 <TableCell className="max-w-64 py-3 pl-5 whitespace-normal">
                   <div className="font-medium text-foreground">{row.name}</div>
-                  <div className="font-mono text-xs text-muted-foreground">{TYPE_LABEL[row.type]}</div>
+                  <div className="font-mono text-xs text-muted-foreground">
+                    {TYPE_LABEL[row.type]}
+                  </div>
                 </TableCell>
                 <TableCell className="max-w-56 py-3">
-                  <div className="truncate text-foreground">{row.applicant.displayName}</div>
-                  <div className="truncate text-xs text-muted-foreground">{row.applicant.email}</div>
+                  <div className="truncate text-foreground">
+                    {row.applicant.displayName}
+                  </div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {row.applicant.email}
+                  </div>
                 </TableCell>
-                <TableCell className="max-w-56 py-3 font-mono text-xs break-words whitespace-normal text-muted-foreground">{row.verificationEvidenceRef}</TableCell>
-                <TableCell className="py-3 font-mono text-xs text-muted-foreground tabular-nums">{dateFormat.format(new Date(pending ? row.createdAt : (row.reviewedAt ?? row.createdAt)))}</TableCell>
+                <TableCell className="max-w-56 py-3 font-mono text-xs break-words whitespace-normal text-muted-foreground">
+                  {row.verificationEvidenceRef}
+                  {row.sites.length > 0 && (
+                    <span
+                      className="mt-1 block font-sans text-muted-foreground"
+                      title={row.sites
+                        .map((s) => `${s.name}, ${s.publicAddress}`)
+                        .join("\n")}
+                    >
+                      {row.sites.length === 1
+                        ? `Site: ${row.sites[0].name}`
+                        : `${row.sites.length} sites: ${row.sites.map((s) => s.name).join(", ")}`}
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="py-3 font-mono text-xs text-muted-foreground tabular-nums">
+                  {dateFormat.format(
+                    new Date(
+                      pending
+                        ? row.createdAt
+                        : (row.reviewedAt ?? row.createdAt),
+                    ),
+                  )}
+                </TableCell>
                 {pending ? (
                   <TableCell className="py-3 pr-5 text-right">
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" className="rounded-sm" onClick={() => onDecide(row, "approve")} aria-label={`Approve ${row.name}`}>
+                      <Button
+                        size="sm"
+                        className="rounded-sm"
+                        onClick={() => onDecide(row, "approve")}
+                        aria-label={`Approve ${row.name}`}
+                      >
                         Approve
                       </Button>
                       <Button
@@ -87,7 +153,9 @@ export function OrganizationReviewTable({ rows, isLoading, isError, status, onRe
                     </div>
                   </TableCell>
                 ) : (
-                  <TableCell className="max-w-64 py-3 pr-5 text-sm whitespace-normal text-foreground">{row.reviewReason}</TableCell>
+                  <TableCell className="max-w-64 py-3 pr-5 text-sm whitespace-normal text-foreground">
+                    {row.reviewReason}
+                  </TableCell>
                 )}
               </TableRow>
             ))

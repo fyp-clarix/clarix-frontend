@@ -1,7 +1,12 @@
 "use client";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ProfileMenu } from "@/features/auth/components/profile-menu";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { homeFor } from "@/features/auth/hooks/use-signed-in-redirect";
@@ -28,10 +33,18 @@ export function SiteNav() {
   const isLoading = useHydrated() ? sessionLoading : true;
   const pathname = usePathname();
   // Home first: the signed-in home (or the admin console), or the landing page when signed out.
-  const pages = [{ href: account ? homeFor(account) : "/", label: "Home" }, ...PAGES];
+  const pages = [
+    { href: account ? homeFor(account) : "/", label: "Home" },
+    ...PAGES,
+  ];
 
   return (
-    <nav aria-label="Main" className={cn("fixed inset-x-0 top-0 z-60 print:hidden bg-linear-to-b from-background to-transparent pt-[env(safe-area-inset-top,0px)]")}>
+    <nav
+      aria-label="Main"
+      className={cn(
+        "fixed inset-x-0 top-0 z-60 print:hidden bg-linear-to-b from-background to-transparent pt-[env(safe-area-inset-top,0px)]",
+      )}
+    >
       <div className="mx-auto flex h-18 max-w-7xl items-center gap-2 sm:gap-3 pr-[max(20px,env(safe-area-inset-right,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]">
         <Link
           href={account ? homeFor(account) : "/"}
@@ -41,17 +54,27 @@ export function SiteNav() {
           CLARIX
         </Link>
         {pages.map((page) => (
-          <Link key={page.href} href={page.href} className={cn(navLink, "max-lg:hidden")}>
+          <Link
+            key={page.href}
+            href={page.href}
+            className={cn(navLink, "max-lg:hidden")}
+          >
             {page.label}
           </Link>
         ))}
         <DropdownMenu>
-          <DropdownMenuTrigger aria-label="Pages" className="grid size-9 place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden">
+          <DropdownMenuTrigger
+            aria-label="Pages"
+            className="grid size-9 place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
+          >
             <MenuIcon className="size-5" aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-44">
             {pages.map((page) => (
-              <DropdownMenuItem key={page.href} render={<Link href={page.href} />}>
+              <DropdownMenuItem
+                key={page.href}
+                render={<Link href={page.href} />}
+              >
                 {page.label}
               </DropdownMenuItem>
             ))}
@@ -67,10 +90,7 @@ export function SiteNav() {
           </>
         ) : (
           !AUTH_PATHS.has(pathname) && (
-            <Link
-              href="/login"
-              className={navLink}
-            >
+            <Link href="/login" className={navLink}>
               Sign in
             </Link>
           )

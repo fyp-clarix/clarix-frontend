@@ -7,7 +7,10 @@ import { SparklesIcon } from "lucide-react";
 import { useState } from "react";
 import { useEventBriefing } from "../../queries";
 
-const n = (v: unknown) => (typeof v === "number" ? v.toLocaleString("en-MY", { maximumFractionDigits: 1 }) : "—");
+const n = (v: unknown) =>
+  typeof v === "number"
+    ? v.toLocaleString("en-MY", { maximumFractionDigits: 1 })
+    : "—";
 
 /**
  * The event briefing (FR-13), behind a "View AI briefing" button so it takes no room on the page: a window with a few
@@ -32,63 +35,95 @@ export function BriefingCard({ eventId }: { eventId: string }) {
       >
         <SparklesIcon className="size-4" aria-hidden="true" />
         View AI briefing
-        <span className="font-mono text-[11px] font-normal text-muted-foreground">{dateTimeFormat.format(new Date(createdAt))}</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="z-70 max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto rounded-md p-6 sm:max-w-xl">
+        <DialogContent className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto rounded-md p-6 sm:max-w-xl">
           <div className="grid gap-1">
             <p className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-primary uppercase">
               <SparklesIcon className="size-3.5" aria-hidden="true" />
               AI briefing · {dateTimeFormat.format(new Date(createdAt))}
             </p>
-            <DialogTitle className="font-heading text-3xl leading-none font-extrabold uppercase">How the event stands</DialogTitle>
+            <DialogTitle className="font-heading text-3xl leading-none font-extrabold uppercase">
+              How the event stands
+            </DialogTitle>
           </div>
           <p className="text-[15px] leading-relaxed">{summary}</p>
           <div className="grid gap-3 border-t border-border pt-3">
-            <p className="text-[12px] text-muted-foreground">{writtenBy === "MODEL" ? "Written by the assistant from these figures:" : "Generated from these figures:"}</p>
+            <p className="text-[12px] text-muted-foreground">
+              {writtenBy === "MODEL"
+                ? "Written by the assistant from these figures:"
+                : "Generated from these figures:"}
+            </p>
             <dl className="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2">
               <div>
-                <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Open requests</dt>
+                <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                  Open requests
+                </dt>
                 <dd className="tabular-nums">{n(facts.openRequests)}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Suggestions waiting</dt>
+                <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                  Suggestions waiting
+                </dt>
                 <dd className="tabular-nums">{n(facts.pendingSuggestions)}</dd>
               </div>
               {facts.mostUrgent?.length ? (
                 <div>
-                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Most urgent</dt>
+                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                    Most urgent
+                  </dt>
                   {facts.mostUrgent.map((m, i) => (
                     <dd key={i}>
-                      {m.title} <span className="font-mono text-muted-foreground tabular-nums">{n(m.score)}</span>
+                      {m.title}{" "}
+                      <span className="font-mono text-muted-foreground tabular-nums">
+                        {n(m.score)}
+                      </span>
                     </dd>
                   ))}
                 </div>
               ) : null}
               {facts.coverage?.length ? (
                 <div>
-                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Covered so far</dt>
+                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                    Covered so far
+                  </dt>
                   {facts.coverage.map((c, i) => (
                     <dd key={i}>
-                      {c.category}: <span className="tabular-nums">{n(c.covered)}</span> of <span className="tabular-nums">{n(c.needed)}</span> {c.unit}
+                      {c.category}:{" "}
+                      <span className="tabular-nums">{n(c.covered)}</span> of{" "}
+                      <span className="tabular-nums">{n(c.needed)}</span>{" "}
+                      {c.unit}
                     </dd>
                   ))}
                 </div>
               ) : null}
               {facts.shortages?.length ? (
                 <div>
-                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Shortages</dt>
+                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                    Shortages
+                  </dt>
                   {facts.shortages.map((s, i) => (
                     <dd key={i}>
-                      {s.item}: <span className="tabular-nums">{n(s.shortfall)}</span> {s.unit} short
+                      {s.item}:{" "}
+                      <span className="tabular-nums">{n(s.shortfall)}</span>{" "}
+                      {s.unit} short
                     </dd>
                   ))}
                 </div>
               ) : null}
               {missions.length > 0 && (
                 <div>
-                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Missions</dt>
-                  <dd>{missions.map(([k, v]) => `${k.toLowerCase().replaceAll("_", " ")} ${v}`).join(" · ")}</dd>
+                  <dt className="font-mono text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">
+                    Missions
+                  </dt>
+                  <dd>
+                    {missions
+                      .map(
+                        ([k, v]) =>
+                          `${k.toLowerCase().replaceAll("_", " ")} ${v}`,
+                      )
+                      .join(" · ")}
+                  </dd>
                 </div>
               )}
             </dl>

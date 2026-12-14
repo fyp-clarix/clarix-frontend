@@ -5,7 +5,16 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useNow } from "@/hooks/use-now";
 import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { plural } from "@/lib/quantity";
-import { BoxesIcon, CalendarRangeIcon, HandHeartIcon, MailIcon, PackageMinusIcon, RouteIcon, UserRoundSearchIcon, WalletIcon } from "lucide-react";
+import {
+  BoxesIcon,
+  CalendarRangeIcon,
+  HandHeartIcon,
+  MailIcon,
+  PackageMinusIcon,
+  RouteIcon,
+  UserRoundSearchIcon,
+  WalletIcon,
+} from "lucide-react";
 import { useParams } from "next/navigation";
 import { useViewer } from "../../hooks/use-viewer";
 import {
@@ -16,13 +25,27 @@ import {
   useDashboardRequests,
   useDashboardWallet,
 } from "../../queries/dashboard";
-import { NeedsYou, StatTile, type NeedsYouItem } from "@/components/display/dashboard";
+import {
+  NeedsYou,
+  StatTile,
+  type NeedsYouItem,
+} from "@/components/display/dashboard";
 import { EventsPreview } from "./events-preview";
+import { roleAllows } from "@/lib/roles";
 
-const ROLE: Record<string, string> = { ORG_ADMIN: "Org admin", LEAD_COORDINATOR: "Lead coordinator", COORDINATOR: "Coordinator", STAFF: "Staff" };
-const today = new Intl.DateTimeFormat("en-MY", { weekday: "long", day: "numeric", month: "long" });
+const ROLE: Record<string, string> = {
+  ORG_ADMIN: "Org admin",
+  LEAD_COORDINATOR: "Lead coordinator",
+  COORDINATOR: "Coordinator",
+  STAFF: "Staff",
+};
+const today = new Intl.DateTimeFormat("en-MY", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
 // Suggestions are reviewed by these roles (convenience only; the backend decides).
-const REVIEWERS = new Set(["LEAD_COORDINATOR", "COORDINATOR"]);
+const REVIEWERS = ["LEAD_COORDINATOR", "COORDINATOR"] as const;
 
 /**
  * Workspace → Dashboard: the organization at a glance. Figures link to their pages, "Needs you" lists what waits on
@@ -46,14 +69,35 @@ export function DashboardView() {
   const parts = participations.data?.items ?? [];
   const activeEvents = parts.filter((p) => p.status === "ACTIVE").length;
   const invitations = parts.filter((p) => p.status === "PENDING");
-  const openRequests = (requests.data?.items ?? []).filter((r) => r.status === "OPEN");
-  const openItems = openRequests.reduce((n, r) => n + r.items.filter((i) => i.status === "OPEN").length, 0);
+  const openRequests = (requests.data?.items ?? []).filter(
+    (r) => r.status === "OPEN",
+  );
+  const openItems = openRequests.reduce(
+    (n, r) => n + r.items.filter((i) => i.status === "OPEN").length,
+    0,
+  );
   const missionRows = missions.data?.items ?? [];
-  const inProgress = missionRows.filter((m) => m.status === "IN_PROGRESS").length;
-  const waitingVolunteers = missionRows.filter((m) => m.status === "CREATED").length;
+  const inProgress = missionRows.filter(
+    (m) => m.status === "IN_PROGRESS",
+  ).length;
+  const waitingVolunteers = missionRows.filter(
+    (m) => m.status === "CREATED",
+  ).length;
   const toDecide = proposals.data?.total ?? 0;
+  // Decided on the event's Allocation tab; asks from several events open the events list.
+  const decideEvents = new Set(
+    (proposals.data?.items ?? []).map((p) => p.event.id),
+  );
+  const decideHref =
+    decideEvents.size === 1
+      ? `${base}/events/${[...decideEvents][0]}?tab=allocation`
+      : `${base}/events`;
   const stock = inventory.data?.items ?? [];
-  const low = stock.filter((s) => s.lowStockThreshold !== null && Number(s.availableQuantity) <= Number(s.lowStockThreshold));
+  const low = stock.filter(
+    (s) =>
+      s.lowStockThreshold !== null &&
+      Number(s.availableQuantity) <= Number(s.lowStockThreshold),
+  );
 
   const needs: NeedsYouItem[] = [
     ...invitations.map((p) => ({
@@ -65,10 +109,27 @@ export function DashboardView() {
       tone: "action" as const,
     })),
     ...(toDecide > 0
-      ? [{ key: "decide", href: `${base}/missions`, icon: RouteIcon, title: `${plural(toDecide, "allocation")} of your stock to decide`, detail: "An event's lead asked for your stock", tone: "action" as const }]
+      ? [
+          {
+            key: "decide",
+            href: decideHref,
+            icon: RouteIcon,
+            title: `${plural(toDecide, "allocation")} of your stock to decide`,
+            detail: "An event's lead asked for your stock",
+            tone: "action" as const,
+          },
+        ]
       : []),
     ...(waitingVolunteers > 0
-      ? [{ key: "vol", href: `${base}/missions`, icon: UserRoundSearchIcon, title: `${plural(waitingVolunteers, "mission")} waiting for a volunteer`, tone: "action" as const }]
+      ? [
+          {
+            key: "vol",
+            href: `${base}/missions`,
+            icon: UserRoundSearchIcon,
+            title: `${plural(waitingVolunteers, "mission")} waiting for a volunteer`,
+            tone: "action" as const,
+          },
+        ]
       : []),
     ...low.slice(0, 3).map((s) => ({
       key: `low-${s.id}`,
@@ -79,14 +140,22 @@ export function DashboardView() {
       tone: "warn" as const,
     })),
   ];
-  const needsLoading = participations.isLoading || proposals.isLoading || missions.isLoading || inventory.isLoading;
-  const reviewer = REVIEWERS.has(role);
+  const needsLoading =
+    participations.isLoading ||
+    proposals.isLoading ||
+    missions.isLoading ||
+    inventory.isLoading;
+  const reviewer = roleAllows(account?.membership?.role, REVIEWERS);
 
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
-        <p className="min-h-4 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">{now ? today.format(now) : ""}</p>
-        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Dashboard</h1>
+        <p className="min-h-4 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
+          {now ? today.format(now) : ""}
+        </p>
+        <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">
+          Dashboard
+        </h1>
         <p className="text-sm text-muted-foreground">
           {viewer.membership?.organizationName}
           {ROLE[role] && ` · you're ${ROLE[role].toLowerCase()}`}
@@ -99,7 +168,11 @@ export function DashboardView() {
           icon={CalendarRangeIcon}
           label="Events"
           value={String(activeEvents)}
-          note={invitations.length ? `${plural(invitations.length, "invitation")} waiting` : "taking part"}
+          note={
+            invitations.length
+              ? `${plural(invitations.length, "invitation")} waiting`
+              : "taking part"
+          }
           loading={participations.isLoading}
         />
         <StatTile
@@ -107,7 +180,11 @@ export function DashboardView() {
           icon={HandHeartIcon}
           label="Open requests"
           value={String(openRequests.length)}
-          note={openItems ? `${plural(openItems, "item")} still open` : "nothing open"}
+          note={
+            openItems
+              ? `${plural(openItems, "item")} still open`
+              : "nothing open"
+          }
           loading={requests.isLoading}
         />
         <StatTile
@@ -124,7 +201,9 @@ export function DashboardView() {
           icon={BoxesIcon}
           label="Stock lines"
           value={String(stock.length)}
-          note={low.length ? `${low.length} running low` : "all above their alert"}
+          note={
+            low.length ? `${low.length} running low` : "all above their alert"
+          }
           warn={low.length > 0}
           loading={inventory.isLoading}
         />
@@ -140,7 +219,13 @@ export function DashboardView() {
         )}
       </div>
 
-      <div className={reviewer ? "grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "grid gap-4"}>
+      <div
+        className={
+          reviewer
+            ? "grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
+            : "grid gap-4"
+        }
+      >
         {reviewer && <SuggestionsPreview orgId={orgId} now={now} />}
         <NeedsYou items={needs} loading={needsLoading} matchRow={reviewer} />
       </div>

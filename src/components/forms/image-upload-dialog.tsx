@@ -31,8 +31,8 @@ type ImageUploadDialogProps = {
   onRemove?: () => Promise<void>;
 };
 
-// What the browser can check before uploading. The server checks again, by the file's bytes.
-function problemWith(file: File): string | null {
+/** What the browser can check before uploading. The server checks again, by the file's bytes. */
+export function imageProblem(file: File): string | null {
   if (!(IMAGE_LIMITS.types as readonly string[]).includes(file.type)) return "Choose a JPEG, PNG or WebP image.";
   if (file.size > IMAGE_LIMITS.maxBytes) return "Choose an image of 5 MB or less.";
   return null;
@@ -72,7 +72,7 @@ export function ImageUploadDialog({ open, onClose, title, description, currentUr
 
   function choose(chosen: File | undefined) {
     if (!chosen) return;
-    const issue = problemWith(chosen);
+    const issue = imageProblem(chosen);
     setProblem(issue);
     showPreview(issue ? null : chosen);
   }

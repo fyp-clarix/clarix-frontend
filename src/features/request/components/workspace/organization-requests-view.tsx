@@ -13,18 +13,31 @@ import { RequestUrgencyBadge } from "@/features/agent/components/urgency/urgency
 export function OrganizationRequestsView() {
   const { orgId } = useParams<{ orgId: string }>();
   const [page, setPage] = useState(1);
-  const requests = useOrganizationRequests(orgId, { page, pageSize: PAGE_SIZE });
+  const requests = useOrganizationRequests(orgId, {
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Requests</h1>
+          <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">
+            Requests
+          </h1>
           <p className="mt-3 max-w-prose text-sm text-muted-foreground">
-            Your organization&apos;s own shortfalls. An org admin, lead coordinator or coordinator makes one from an event your organization takes part in.
+            Your organization&apos;s own shortfalls. An org admin, lead
+            coordinator or coordinator makes one from an event your organization
+            takes part in.
           </p>
         </div>
-        <Link href={`/organizations/${orgId}/workspace/events`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-4")}>
+        <Link
+          href={`/organizations/${orgId}/workspace/events`}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-10 rounded-sm px-4",
+          )}
+        >
           Your events
         </Link>
       </div>
@@ -38,7 +51,11 @@ export function OrganizationRequestsView() {
         onPage={setPage}
         onRetry={() => requests.refetch()}
         empty="Your organization hasn't requested anything yet."
-        badge={(r) => (r.status === "OPEN" ? <RequestUrgencyBadge eventId={r.event?.id} requestId={r.id} /> : null)}
+        badge={(r) =>
+          r.status === "OPEN" ? (
+            <RequestUrgencyBadge eventId={r.event?.id} requestId={r.id} />
+          ) : null
+        }
       />
     </div>
   );

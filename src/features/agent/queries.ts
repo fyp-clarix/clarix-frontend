@@ -1,11 +1,26 @@
 "use client";
 
-import { agentApi, ApiError, queryKeys, type ListRecommendationsParams, type OverrideUrgencyBody } from "@/lib/api";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { refreshAid } from "@/lib/refresh-aid";
+import {
+  agentApi,
+  ApiError,
+  queryKeys,
+  type ListRecommendationsParams,
+  type OverrideUrgencyBody,
+} from "@/lib/api";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export const SUGGESTIONS_PAGE_SIZE = 10;
 
-export function useRecommendations(params: ListRecommendationsParams, enabled = true) {
+export function useRecommendations(
+  params: ListRecommendationsParams,
+  enabled = true,
+) {
   return useQuery({
     queryKey: queryKeys.recommendation.list(params),
     queryFn: () => agentApi.listRecommendations(params),
@@ -15,37 +30,60 @@ export function useRecommendations(params: ListRecommendationsParams, enabled = 
 }
 
 export function useRecommendation(id: string, enabled: boolean) {
-  return useQuery({ queryKey: queryKeys.recommendation.detail(id), queryFn: () => agentApi.getRecommendation(id), enabled });
+  return useQuery({
+    queryKey: queryKeys.recommendation.detail(id),
+    queryFn: () => agentApi.getRecommendation(id),
+    enabled,
+  });
 }
 
 export function useDecideRecommendation(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ approve, reason }: { approve: boolean; reason: string }) => agentApi.decideRecommendation(id, approve, reason),
+    mutationFn: ({ approve, reason }: { approve: boolean; reason: string }) =>
+      agentApi.decideRecommendation(id, approve, reason),
     onSuccess: (r) => qc.setQueryData(queryKeys.recommendation.detail(id), r),
-    // 409: already decided or out of date; read the lists again either way.
-    onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.recommendation.all }),
+    // 409: already decided or out of date; read the lists again either way. An approval proposes stock or offers
+    // volunteers, so everything aid-related is read again.
+    onSettled: () => refreshAid(qc),
   });
 }
 
-export function useEventUrgency(eventId: string | null | undefined, enabled = true) {
+export function useEventUrgency(
+  eventId: string | null | undefined,
+  enabled = true,
+) {
   return useQuery({
     queryKey: queryKeys.urgency.event(eventId ?? ""),
     queryFn: () => agentApi.getEventUrgency(eventId!),
     enabled: enabled && !!eventId,
-    retry: (n, e) => !(e instanceof ApiError && (e.status === 403 || e.status === 404)) && n < 2,
+    retry: (n, e) =>
+      !(e instanceof ApiError && (e.status === 403 || e.status === 404)) &&
+      n < 2,
   });
 }
 
 export function useAppealUrgency(enabled = true) {
-  return useQuery({ queryKey: queryKeys.urgency.appeals(), queryFn: agentApi.getAppealUrgency, enabled });
+  return useQuery({
+    queryKey: queryKeys.urgency.appeals(),
+    queryFn: agentApi.getAppealUrgency,
+    enabled,
+  });
 }
 
 export function useOverrideUrgency() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ requestId, body }: { requestId: string; body: OverrideUrgencyBody | null }) =>
-      body ? agentApi.overrideUrgency(requestId, body) : agentApi.clearUrgencyOverride(requestId),
+    mutationFn: ({
+      requestId,
+      body,
+    }: {
+      requestId: string;
+      body: OverrideUrgencyBody | null;
+    }) =>
+      body
+        ? agentApi.overrideUrgency(requestId, body)
+        : agentApi.clearUrgencyOverride(requestId),
     onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.urgency.all }),
   });
 }
@@ -56,7 +94,9 @@ export function useEventBriefing(eventId: string, enabled = true) {
     queryFn: () => agentApi.getEventBriefing(eventId),
     enabled,
     // 404: no briefing yet. It refreshes hourly at most, with no push.
-    retry: (n, e) => !(e instanceof ApiError && (e.status === 403 || e.status === 404)) && n < 2,
+    retry: (n, e) =>
+      !(e instanceof ApiError && (e.status === 403 || e.status === 404)) &&
+      n < 2,
     staleTime: 10 * 60_000,
   });
 }

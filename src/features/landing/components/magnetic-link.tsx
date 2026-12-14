@@ -15,7 +15,10 @@ export function MagneticLink(props: ComponentProps<typeof Link>) {
       const r = el.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + r.height / 2);
-      el.style.transform = Math.hypot(dx, dy) < 160 ? `translate(${dx * 0.18}px,${dy * 0.28}px)` : "";
+      el.style.transform =
+        Math.hypot(dx, dy) < 160
+          ? `translate(${dx * 0.18}px,${dy * 0.28}px)`
+          : "";
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);

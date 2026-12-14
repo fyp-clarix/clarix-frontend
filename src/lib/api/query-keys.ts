@@ -42,6 +42,7 @@ export const queryKeys = {
   inventory: {
     all: (orgId: string) => ["inventory", orgId] as const,
     list: (orgId: string, params: ListInventoryParams = {}) => [...queryKeys.inventory.all(orgId), "list", params] as const,
+    sites: (orgId: string) => [...queryKeys.inventory.all(orgId), "sites"] as const,
   },
   // One group, so accepting or declining refreshes the admin list, the event pages and the invitations together.
   event: {

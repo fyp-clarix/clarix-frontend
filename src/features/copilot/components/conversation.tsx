@@ -20,7 +20,15 @@ type Props = {
 };
 
 /** The open conversation: the stored history, then the turn streaming in now. */
-export function Conversation({ threadId, live, running, unavailable, expired, onAnswer, onAskAgain }: Props) {
+export function Conversation({
+  threadId,
+  live,
+  running,
+  unavailable,
+  expired,
+  onAnswer,
+  onAskAgain,
+}: Props) {
   const messages = useMessages(threadId);
   const end = useRef<HTMLDivElement>(null);
   const items = useMemo(() => messages.data ?? [], [messages.data]);
@@ -28,12 +36,15 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
   // The messages query can refetch mid-turn (window focus, or a new conversation's first read), bringing the stored
   // copy of what was just sent; then the local bubble steps aside so the message never shows twice.
   const storedUserMessages = items.filter((m) => m.role === "USER").length;
-  const showSent = mine && !!live.sent && storedUserMessages <= live.sent.priorUserMessages;
+  const showSent =
+    mine && !!live.sent && storedUserMessages <= live.sent.priorUserMessages;
 
   // Each card's stored answer, from the user's "Confirmed" or "Cancelled" message.
   const answers = useMemo(() => {
     const map = new Map<string, "confirm" | "cancel">();
-    for (const m of items) for (const p of m.parts) if (p.type === "action-answer") map.set(p.actionId, p.decision);
+    for (const m of items)
+      for (const p of m.parts)
+        if (p.type === "action-answer") map.set(p.actionId, p.decision);
     return map;
   }, [items]);
 
@@ -85,7 +96,10 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
       {empty && (
         <div className="grid gap-2 py-6 text-[14px] text-muted-foreground">
           <p className="text-foreground">What do you need from the desk?</p>
-          <p>Ask about stock, requests, missions or donations, or ask for a change. Every change comes back as a card for you to confirm first.</p>
+          <p>
+            Ask about stock, requests, missions or donations, or ask for a
+            change. Every change comes back as a card for you to confirm first.
+          </p>
         </div>
       )}
 
@@ -96,7 +110,10 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
       ))}
 
       {showSent && live.sent && (
-        <UserBubble text={live.sent.text} attachmentIds={live.sent.attachmentIds} />
+        <UserBubble
+          text={live.sent.text}
+          attachmentIds={live.sent.attachmentIds}
+        />
       )}
       {mine && running && (
         <div className="grid gap-2.5">
@@ -107,12 +124,17 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
           )}
           {cards(live.cards)}
           <p className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground">
-            <span className="size-1.5 animate-pulse rounded-full bg-primary" aria-hidden="true" />
+            <span
+              className="size-1.5 animate-pulse rounded-full bg-primary"
+              aria-hidden="true"
+            />
             {live.progress ?? "On it…"}
           </p>
         </div>
       )}
-      {mine && live.error && <p className="text-[13px] text-destructive">{live.error}</p>}
+      {mine && live.error && (
+        <p className="text-[13px] text-destructive">{live.error}</p>
+      )}
       {unavailable && (
         <p className="rounded-sm border border-border bg-muted/50 px-3 py-2 text-[13px] text-muted-foreground">
           The copilot isn&apos;t available right now.
@@ -123,12 +145,20 @@ export function Conversation({ threadId, live, running, unavailable, expired, on
   );
 }
 
-function Message({ message, children }: { message: CopilotMessage; children: ReactNode }) {
+function Message({
+  message,
+  children,
+}: {
+  message: CopilotMessage;
+  children: ReactNode;
+}) {
   const answer = message.parts.find((p) => p.type === "action-answer");
   // The user's answer to a card shows as a chip under that card, not as a chat bubble.
   if (message.role === "USER" && answer) return null;
   if (message.role === "USER") {
-    const ids = message.parts.flatMap((p) => (p.type === "attachment" ? [p.attachmentId] : []));
+    const ids = message.parts.flatMap((p) =>
+      p.type === "attachment" ? [p.attachmentId] : [],
+    );
     return <UserBubble text={message.content} attachmentIds={ids} />;
   }
   return (
@@ -143,18 +173,31 @@ function Message({ message, children }: { message: CopilotMessage; children: Rea
   );
 }
 
-function UserBubble({ text, attachmentIds }: { text: string; attachmentIds: string[] }) {
+function UserBubble({
+  text,
+  attachmentIds,
+}: {
+  text: string;
+  attachmentIds: string[];
+}) {
   return (
     <div className="ml-auto grid max-w-[85%] justify-items-end gap-1.5">
       {attachmentIds.length > 0 && (
         <div className="flex flex-wrap justify-end gap-1.5">
           {attachmentIds.map((id) => (
             // eslint-disable-next-line @next/next/no-img-element -- private, cookie-authenticated image
-            <img key={id} src={copilotApi.attachmentUrl(id)} alt="Attached image" className="size-16 rounded-sm border border-border object-cover" />
+            <img
+              key={id}
+              src={copilotApi.attachmentUrl(id)}
+              alt="Attached image"
+              className="size-16 rounded-sm border border-border object-cover"
+            />
           ))}
         </div>
       )}
-      <p className="rounded-md rounded-br-sm bg-secondary px-3 py-2 text-[14px] leading-relaxed whitespace-pre-wrap text-secondary-foreground">{text}</p>
+      <p className="rounded-md rounded-br-sm bg-secondary px-3 py-2 text-[14px] leading-relaxed whitespace-pre-wrap text-secondary-foreground">
+        {text}
+      </p>
     </div>
   );
 }

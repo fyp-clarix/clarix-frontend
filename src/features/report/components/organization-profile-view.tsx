@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
 import { BadgeCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { displayUnit, fmtCount,
+import {
+  displayUnit,
+  fmtCount,
   fmtHours,
   fmtPct,
   fmtQty,
@@ -106,7 +108,11 @@ function Body({ profile }: { profile: OrganizationProfile }) {
           label="Wallet balance"
           value={held === null ? "—" : fmtUsdc(held)}
           unit={TOKEN_SYMBOL}
-          hint={held === null ? "can't read Sepolia right now" : `${fmtUsdc(funds.donationsReceived)} received · ${fmtUsdc(funds.cashedOut)} cashed out`}
+          hint={
+            held === null
+              ? "can't read Sepolia right now"
+              : `${fmtUsdc(funds.donationsReceived)} received · ${fmtUsdc(funds.cashedOut)} cashed out`
+          }
           tone="primary"
         />
         <Kpi label="Events led" value={fmtCount(totals.eventsLed)} />

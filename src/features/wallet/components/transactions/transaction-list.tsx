@@ -4,7 +4,12 @@ import { FilterSortBar } from "@/components/table/filter-sort-bar";
 import type { Wallet } from "@/lib/api";
 import { ArrowLeftRightIcon, SearchXIcon } from "lucide-react";
 import { useState } from "react";
-import { selectTransactions, toTransactions, type TransactionFilter, type TransactionSort } from "../../lib/transactions";
+import {
+  selectTransactions,
+  toTransactions,
+  type TransactionFilter,
+  type TransactionSort,
+} from "../../lib/transactions";
 import { TransactionRow } from "./transaction-row";
 
 const SORTS = [
@@ -14,7 +19,13 @@ const SORTS = [
 ];
 
 /** Transak orders and donations as one list, searched, filtered and sorted here. */
-export function TransactionList({ wallet, canAddFunds }: { wallet: Wallet; canAddFunds: boolean }) {
+export function TransactionList({
+  wallet,
+  canAddFunds,
+}: {
+  wallet: Wallet;
+  canAddFunds: boolean;
+}) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<TransactionFilter>("all");
   const [sort, setSort] = useState<TransactionSort>("newest");
@@ -30,7 +41,10 @@ export function TransactionList({ wallet, canAddFunds }: { wallet: Wallet; canAd
 
   return (
     <section aria-labelledby="transactions-heading" className="grid gap-3">
-      <h2 id="transactions-heading" className="font-heading text-2xl leading-none font-extrabold text-foreground uppercase">
+      <h2
+        id="transactions-heading"
+        className="font-heading text-2xl leading-none font-extrabold text-foreground uppercase"
+      >
         Transactions
       </h2>
       {all.length === 0 ? (

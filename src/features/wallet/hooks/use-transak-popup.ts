@@ -22,14 +22,21 @@ export function useTransakPopup() {
   // Drop the fallback link when it expires.
   useEffect(() => {
     if (!blocked) return;
-    const timer = window.setTimeout(() => setBlocked(null), Math.max(0, Date.parse(blocked.expiresAt) - Date.now()));
+    const timer = window.setTimeout(
+      () => setBlocked(null),
+      Math.max(0, Date.parse(blocked.expiresAt) - Date.now()),
+    );
     return () => window.clearTimeout(timer);
   }, [blocked]);
 
   /** Call synchronously in the click or submit event, before anything async. */
   function prepare() {
     setBlocked(null);
-    prepared.current = window.open("", TRANSAK_WINDOW.name, TRANSAK_WINDOW.features);
+    prepared.current = window.open(
+      "",
+      TRANSAK_WINDOW.name,
+      TRANSAK_WINDOW.features,
+    );
   }
 
   /** Closes a prepared window that won't be used (the form was invalid). */
@@ -39,7 +46,9 @@ export function useTransakPopup() {
   }
 
   /** Creates the order, then sends the prepared window to Transak; on failure the window closes. */
-  async function start(create: () => Promise<RampSession>): Promise<StartedOrder> {
+  async function start(
+    create: () => Promise<RampSession>,
+  ): Promise<StartedOrder> {
     const popup = prepared.current;
     prepared.current = null;
     try {
@@ -50,7 +59,10 @@ export function useTransakPopup() {
         popup.location.href = session.widgetUrl;
         return { session, window: popup };
       }
-      setBlocked({ url: session.widgetUrl, expiresAt: session.widgetUrlExpiresAt });
+      setBlocked({
+        url: session.widgetUrl,
+        expiresAt: session.widgetUrlExpiresAt,
+      });
       return { session, window: null };
     } catch (error) {
       popup?.close();

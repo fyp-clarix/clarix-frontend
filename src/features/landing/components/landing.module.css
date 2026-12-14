@@ -14,7 +14,9 @@
   /* Button and chip fills; text uses --brass. They match in dark and split in light. */
   --brass-fill: var(--brass);
   --display: var(--font-big-shoulders), "Arial Narrow", Impact, sans-serif;
-  --stencil: var(--font-bs-stencil), var(--font-big-shoulders), "Arial Narrow", Impact, sans-serif;
+  --stencil:
+    var(--font-bs-stencil), var(--font-big-shoulders), "Arial Narrow", Impact,
+    sans-serif;
   --body: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
   --mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
   --maxw: 1280px;
@@ -91,7 +93,10 @@
   color: var(--ink);
   background: transparent;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 .root .btn:hover {
   background: var(--ink);
@@ -178,7 +183,9 @@
 }
 /* While the splash is up (first visit of the session), the hero intro waits; it plays as the curtain lifts. */
 :global(html:not([data-splash="seen"])) .root[data-intro="wait"] .w > span,
-:global(html:not([data-splash="seen"])) .root[data-intro="wait"] .ctaBig::after {
+:global(html:not([data-splash="seen"]))
+  .root[data-intro="wait"]
+  .ctaBig::after {
   animation-play-state: paused;
 }
 @keyframes rise {
@@ -397,7 +404,9 @@
 }
 .ov h2 span {
   display: block;
-  transition: opacity 0.6s, transform 0.6s;
+  transition:
+    opacity 0.6s,
+    transform 0.6s;
 }
 .ov h2 [data-at] {
   opacity: 0;
@@ -444,7 +453,9 @@
   left: 0;
   top: 0;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--brass), inset 0 0 80px color-mix(in srgb, var(--brass) 18%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px var(--brass),
+    inset 0 0 80px color-mix(in srgb, var(--brass) 18%, transparent);
   pointer-events: none;
   opacity: 0;
 }
@@ -550,8 +561,18 @@
   backdrop-filter: blur(14px) saturate(0.6) brightness(0.85);
   background: color-mix(in srgb, var(--ground) 28%, transparent)
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 .9 0 0 0 0 .9 0 0 0 0 .9 0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent 0, transparent var(--r, 180px), #000 calc(var(--r, 180px) + 2px));
-  mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent 0, transparent var(--r, 180px), #000 calc(var(--r, 180px) + 2px));
+  -webkit-mask-image: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    transparent 0,
+    transparent var(--r, 180px),
+    #000 calc(var(--r, 180px) + 2px)
+  );
+  mask-image: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    transparent 0,
+    transparent var(--r, 180px),
+    #000 calc(var(--r, 180px) + 2px)
+  );
 }
 .lens {
   position: absolute;
@@ -559,7 +580,10 @@
   top: 0;
   border-radius: 50%;
   pointer-events: none;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent), 0 0 40px 2px color-mix(in srgb, var(--ink) 8%, transparent), inset 0 0 30px color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent),
+    0 0 40px 2px color-mix(in srgb, var(--ink) 8%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 /* sign-up section and footer */

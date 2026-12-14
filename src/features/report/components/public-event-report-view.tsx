@@ -12,7 +12,9 @@ import { ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePublicEventReport as usePublicEventReportQuery } from "../queries";
-import { displayUnit, fmtCount,
+import {
+  displayUnit,
+  fmtCount,
   fmtHours,
   fmtPct,
   fmtQty,

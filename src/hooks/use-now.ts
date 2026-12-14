@@ -29,5 +29,9 @@ function subscribe(listener: () => void) {
 
 /** Milliseconds since the epoch, updated every minute; 0 on the server and before hydration. */
 export function useNow() {
-  return useSyncExternalStore(subscribe, () => now, () => 0);
+  return useSyncExternalStore(
+    subscribe,
+    () => now,
+    () => 0,
+  );
 }

@@ -9,7 +9,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { errorMessage, type InventoryItem } from "@/lib/api";
 import { formatQuantity } from "../../../lib/inventory-stock";
-import { thresholdFormSchema, type ThresholdValues } from "../../../form-schemas";
+import {
+  thresholdFormSchema,
+  type ThresholdValues,
+} from "../../../form-schemas";
 
 type SetAlertDialogProps = {
   /** The row to edit; null keeps the dialog closed. */
@@ -19,12 +22,19 @@ type SetAlertDialogProps = {
 };
 
 /** Sets the quantity at or below which a stock row counts as running low. */
-export function SetAlertDialog({ row, onClose, onSubmit }: SetAlertDialogProps) {
+export function SetAlertDialog({
+  row,
+  onClose,
+  onSubmit,
+}: SetAlertDialogProps) {
   // Keep the last row so the text doesn't empty while the dialog fades out
   const [shown, setShown] = useState(row);
   if (row && row !== shown) setShown(row);
 
-  const form = useForm<ThresholdValues>({ resolver: zodResolver(thresholdFormSchema), defaultValues: { lowStockThreshold: "" } });
+  const form = useForm<ThresholdValues>({
+    resolver: zodResolver(thresholdFormSchema),
+    defaultValues: { lowStockThreshold: "" },
+  });
   const { reset } = form;
   const [clearing, setClearing] = useState(false);
 
@@ -38,7 +48,9 @@ export function SetAlertDialog({ row, onClose, onSubmit }: SetAlertDialogProps) 
       await onSubmit(row, threshold);
       onClose();
     } catch (error) {
-      toast.error(errorMessage(error, "Couldn't save the alert level. Try again."));
+      toast.error(
+        errorMessage(error, "Couldn't save the alert level. Try again."),
+      );
     }
   }
 
@@ -53,7 +65,10 @@ export function SetAlertDialog({ row, onClose, onSubmit }: SetAlertDialogProps) 
       open={row !== null}
       onClose={onClose}
       title="Set alert level"
-      description={shown && `${shown.name} at ${shown.location.name}. Everyone in the organization sees this alert.`}
+      description={
+        shown &&
+        `${shown.name} at ${shown.location.name}. Everyone in the organization sees this alert.`
+      }
       submitLabel="Save alert level"
       pending={form.formState.isSubmitting || clearing}
       onSubmit={form.handleSubmit((values) => save(values.lowStockThreshold))}
@@ -61,13 +76,25 @@ export function SetAlertDialog({ row, onClose, onSubmit }: SetAlertDialogProps) 
       <TextField
         control={form.control}
         name="lowStockThreshold"
-        label={shown ? `Alert at or below (${shown.unit})` : "Alert at or below"}
+        label={
+          shown ? `Alert at or below (${shown.unit})` : "Alert at or below"
+        }
         inputMode="decimal"
         autoComplete="off"
-        hint={shown && `Now ${formatQuantity(shown.availableQuantity)} ${shown.unit}.`}
+        hint={
+          shown &&
+          `Now ${formatQuantity(shown.availableQuantity)} ${shown.unit}.`
+        }
       />
       {shown?.lowStockThreshold !== null && (
-        <Button type="button" variant="ghost" size="sm" className="justify-self-start rounded-sm" disabled={clearing} onClick={clear}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="justify-self-start rounded-sm"
+          disabled={clearing}
+          onClick={clear}
+        >
           Clear alert level
         </Button>
       )}

@@ -7,6 +7,7 @@ type EventDetailOp = paths["/api/v1/events/{eventId}"]["get"];
 type InviteParticipant = paths["/api/v1/events/{eventId}/participants"]["post"];
 type ListParticipations = paths["/api/v1/organizations/{orgId}/participations"]["get"];
 type Accept = paths["/api/v1/organizations/{orgId}/participations/{participationId}/accept"]["post"];
+type Contribute = paths["/api/v1/organizations/{orgId}/participations/{participationId}/contributions"]["post"];
 
 export type EventList = Json<ListEvents["responses"][200]>;
 /** An admin list row: the event and the organization whose lead invitation is waiting, or null. */
@@ -27,6 +28,7 @@ export type InviteOrganizationBody = Json<InviteParticipant["requestBody"]>;
 export type ParticipationList = Json<ListParticipations["responses"][200]>;
 export type OrganizationParticipation = ParticipationList["items"][number];
 export type AcceptInvitationBody = Json<Accept["requestBody"]>;
+export type ContributeStockBody = Json<Contribute["requestBody"]>;
 
 export type ListEventsParams = {
   /** Omitted: every event. */

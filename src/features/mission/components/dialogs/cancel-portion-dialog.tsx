@@ -20,13 +20,25 @@ type CancelPortionDialogProps = {
 };
 
 /** Cancels a portion with a required reason. The stock returns to the event and the item needs it again. */
-export function CancelPortionDialog({ missionId, portion, contributor, onClose }: CancelPortionDialogProps) {
+export function CancelPortionDialog({
+  missionId,
+  portion,
+  contributor,
+  onClose,
+}: CancelPortionDialogProps) {
   const cancel = useCancelMission(missionId ?? "");
-  const form = useForm<CancelValues>({ resolver: zodResolver(cancelSchema), defaultValues: { reason: "" } });
+  const form = useForm<CancelValues>({
+    resolver: zodResolver(cancelSchema),
+    defaultValues: { reason: "" },
+  });
   const { reset, setError } = form;
   // Keep the last wording so the description doesn't empty while the dialog fades out.
   const [copy, setCopy] = useState({ portion, contributor });
-  if (missionId && (copy.portion !== portion || copy.contributor !== contributor)) setCopy({ portion, contributor });
+  if (
+    missionId &&
+    (copy.portion !== portion || copy.contributor !== contributor)
+  )
+    setCopy({ portion, contributor });
 
   useEffect(() => {
     if (missionId) reset({ reason: "" });
@@ -38,8 +50,10 @@ export function CancelPortionDialog({ missionId, portion, contributor, onClose }
       toast.success("Portion cancelled. The stock went back to the event.");
       onClose();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) setError("root", { message: errorMessage(error, "Couldn't cancel.") });
-      else if (applyFieldErrors(error, setError, ["reason"]).length) toast.error(errorMessage(error, "Couldn't cancel. Try again."));
+      if (error instanceof ApiError && error.status === 409)
+        setError("root", { message: errorMessage(error, "Couldn't cancel.") });
+      else if (applyFieldErrors(error, setError, ["reason"]).length)
+        toast.error(errorMessage(error, "Couldn't cancel. Try again."));
     }
   }
 
@@ -55,7 +69,13 @@ export function CancelPortionDialog({ missionId, portion, contributor, onClose }
       rootError={form.formState.errors.root?.message}
       onSubmit={form.handleSubmit(submit)}
     >
-      <TextareaField control={form.control} name="reason" label="Reason" placeholder="Why this portion won't go ahead" hint="Everyone linked to the mission sees it. Up to 1000 characters." />
+      <TextareaField
+        control={form.control}
+        name="reason"
+        label="Reason"
+        placeholder="Why this portion won't go ahead"
+        hint="Everyone linked to the mission sees it. Up to 1000 characters."
+      />
     </FormDialog>
   );
 }

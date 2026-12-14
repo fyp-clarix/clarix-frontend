@@ -4,7 +4,15 @@ import { C } from "../theme";
 import { role } from "../three/helpers";
 import type { Scene, SceneContext } from "./types";
 
-type Token = { lane: number; pos: number; speed: number; amt: number; hash: string; sz: number; ph: number };
+type Token = {
+  lane: number;
+  pos: number;
+  speed: number;
+  amt: number;
+  hash: string;
+  sz: number;
+  ph: number;
+};
 
 const STAGES = [
   { c: C.brass, l: "MYR top-up", s: "off-chain" },
@@ -13,7 +21,11 @@ const STAGES = [
   { c: C.steel, l: "Cash-out", s: "off-chain" },
   { c: C.clay, l: "Payout", s: "off-chain" },
 ];
-const hexRgb = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const hexRgb = (h: string) => [
+  parseInt(h.slice(1, 3), 16),
+  parseInt(h.slice(3, 5), 16),
+  parseInt(h.slice(5, 7), 16),
+];
 const STAGE_RGB = STAGES.map((s) => hexRgb(s.c));
 
 // "See through every transfer": a frosted pane with a lens over a five-stage money pipeline.
@@ -31,7 +43,15 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
   let lanes: number[] = [];
   let nextSpawn = 0;
   let DPR = pixelRatio();
-  const newTok = (): Token => ({ lane: 0, pos: 0, speed: 0.000028 + Math.random() * 0.00004, amt: [50, 75, 100, 120, 250, 300, 500][(Math.random() * 7) | 0], hash: rhex(4) + "…" + rhex(4), sz: 0.75 + Math.random() * 0.6, ph: Math.random() * 6.28 });
+  const newTok = (): Token => ({
+    lane: 0,
+    pos: 0,
+    speed: 0.000028 + Math.random() * 0.00004,
+    amt: [50, 75, 100, 120, 250, 300, 500][(Math.random() * 7) | 0],
+    hash: rhex(4) + "…" + rhex(4),
+    sz: 0.75 + Math.random() * 0.6,
+    ph: Math.random() * 6.28,
+  });
 
   function layout() {
     vert = isMobile();
@@ -39,27 +59,47 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
     cv.width = window.innerWidth * DPR;
     cv.height = window.innerHeight * DPR;
     const n = vert ? 2 : 5;
-    lanes = [...Array(n)].map((_, i) => (vert ? lerp(0.3, 0.7, i / (n - 1)) : lerp(0.5, 0.86, i / (n - 1))));
+    lanes = [...Array(n)].map((_, i) =>
+      vert ? lerp(0.3, 0.7, i / (n - 1)) : lerp(0.5, 0.86, i / (n - 1)),
+    );
     toks = [];
     for (let i = 0; i < (vert ? 3 : 6); i++) {
       const k = newTok();
       k.lane = i % n;
       k.pos = 0.08 + Math.random() * 0.8;
-      if (!toks.some((o) => o.lane === k.lane && Math.abs(o.pos - k.pos) < 0.22)) toks.push(k);
+      if (
+        !toks.some((o) => o.lane === k.lane && Math.abs(o.pos - k.pos) < 0.22)
+      )
+        toks.push(k);
     }
   }
   layout();
-  const label = (k: Token, s: number) => (s === 0 ? `RM ${k.amt}` : s < 3 ? `${k.amt} USDC` : s === 3 ? `RM ${k.amt}` : `RM ${k.amt} paid`);
+  const label = (k: Token, s: number) =>
+    s === 0
+      ? `RM ${k.amt}`
+      : s < 3
+        ? `${k.amt} USDC`
+        : s === 3
+          ? `RM ${k.amt}`
+          : `RM ${k.amt} paid`;
   const tick = frameClock();
 
   function render(p: number, t: number) {
     const dt = tick(t);
     const idle = !pointerActive(1800);
-    const tx = idle ? window.innerWidth * (0.5 + 0.34 * Math.sin(t * 0.00042)) : pointer.x;
-    const ty = idle ? window.innerHeight * (0.66 + 0.18 * Math.sin(t * 0.00057)) : pointer.y;
+    const tx = idle
+      ? window.innerWidth * (0.5 + 0.34 * Math.sin(t * 0.00042))
+      : pointer.x;
+    const ty = idle
+      ? window.innerHeight * (0.66 + 0.18 * Math.sin(t * 0.00057))
+      : pointer.y;
     lx += (tx - lx) * 0.14;
     ly += (ty - ly) * 0.14;
-    const r = lerp(vert ? 120 : 190, Math.hypot(window.innerWidth, window.innerHeight), ss(0.62, 0.95, p));
+    const r = lerp(
+      vert ? 120 : 190,
+      Math.hypot(window.innerWidth, window.innerHeight),
+      ss(0.62, 0.95, p),
+    );
     glass.style.setProperty("--mx", lx + "px");
     glass.style.setProperty("--my", ly + "px");
     glass.style.setProperty("--r", r + "px");
@@ -67,7 +107,8 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
     lens.style.transform = `translate(${lx - r}px,${ly - r}px)`;
     lens.style.opacity = String(1 - ss(0.7, 0.9, p));
 
-    const W = window.innerWidth, H = window.innerHeight;
+    const W = window.innerWidth,
+      H = window.innerHeight;
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     g.clearRect(0, 0, W, H);
     const a0 = vert ? H * 0.3 : W * 0.03;
@@ -114,7 +155,9 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
     g.fillStyle = C.sage;
     g.beginPath();
     if (vert) {
-      const x = W - 14, y0 = a0 + bw + 8, y1 = a0 + bw * 3 - 8;
+      const x = W - 14,
+        y0 = a0 + bw + 8,
+        y1 = a0 + bw * 3 - 8;
       g.moveTo(x - 8, y0);
       g.lineTo(x, y0);
       g.lineTo(x, y1);
@@ -127,7 +170,9 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
       g.fillText("ON-CHAIN · SEPOLIA", 0, -6);
       g.restore();
     } else {
-      const y = H * 0.42, x0 = a0 + bw + 10, x1 = a0 + bw * 3 - 10;
+      const y = H * 0.42,
+        x0 = a0 + bw + 10,
+        x1 = a0 + bw * 3 - 10;
       g.moveTo(x0, y + 8);
       g.lineTo(x0, y);
       g.lineTo(x1, y);
@@ -139,7 +184,9 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
 
     // Cards arrive at random times and speeds; a lane only takes a new card once the last has moved on
     if (t > nextSpawn) {
-      const free = lanes.map((_, i) => i).filter((i) => !toks.some((o) => o.lane === i && o.pos < 0.25));
+      const free = lanes
+        .map((_, i) => i)
+        .filter((i) => !toks.some((o) => o.lane === i && o.pos < 0.25));
       if (free.length && toks.length < (vert ? 6 : 10)) {
         const k = newTok();
         k.lane = free[(Math.random() * free.length) | 0];
@@ -165,12 +212,18 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
       const u = k.pos * 5;
       const s = Math.min(4, Math.floor(u));
       const mix = s < 4 ? ss(0.86, 1, u - s) : 0;
-      const c0 = STAGE_RGB[s], c1 = STAGE_RGB[Math.min(4, s + 1)];
+      const c0 = STAGE_RGB[s],
+        c1 = STAGE_RGB[Math.min(4, s + 1)];
       const col = c0.map((v, i) => Math.round(lerp(v, c1[i], mix))).join(",");
-      const w = (vert ? 96 : 132) * k.sz, h = (vert ? 38 : 46) * k.sz;
+      const w = (vert ? 96 : 132) * k.sz,
+        h = (vert ? 38 : 46) * k.sz;
       const cx = vert ? W * lanes[k.lane] : axis(k.pos);
-      const cy = (vert ? axis(k.pos) : H * lanes[k.lane]) + (vert ? 0 : Math.sin(t * 0.0014 + k.ph) * 4);
-      const x = cx - w / 2, y = cy - h / 2, rr = 6;
+      const cy =
+        (vert ? axis(k.pos) : H * lanes[k.lane]) +
+        (vert ? 0 : Math.sin(t * 0.0014 + k.ph) * 4);
+      const x = cx - w / 2,
+        y = cy - h / 2,
+        rr = 6;
       g.save();
       g.shadowColor = `rgba(${col},.55)`;
       g.shadowBlur = 22;
@@ -190,10 +243,19 @@ export function createGlassScene(stage: HTMLElement, ctx: SceneContext): Scene {
       g.fillText(label(k, s), x + 10, y + h * 0.47);
       g.font = `500 ${Math.round(10 * k.sz)}px ${F.mono}`;
       g.globalAlpha = 0.75 * al;
-      g.fillText(s === 1 || s === 2 ? "0x" + k.hash : "off-chain", x + 10, y + h * 0.8);
+      g.fillText(
+        s === 1 || s === 2 ? "0x" + k.hash : "off-chain",
+        x + 10,
+        y + h * 0.8,
+      );
       g.restore();
     }
   }
 
-  return { render, resize: layout, origin: () => null, dispose: () => g.clearRect(0, 0, cv.width, cv.height) };
+  return {
+    render,
+    resize: layout,
+    origin: () => null,
+    dispose: () => g.clearRect(0, 0, cv.width, cv.height),
+  };
 }

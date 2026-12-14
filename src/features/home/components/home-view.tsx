@@ -24,7 +24,11 @@ const useGreeting = () =>
     noop,
     () => {
       const hour = new Date().getHours();
-      return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+      return hour < 12
+        ? "Good morning"
+        : hour < 18
+          ? "Good afternoon"
+          : "Good evening";
     },
     () => "Welcome back",
   );
@@ -51,18 +55,37 @@ export function HomeView() {
               <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">
                 {greeting}, {account.displayName}
               </h1>
-              <p className="mt-1.5 text-sm text-muted-foreground">Relief needs across Malaysia, updated live.</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Relief needs across Malaysia, updated live.
+              </p>
             </div>
           )}
           {membership && (
-            <Link href={`/organizations/${membership.organizationId}/workspace`} className={cn(buttonVariants({ variant: "outline" }), "h-10 rounded-sm px-3.5")}>
-              <EntityAvatar url={membership.organizationLogoUrl} id={membership.organizationId} name={membership.organizationName} size={22} kind="organization" />
+            <Link
+              href={`/organizations/${membership.organizationId}/workspace`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-10 rounded-sm px-3.5",
+              )}
+            >
+              <EntityAvatar
+                url={membership.organizationLogoUrl}
+                id={membership.organizationId}
+                name={membership.organizationName}
+                size={22}
+                kind="organization"
+              />
               {membership.organizationName} workspace
               <ArrowRightIcon aria-hidden="true" />
             </Link>
           )}
         </div>
-        <HeroSlider data={featured.data} isLoading={featured.isLoading} isError={featured.isError} onRetry={() => featured.refetch()} />
+        <HeroSlider
+          data={featured.data}
+          isLoading={featured.isLoading}
+          isError={featured.isError}
+          onRetry={() => featured.refetch()}
+        />
       </div>
 
       {account && <ActivityStrip account={account} />}

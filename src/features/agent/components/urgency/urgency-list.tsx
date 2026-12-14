@@ -1,5 +1,6 @@
 "use client";
 
+import { SortSelect } from "@/components/forms/sort-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { UrgencyScore } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,11 @@ import { useState } from "react";
 import { UrgencyPopover } from "./urgency-badge";
 
 type Sort = "urgency" | "title";
+
+const SORTS: { value: Sort; label: string }[] = [
+  { value: "urgency", label: "Most urgent" },
+  { value: "title", label: "Title A–Z" },
+];
 
 /**
  * Open requests with their urgency, most urgent first, with a sort toggle. Each badge opens the reasoning (and, for
@@ -35,35 +41,49 @@ export function UrgencyList({
         <Skeleton className="h-12 w-full" />
       </div>
     );
-  if (!items?.length) return <p className="rounded-sm border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">{empty}</p>;
+  if (!items?.length)
+    return (
+      <p className="rounded-sm border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+        {empty}
+      </p>
+    );
 
-  const rows = sort === "urgency" ? items : [...items].sort((a, b) => a.requestTitle.localeCompare(b.requestTitle));
+  const rows =
+    sort === "urgency"
+      ? items
+      : [...items].sort((a, b) => a.requestTitle.localeCompare(b.requestTitle));
 
   return (
     <div className="grid gap-2">
-      <div className="flex items-center justify-end gap-1.5 font-mono text-[11px] text-muted-foreground" role="group" aria-label="Sort requests">
-        Sort by
-        {(["urgency", "title"] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={sort === s}
-            onClick={() => setSort(s)}
-            className={cn("rounded-full border px-2.5 py-0.5 tracking-wide uppercase transition-colors", sort === s ? "border-foreground text-foreground" : "border-border hover:text-foreground")}
-          >
-            {s === "urgency" ? "Urgency" : "Title"}
-          </button>
-        ))}
+      <div className="flex justify-end">
+        <SortSelect
+          options={SORTS}
+          value={sort}
+          onChange={setSort}
+          label="Sort requests"
+        />
       </div>
       <ul className="divide-y divide-border rounded-sm border border-border bg-card">
         {rows.map((u) => (
-          <li key={u.requestId} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+          <li
+            key={u.requestId}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3"
+          >
             <UrgencyPopover entry={u} canOverride={canOverride} />
-            <Link href={hrefFor(u.requestId)} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">
+            <Link
+              href={hrefFor(u.requestId)}
+              className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+            >
               {u.requestTitle}
             </Link>
-            {u.overrideScore !== null && <span className="font-mono text-[10.5px] tracking-wide text-muted-foreground uppercase">Set by a person</span>}
-            <span className="line-clamp-1 w-full text-[12px] text-muted-foreground sm:w-auto sm:max-w-[45%]">{u.explanation}</span>
+            {u.overrideScore !== null && (
+              <span className="font-mono text-[10.5px] tracking-wide text-muted-foreground uppercase">
+                Set by a person
+              </span>
+            )}
+            <span className="line-clamp-1 w-full text-[12px] text-muted-foreground sm:w-auto sm:max-w-[45%]">
+              {u.explanation}
+            </span>
           </li>
         ))}
       </ul>

@@ -24,43 +24,73 @@ export async function createThread(): Promise<CopilotThread> {
 }
 
 /** Oldest first. */
-export async function listMessages(threadId: string): Promise<CopilotMessage[]> {
-  const page = unwrap(await api.GET("/api/v1/copilot/threads/{threadId}/messages", { params: { path: { threadId } } }));
-  return page.items.map((m) => ({ ...m, parts: (m.parts ?? []) as unknown as CopilotMessage["parts"] }));
+export async function listMessages(
+  threadId: string,
+): Promise<CopilotMessage[]> {
+  const page = unwrap(
+    await api.GET("/api/v1/copilot/threads/{threadId}/messages", {
+      params: { path: { threadId } },
+    }),
+  );
+  return page.items.map((m) => ({
+    ...m,
+    parts: (m.parts ?? []) as unknown as CopilotMessage["parts"],
+  }));
 }
 
 export async function getAction(actionId: string): Promise<CopilotAction> {
-  return unwrap(await api.GET("/api/v1/copilot/actions/{actionId}", { params: { path: { actionId } } }));
+  return unwrap(
+    await api.GET("/api/v1/copilot/actions/{actionId}", {
+      params: { path: { actionId } },
+    }),
+  );
 }
 
 /** The backend strips the image's metadata and keeps it private to its owner. */
-export async function uploadAttachment(threadId: string, file: File): Promise<CopilotAttachment> {
+export async function uploadAttachment(
+  threadId: string,
+  file: File,
+): Promise<CopilotAttachment> {
   return unwrap(
-    await api.POST("/api/v1/copilot/threads/{threadId}/attachments", { params: { path: { threadId } }, ...imageBody(file) }),
+    await api.POST("/api/v1/copilot/threads/{threadId}/attachments", {
+      params: { path: { threadId } },
+      ...imageBody(file),
+    }),
   );
 }
 
 /** Owner only, `private, no-store`; works as an <img src> because the session cookie goes with it. */
-export const attachmentUrl = (attachmentId: string) => `/api/v1/copilot/attachments/${attachmentId}`;
+export const attachmentUrl = (attachmentId: string) =>
+  `/api/v1/copilot/attachments/${attachmentId}`;
 
 /**
  * Runs one turn. The answer is a server-sent event stream on a POST, so it is read with fetch and the body
  * reader (EventSource can't POST). Resolves when the stream ends; throws ApiError for a non-2xx answer
  * (409 card already answered or expired, 503 copilot not available).
  */
-export async function streamTurn(threadId: string, body: TurnBody, onEvent: (e: TurnEvent) => void): Promise<void> {
+export async function streamTurn(
+  threadId: string,
+  body: TurnBody,
+  onEvent: (e: TurnEvent) => void,
+): Promise<void> {
   const url = `/api/v1/copilot/threads/${threadId}/turns`;
   const send = (token: string | null) =>
     fetch(url, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...(token ? { "X-CSRF-Token": token } : {}) },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+        ...(token ? { "X-CSRF-Token": token } : {}),
+      },
       body: JSON.stringify(body),
     });
 
   let response = await send(getCsrfToken() ?? (await refreshCsrfToken()));
-  if (response.status === 403 && (await isCsrfFailure(response))) response = await send(await refreshCsrfToken());
-  if (!response.ok || !response.body) throw new ApiError(response.status, await messagesOf(response));
+  if (response.status === 403 && (await isCsrfFailure(response)))
+    response = await send(await refreshCsrfToken());
+  if (!response.ok || !response.body)
+    throw new ApiError(response.status, await messagesOf(response));
 
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
@@ -85,7 +115,8 @@ function parseBlock(block: string): TurnEvent | null {
   const data: string[] = [];
   for (const line of block.split("\n")) {
     if (line.startsWith("event:")) event = line.slice(6).trim();
-    else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+    else if (line.startsWith("data:"))
+      data.push(line.slice(5).replace(/^ /, ""));
   }
   if (!data.length) return null;
   try {
@@ -97,7 +128,10 @@ function parseBlock(block: string): TurnEvent | null {
 
 async function isCsrfFailure(response: Response): Promise<boolean> {
   try {
-    return ((await response.clone().json()) as { message?: unknown }).message === "Invalid CSRF token";
+    return (
+      ((await response.clone().json()) as { message?: unknown }).message ===
+      "Invalid CSRF token"
+    );
   } catch {
     return false;
   }
@@ -106,7 +140,11 @@ async function isCsrfFailure(response: Response): Promise<boolean> {
 async function messagesOf(response: Response): Promise<string[]> {
   try {
     const message = ((await response.json()) as { message?: unknown }).message;
-    return Array.isArray(message) ? message.map(String) : typeof message === "string" ? [message] : [];
+    return Array.isArray(message)
+      ? message.map(String)
+      : typeof message === "string"
+        ? [message]
+        : [];
   } catch {
     return [];
   }

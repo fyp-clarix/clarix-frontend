@@ -1,5 +1,10 @@
 import { keccak_256 } from "@noble/hashes/sha3.js";
-import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from "@noble/hashes/utils.js";
+import {
+  bytesToHex,
+  concatBytes,
+  hexToBytes,
+  utf8ToBytes,
+} from "@noble/hashes/utils.js";
 
 // Checks a public activity-log record in the browser, without trusting Clarix's server for the answer. Mirrors the
 // backend's leaf format v1 (clarix-backend/src/features/audit/anchor/{leaf,merkle}.ts); keep the two in step.
@@ -10,13 +15,19 @@ import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from "@noble/hashes/
 //
 // The root is then read from the ClarixAnchor contract on Sepolia through a public RPC, never from Clarix.
 
-export const SEPOLIA_RPC_URL = process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
+export const SEPOLIA_RPC_URL =
+  process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL ||
+  "https://ethereum-sepolia-rpc.publicnode.com";
 /** The contract this app trusts; a proof naming another one is flagged, not believed. */
-export const ANCHOR_CONTRACT = (process.env.NEXT_PUBLIC_ANCHOR_CONTRACT || "0xCB042b9Ef8C4A9b3DdF49EC6F825462FDD8f6bd0").toLowerCase();
+export const ANCHOR_CONTRACT = (
+  process.env.NEXT_PUBLIC_ANCHOR_CONTRACT ||
+  "0xCB042b9Ef8C4A9b3DdF49EC6F825462FDD8f6bd0"
+).toLowerCase();
 
 type Hex = string;
 const hex = (bytes: Uint8Array): Hex => `0x${bytesToHex(bytes)}`;
-const bytes = (value: Hex) => hexToBytes(value.startsWith("0x") ? value.slice(2) : value);
+const bytes = (value: Hex) =>
+  hexToBytes(value.startsWith("0x") ? value.slice(2) : value);
 export const keccak = (data: Uint8Array): Hex => hex(keccak_256(data));
 
 /** JSON with every object's keys sorted at every depth and no whitespace, exactly as the backend writes it. */
@@ -32,9 +43,11 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export const publicDigestOf = (record: unknown): Hex => keccak(utf8ToBytes(canonicalJson(record)));
+export const publicDigestOf = (record: unknown): Hex =>
+  keccak(utf8ToBytes(canonicalJson(record)));
 
-export const leafHashOf = (publicDigest: Hex, privateDigest: Hex): Hex => keccak(keccak_256(concatBytes(bytes(publicDigest), bytes(privateDigest))));
+export const leafHashOf = (publicDigest: Hex, privateDigest: Hex): Hex =>
+  keccak(keccak_256(concatBytes(bytes(publicDigest), bytes(privateDigest))));
 
 const hashPair = (a: Hex, b: Hex): Hex => {
   const [x, y] = a.toLowerCase() < b.toLowerCase() ? [a, b] : [b, a];
@@ -44,7 +57,8 @@ const hashPair = (a: Hex, b: Hex): Hex => {
 /** Every node from the leaf up: [leaf, after step 1, …, root]. */
 export function climb(leaf: Hex, proof: Hex[]): Hex[] {
   const path = [leaf.toLowerCase()];
-  for (const sibling of proof) path.push(hashPair(path[path.length - 1], sibling));
+  for (const sibling of proof)
+    path.push(hashPair(path[path.length - 1], sibling));
   return path;
 }
 
@@ -55,20 +69,46 @@ export function rootOfCall(batchNumber: number): Hex {
 }
 
 /** The root the contract holds for a batch, read through a public Sepolia node. Throws when the node can't be reached. */
-export async function readRoot(batchNumber: number, { rpcUrl = SEPOLIA_RPC_URL, contract = ANCHOR_CONTRACT, signal }: { rpcUrl?: string; contract?: string; signal?: AbortSignal } = {}): Promise<Hex> {
+export async function readRoot(
+  batchNumber: number,
+  {
+    rpcUrl = SEPOLIA_RPC_URL,
+    contract = ANCHOR_CONTRACT,
+    signal,
+  }: { rpcUrl?: string; contract?: string; signal?: AbortSignal } = {},
+): Promise<Hex> {
   const response = await fetch(rpcUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: contract, data: rootOfCall(batchNumber) }, "latest"] }),
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "eth_call",
+      params: [{ to: contract, data: rootOfCall(batchNumber) }, "latest"],
+    }),
     signal,
   });
   if (!response.ok) throw new Error(`Sepolia node answered ${response.status}`);
-  const body = (await response.json()) as { result?: string; error?: { message?: string } };
-  if (!body.result) throw new Error(body.error?.message ?? "No result from the Sepolia node");
+  const body = (await response.json()) as {
+    result?: string;
+    error?: { message?: string };
+  };
+  if (!body.result)
+    throw new Error(body.error?.message ?? "No result from the Sepolia node");
   return body.result.toLowerCase();
 }
 
-export type CheckInput = { record: unknown; privateDigest: string | null; leafHash: string | null; anchor: { batchNumber: number; root: string; contractAddress: string; proof: string[] } | null };
+export type CheckInput = {
+  record: unknown;
+  privateDigest: string | null;
+  leafHash: string | null;
+  anchor: {
+    batchNumber: number;
+    root: string;
+    contractAddress: string;
+    proof: string[];
+  } | null;
+};
 
 export type LocalCheck = {
   /** The fingerprint rebuilt here from the published fields. */
@@ -84,8 +124,20 @@ export type LocalCheck = {
 };
 
 /** Steps 1 and 2, which need no network: rebuild the fingerprint and climb to the batch root. */
-export function checkLocally({ record, privateDigest, leafHash, anchor }: CheckInput): LocalCheck {
-  if (!privateDigest) return { leaf: null, leafMatches: false, path: [], root: null, contractMatches: true };
+export function checkLocally({
+  record,
+  privateDigest,
+  leafHash,
+  anchor,
+}: CheckInput): LocalCheck {
+  if (!privateDigest)
+    return {
+      leaf: null,
+      leafMatches: false,
+      path: [],
+      root: null,
+      contractMatches: true,
+    };
   const leaf = leafHashOf(publicDigestOf(record), privateDigest);
   const path = anchor ? climb(leaf, anchor.proof) : [leaf];
   return {
@@ -93,6 +145,7 @@ export function checkLocally({ record, privateDigest, leafHash, anchor }: CheckI
     leafMatches: !leafHash || leaf === leafHash.toLowerCase(),
     path,
     root: anchor ? path[path.length - 1] : null,
-    contractMatches: !anchor || anchor.contractAddress.toLowerCase() === ANCHOR_CONTRACT,
+    contractMatches:
+      !anchor || anchor.contractAddress.toLowerCase() === ANCHOR_CONTRACT,
   };
 }

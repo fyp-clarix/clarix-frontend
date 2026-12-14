@@ -19,12 +19,20 @@ type EditQuantityDialogProps = {
 };
 
 /** Changes a row's quantity, the only editable field. */
-export function EditQuantityDialog({ row, onClose, onSubmit, onReload }: EditQuantityDialogProps) {
+export function EditQuantityDialog({
+  row,
+  onClose,
+  onSubmit,
+  onReload,
+}: EditQuantityDialogProps) {
   // Keep the last row so the text doesn't empty while the dialog fades out
   const [shown, setShown] = useState(row);
   if (row && row !== shown) setShown(row);
 
-  const form = useForm<QuantityValues>({ resolver: zodResolver(quantityFormSchema), defaultValues: { availableQuantity: "" } });
+  const form = useForm<QuantityValues>({
+    resolver: zodResolver(quantityFormSchema),
+    defaultValues: { availableQuantity: "" },
+  });
   const { reset } = form;
 
   useEffect(() => {
@@ -42,7 +50,9 @@ export function EditQuantityDialog({ row, onClose, onSubmit, onReload }: EditQua
       } else if (error instanceof ApiError && error.status === 400) {
         form.setError("availableQuantity", { message: error.messages[0] });
       } else {
-        toast.error(errorMessage(error, "Couldn't update the quantity. Try again."));
+        toast.error(
+          errorMessage(error, "Couldn't update the quantity. Try again."),
+        );
       }
     }
   }
@@ -52,18 +62,34 @@ export function EditQuantityDialog({ row, onClose, onSubmit, onReload }: EditQua
       open={row !== null}
       onClose={onClose}
       title="Edit quantity"
-      description={shown && `${shown.name} (${shown.category.name}) in ${shown.unit} at ${shown.location.name}`}
+      description={
+        shown &&
+        `${shown.name} (${shown.category.name}) in ${shown.unit} at ${shown.location.name}`
+      }
       submitLabel="Save quantity"
       pending={form.formState.isSubmitting}
       rootError={form.formState.errors.root?.message}
       rootAction={
-        <Button type="button" variant="outline" size="sm" className="shrink-0 rounded-sm" onClick={onReload}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="shrink-0 rounded-sm"
+          onClick={onReload}
+        >
           Reload
         </Button>
       }
       onSubmit={form.handleSubmit(submit)}
     >
-      <TextField control={form.control} name="availableQuantity" label={shown ? `Quantity (${shown.unit})` : "Quantity"} inputMode="decimal" autoComplete="off" hint="Up to 3 decimal places." />
+      <TextField
+        control={form.control}
+        name="availableQuantity"
+        label={shown ? `Quantity (${shown.unit})` : "Quantity"}
+        inputMode="decimal"
+        autoComplete="off"
+        hint="Up to 3 decimal places."
+      />
     </FormDialog>
   );
 }

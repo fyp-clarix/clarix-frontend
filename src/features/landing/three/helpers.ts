@@ -17,10 +17,17 @@ export function hasWebGL(): boolean {
   }
 }
 
-export function createRenderer(host: HTMLElement, alpha = false): THREE.WebGLRenderer | null {
+export function createRenderer(
+  host: HTMLElement,
+  alpha = false,
+): THREE.WebGLRenderer | null {
   if (!hasWebGL()) return null;
   try {
-    const r = new THREE.WebGLRenderer({ antialias: true, alpha, powerPreference: "high-performance" });
+    const r = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha,
+      powerPreference: "high-performance",
+    });
     r.outputColorSpace = THREE.LinearSRGBColorSpace;
     r.setPixelRatio(pixelRatio());
     r.setSize(window.innerWidth, window.innerHeight);
@@ -42,7 +49,11 @@ export function disposeObject(root: THREE.Object3D) {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     mesh.geometry?.dispose();
-    const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
+    const mats = Array.isArray(mesh.material)
+      ? mesh.material
+      : mesh.material
+        ? [mesh.material]
+        : [];
     for (const m of mats) {
       const map = (m as THREE.MeshBasicMaterial).map;
       if (map && map !== halo) map.dispose();
@@ -52,7 +63,10 @@ export function disposeObject(root: THREE.Object3D) {
 }
 
 /** Finds an element by data-role inside a scene's root. */
-export function role<T extends HTMLElement = HTMLElement>(root: HTMLElement, name: string): T {
+export function role<T extends HTMLElement = HTMLElement>(
+  root: HTMLElement,
+  name: string,
+): T {
   const el = root.querySelector<T>(`[data-role="${name}"]`);
   if (!el) throw new Error(`Missing [data-role="${name}"]`);
   return el;
@@ -64,9 +78,15 @@ export const points = (a: number[]) => {
   return g;
 };
 
-export const project = (cam: THREE.Camera, vec: THREE.Vector3): [number, number] => {
+export const project = (
+  cam: THREE.Camera,
+  vec: THREE.Vector3,
+): [number, number] => {
   const v = vec.clone().project(cam);
-  return [(v.x * 0.5 + 0.5) * window.innerWidth, (-v.y * 0.5 + 0.5) * window.innerHeight];
+  return [
+    (v.x * 0.5 + 0.5) * window.innerWidth,
+    (-v.y * 0.5 + 0.5) * window.innerHeight,
+  ];
 };
 
 let halo: THREE.CanvasTexture | null = null;
@@ -88,7 +108,13 @@ function haloTexture() {
 /** A soft additive glow sprite. */
 export function glow(color: string, scale: number) {
   const sp = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: haloTexture(), color, blending: glowBlending(), transparent: true, depthWrite: false }),
+    new THREE.SpriteMaterial({
+      map: haloTexture(),
+      color,
+      blending: glowBlending(),
+      transparent: true,
+      depthWrite: false,
+    }),
   );
   sp.scale.setScalar(scale);
   return sp;
@@ -108,7 +134,12 @@ export function createLabels(box: HTMLElement) {
   const items: Label[] = [];
   const v = new THREE.Vector3();
   return {
-    add(html: string, pos: THREE.Vector3, kind = "", band?: [number, number]): Label {
+    add(
+      html: string,
+      pos: THREE.Vector3,
+      kind = "",
+      band?: [number, number],
+    ): Label {
       const el = document.createElement("div");
       if (kind) el.dataset.kind = kind;
       const span = document.createElement("span");
@@ -139,5 +170,7 @@ export function createLabels(box: HTMLElement) {
 
 /** Reveals headline lines marked data-at once scroll progress passes that value. */
 export function toggleLater(stage: HTMLElement, p: number) {
-  stage.querySelectorAll<HTMLElement>("[data-at]").forEach((e) => e.toggleAttribute("data-on", p >= Number(e.dataset.at)));
+  stage
+    .querySelectorAll<HTMLElement>("[data-at]")
+    .forEach((e) => e.toggleAttribute("data-on", p >= Number(e.dataset.at)));
 }

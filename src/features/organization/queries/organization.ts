@@ -1,5 +1,10 @@
 import { type DirectoryParams, organizationApi, queryKeys } from "@/lib/api";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 export const PAGE_SIZE = 20;
 
@@ -27,7 +32,8 @@ export function useApply() {
 
   return useMutation({
     mutationFn: organizationApi.apply,
-    onSuccess: (application) => queryClient.setQueryData(queryKeys.organization.mine(), application),
+    onSuccess: (application) =>
+      queryClient.setQueryData(queryKeys.organization.mine(), application),
   });
 }
 
@@ -39,7 +45,13 @@ export function useLogoChange(orgId: string) {
   const queryClient = useQueryClient();
   const onSuccess = () => queryClient.invalidateQueries();
   return {
-    upload: useMutation({ mutationFn: (file: File) => organizationApi.uploadLogo(orgId, file), onSuccess }),
-    remove: useMutation({ mutationFn: () => organizationApi.removeLogo(orgId), onSuccess }),
+    upload: useMutation({
+      mutationFn: (file: File) => organizationApi.uploadLogo(orgId, file),
+      onSuccess,
+    }),
+    remove: useMutation({
+      mutationFn: () => organizationApi.removeLogo(orgId),
+      onSuccess,
+    }),
   };
 }

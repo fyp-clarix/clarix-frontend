@@ -13,7 +13,15 @@ import { ItemProgress } from "./item-progress";
  * stay on the mission page) and, for funds, the donations received. Callers add an action (Edit, Donate) and the item's
  * portions below.
  */
-export function ItemRow({ item, action, children }: { item: PublicRequestItem; action?: ReactNode; children?: ReactNode }) {
+export function ItemRow({
+  item,
+  action,
+  children,
+}: {
+  item: PublicRequestItem;
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <LiveFlashLi
       value={`${item.status}:${item.progress.completedQuantity}:${item.progress.committedQuantity}:${item.progress.pendingQuantity}:${item.proof.completedPortions}`}
@@ -22,20 +30,29 @@ export function ItemRow({ item, action, children }: { item: PublicRequestItem; a
       <div className="flex items-start gap-2.5">
         <CategoryChip code={item.category.code} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground">{item.description}</p>
+          <p className="text-sm font-medium text-foreground">
+            {item.description}
+          </p>
           <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
             {item.category.name} · {ITEM_TYPE_LABEL[item.type]}
-            {item.status !== "OPEN" && ` · ${item.status === "TARGET_MET" ? "Target met" : "Closed"}`}
+            {item.status !== "OPEN" &&
+              ` · ${item.status === "TARGET_MET" ? "Target met" : "Closed"}`}
           </p>
         </div>
         {action}
       </div>
-      <ItemProgress progress={item.progress} target={item.targetQuantity} unit={item.unit} />
+      <ItemProgress
+        progress={item.progress}
+        target={item.targetQuantity}
+        unit={item.unit}
+      />
       {item.proof.completedPortions > 0 && (
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-chart-2">
           <ImageIcon className="size-3.5" aria-hidden="true" />
           Proof attached · {plural(item.proof.photoCount, "photo")}
-          <span className="rounded-full border border-dashed border-border px-2 font-mono text-[10.5px] text-muted-foreground">{item.proof.label}</span>
+          <span className="rounded-full border border-dashed border-border px-2 font-mono text-[10.5px] text-muted-foreground">
+            {item.proof.label}
+          </span>
         </p>
       )}
       {item.type === "FUNDS" && <Receipts receipts={item.receipts} />}

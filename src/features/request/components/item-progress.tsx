@@ -11,10 +11,19 @@ import { Loader2Icon } from "lucide-react";
  * committed: a funds item's donations still waiting for their Sepolia receipt show as "{amount} confirming" with a
  * small spinner, outside the bar (2026-12-03).
  */
-export function ItemProgress({ progress, target, unit: rawUnit }: { progress: Progress; target: string; unit: string }) {
+export function ItemProgress({
+  progress,
+  target,
+  unit: rawUnit,
+}: {
+  progress: Progress;
+  target: string;
+  unit: string;
+}) {
   const unit = displayUnit(rawUnit);
   const { completed, committed } = progressShares(progress, target);
-  const confirming = !!progress.pendingQuantity && Number(progress.pendingQuantity) > 0;
+  const confirming =
+    !!progress.pendingQuantity && Number(progress.pendingQuantity) > 0;
 
   return (
     <div className="grid gap-1.5">
@@ -25,16 +34,24 @@ export function ItemProgress({ progress, target, unit: rawUnit }: { progress: Pr
       />
       <p className="flex flex-wrap justify-between gap-x-3 font-mono text-xs text-muted-foreground tabular-nums">
         <span>
-          {formatQuantity(progress.completedQuantity)} of {formatQuantity(target)} {unit}
-          {progress.committedQuantity !== "0" && ` · ${formatQuantity(progress.committedQuantity)} committed`}
+          {formatQuantity(progress.completedQuantity)} of{" "}
+          {formatQuantity(target)} {unit}
+          {progress.committedQuantity !== "0" &&
+            ` · ${formatQuantity(progress.committedQuantity)} committed`}
           {confirming && (
             <span className="ml-1 inline-flex items-center gap-1 text-primary">
-              · <Loader2Icon className="size-3 motion-safe:animate-spin" aria-hidden="true" />
+              ·{" "}
+              <Loader2Icon
+                className="size-3 motion-safe:animate-spin"
+                aria-hidden="true"
+              />
               {formatQuantity(progress.pendingQuantity)} {unit} confirming
             </span>
           )}
         </span>
-        <span className="text-foreground">{formatQuantity(progress.availableQuantity)} still needed</span>
+        <span className="text-foreground">
+          {formatQuantity(progress.availableQuantity)} still needed
+        </span>
       </p>
     </div>
   );

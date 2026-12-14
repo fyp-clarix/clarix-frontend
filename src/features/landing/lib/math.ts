@@ -9,7 +9,8 @@ export const ss = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const ease = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 export const rhex = (n: number) => {
   let s = "";
@@ -29,8 +30,13 @@ export const mulberry = (seed: number) => () => {
 /** SHA-256 hex in the browser; a simple FNV fallback where crypto.subtle is unavailable (plain http). */
 export async function sha256Hex(s: string): Promise<string> {
   if (crypto.subtle) {
-    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const b = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(s),
+    );
+    return [...new Uint8Array(b)]
+      .map((x) => x.toString(16).padStart(2, "0"))
+      .join("");
   }
   let h = 0x811c9dc5;
   let o = "";
@@ -44,7 +50,8 @@ export async function sha256Hex(s: string): Promise<string> {
   return o;
 }
 
-export const shortHash = (h: string) => "0x" + h.slice(0, 6) + "…" + h.slice(-4);
+export const shortHash = (h: string) =>
+  "0x" + h.slice(0, 6) + "…" + h.slice(-4);
 
 export const isMobile = () => window.innerWidth < 760;
 export const pixelRatio = () => Math.min(1.75, window.devicePixelRatio || 1);

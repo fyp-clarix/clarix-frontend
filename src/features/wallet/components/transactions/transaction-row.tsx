@@ -3,10 +3,21 @@ import { dateTimeFormat } from "@/lib/format";
 import { shortHex, txUrl } from "@/lib/etherscan";
 import { formatAmount, TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
-import { ArrowDownLeftIcon, ArrowDownToLineIcon, ArrowUpRightIcon, ExternalLinkIcon, LandmarkIcon, type LucideIcon } from "lucide-react";
+import {
+  ArrowDownLeftIcon,
+  ArrowDownToLineIcon,
+  ArrowUpRightIcon,
+  ExternalLinkIcon,
+  LandmarkIcon,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { orderStatus, TRANSFER_STATUS } from "../../constants";
-import { titleOf, type Transaction, type TransactionKind } from "../../lib/transactions";
+import {
+  titleOf,
+  type Transaction,
+  type TransactionKind,
+} from "../../lib/transactions";
 
 const LOOK: Record<TransactionKind, { icon: LucideIcon; tone: string }> = {
   add: { icon: ArrowDownToLineIcon, tone: "bg-chart-2/15 text-chart-2" },
@@ -17,7 +28,12 @@ const LOOK: Record<TransactionKind, { icon: LucideIcon; tone: string }> = {
 
 function HashLink({ hash, label }: { hash: string; label?: string }) {
   return (
-    <a href={txUrl(hash)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-xs underline decoration-border underline-offset-4 hover:text-foreground">
+    <a
+      href={txUrl(hash)}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-1 font-mono text-xs underline decoration-border underline-offset-4 hover:text-foreground"
+    >
       {label && <span className="font-sans">{label}</span>}
       {shortHex(hash)}
       <ExternalLinkIcon className="size-3" aria-hidden="true" />
@@ -45,8 +61,12 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
       hash = order.depositTxHash;
       hashLabel = "Sent for payout";
     }
-    const fiat = order.fiatAmount ? `${order.fiatCurrency} ${formatAmount(order.fiatAmount)}` : null;
-    amount = order.tokenAmount ? `${inbound ? "+" : "−"}${formatAmount(order.tokenAmount)} ${TOKEN_SYMBOL}` : (fiat ?? "—");
+    const fiat = order.fiatAmount
+      ? `${order.fiatCurrency} ${formatAmount(order.fiatAmount)}`
+      : null;
+    amount = order.tokenAmount
+      ? `${inbound ? "+" : "−"}${formatAmount(order.tokenAmount)} ${TOKEN_SYMBOL}`
+      : (fiat ?? "—");
     sub = order.tokenAmount ? fiat : null;
   } else {
     const { transfer } = tx;
@@ -58,7 +78,10 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
       detail = (
         <span className="block text-xs text-muted-foreground">
           {transfer.donation.itemDescription} ·{" "}
-          <Link href={`/requests/${transfer.donation.requestId}`} className="underline decoration-border underline-offset-4 hover:text-foreground">
+          <Link
+            href={`/requests/${transfer.donation.requestId}`}
+            className="underline decoration-border underline-offset-4 hover:text-foreground"
+          >
             {transfer.donation.requestTitle}
           </Link>
         </span>
@@ -68,11 +91,19 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
 
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 px-4 py-3">
-      <span className={cn("grid size-9 place-items-center rounded-sm [&_svg]:size-4", tone)} aria-hidden="true">
+      <span
+        className={cn(
+          "grid size-9 place-items-center rounded-sm [&_svg]:size-4",
+          tone,
+        )}
+        aria-hidden="true"
+      >
         <Icon />
       </span>
       <span className="grid min-w-0 gap-0.5">
-        <span className="text-sm font-semibold text-foreground">{titleOf(tx)}</span>
+        <span className="text-sm font-semibold text-foreground">
+          {titleOf(tx)}
+        </span>
         {detail}
         <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
           <StatusLabel status={status} className="text-xs" />
@@ -83,8 +114,19 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         </span>
       </span>
       <span className="grid justify-items-end gap-1 text-right">
-        <span className={cn("font-mono text-sm font-semibold whitespace-nowrap tabular-nums", amount.startsWith("+") ? "text-chart-2" : "text-foreground")}>{amount}</span>
-        {sub && <span className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">{sub}</span>}
+        <span
+          className={cn(
+            "font-mono text-sm font-semibold whitespace-nowrap tabular-nums",
+            amount.startsWith("+") ? "text-chart-2" : "text-foreground",
+          )}
+        >
+          {amount}
+        </span>
+        {sub && (
+          <span className="font-mono text-[11px] whitespace-nowrap text-muted-foreground">
+            {sub}
+          </span>
+        )}
       </span>
     </li>
   );

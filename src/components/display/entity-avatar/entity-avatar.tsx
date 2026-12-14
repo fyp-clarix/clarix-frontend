@@ -26,7 +26,8 @@ type EntityAvatarProps = {
 export function EntityAvatar({ url, id, name, size = 36, kind = "account", className }: EntityAvatarProps) {
   const shape = kind === "account" ? "rounded-full" : "rounded-sm";
   return (
-    <span className={cn("inline-block shrink-0 overflow-hidden bg-muted", shape, className)} style={{ width: size, height: size }}>
+    // The placeholder is an <svg>: buttons and menu items shrink unsized svgs to an icon, so it is pinned to the frame.
+    <span className={cn("inline-block shrink-0 overflow-hidden bg-muted [&>svg]:size-full!", shape, className)} style={{ width: size, height: size }}>
       {url ? (
         // Already resized and cropped by the server, so Next's image optimizer has nothing to do.
         <Image src={url} alt={name} width={size} height={size} unoptimized className="size-full object-cover" />

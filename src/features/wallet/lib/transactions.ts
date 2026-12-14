@@ -8,7 +8,12 @@ export type TransactionKind = "add" | "withdraw" | "sent" | "received";
 
 export type Transaction =
   | { kind: "add" | "withdraw"; id: string; at: string; order: ProviderOrder }
-  | { kind: "sent" | "received"; id: string; at: string; transfer: WalletTransfer };
+  | {
+      kind: "sent" | "received";
+      id: string;
+      at: string;
+      transfer: WalletTransfer;
+    };
 
 export type TransactionFilter = "all" | "add" | "withdraw" | "donations";
 export type TransactionSort = "newest" | "oldest" | "largest";
@@ -16,25 +21,56 @@ export type TransactionSort = "newest" | "oldest" | "largest";
 export function toTransactions(wallet: Wallet): Transaction[] {
   return [
     // The backend lists only completed orders; anything else is left out here too.
-    ...wallet.providerOrders.filter((order) => order.status === "CONFIRMED").map((order): Transaction => ({ kind: order.purpose === "ON_RAMP" ? "add" : "withdraw", id: order.id, at: order.createdAt, order })),
-    ...wallet.transfers.map((transfer): Transaction => ({ kind: transfer.direction === "IN" ? "received" : "sent", id: transfer.id, at: transfer.createdAt, transfer })),
+    ...wallet.providerOrders
+      .filter((order) => order.status === "CONFIRMED")
+      .map((order): Transaction => ({
+        kind: order.purpose === "ON_RAMP" ? "add" : "withdraw",
+        id: order.id,
+        at: order.createdAt,
+        order,
+      })),
+    ...wallet.transfers.map((transfer): Transaction => ({
+      kind: transfer.direction === "IN" ? "received" : "sent",
+      id: transfer.id,
+      at: transfer.createdAt,
+      transfer,
+    })),
   ];
 }
 
 /** The tokens the row moves (null only if an order has no amount). */
-export const tokenAmountOf = (tx: Transaction): string | null => ("order" in tx ? tx.order.tokenAmount : tx.transfer.tokenAmount);
+export const tokenAmountOf = (tx: Transaction): string | null =>
+  "order" in tx ? tx.order.tokenAmount : tx.transfer.tokenAmount;
 
-const LABEL: Record<TransactionKind, string> = { add: "Add funds", withdraw: "Withdraw", sent: "Donation sent", received: "Donation received" };
+const LABEL: Record<TransactionKind, string> = {
+  add: "Add funds",
+  withdraw: "Withdraw",
+  sent: "Donation sent",
+  received: "Donation received",
+};
 export const titleOf = (tx: Transaction) => LABEL[tx.kind];
 
 function matches(tx: Transaction, query: string) {
   if (!query) return true;
   const donation = "transfer" in tx ? tx.transfer.donation : null;
-  const text = [titleOf(tx), tokenAmountOf(tx) ?? "", donation?.itemDescription ?? "", donation?.requestTitle ?? "", "order" in tx ? (tx.order.fiatAmount ?? "") : ""];
+  const text = [
+    titleOf(tx),
+    tokenAmountOf(tx) ?? "",
+    donation?.itemDescription ?? "",
+    donation?.requestTitle ?? "",
+    "order" in tx ? (tx.order.fiatAmount ?? "") : "",
+  ];
   return text.join(" ").toLowerCase().includes(query);
 }
 
-export function selectTransactions(all: Transaction[], { query, filter, sort }: { query: string; filter: TransactionFilter; sort: TransactionSort }) {
+export function selectTransactions(
+  all: Transaction[],
+  {
+    query,
+    filter,
+    sort,
+  }: { query: string; filter: TransactionFilter; sort: TransactionSort },
+) {
   const q = query.trim().toLowerCase();
   const zero = BigInt(0);
   const size = (tx: Transaction) => {
@@ -42,14 +78,21 @@ export function selectTransactions(all: Transaction[], { query, filter, sort }: 
     return amount ? toTokenUnits(amount) : zero;
   };
   return all
-    .filter((tx) => filter === "all" || (filter === "donations" ? tx.kind === "sent" || tx.kind === "received" : tx.kind === filter))
+    .filter(
+      (tx) =>
+        filter === "all" ||
+        (filter === "donations"
+          ? tx.kind === "sent" || tx.kind === "received"
+          : tx.kind === filter),
+    )
     .filter((tx) => matches(tx, q))
     .sort((a, b) => {
       if (sort === "largest") {
         const diff = size(b) - size(a);
         return diff > zero ? 1 : diff < zero ? -1 : 0;
       }
-      return sort === "oldest" ? a.at.localeCompare(b.at) : b.at.localeCompare(a.at);
+      return sort === "oldest"
+        ? a.at.localeCompare(b.at)
+        : b.at.localeCompare(a.at);
     });
 }
-

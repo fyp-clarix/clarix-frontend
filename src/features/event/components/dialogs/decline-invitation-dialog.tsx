@@ -23,16 +23,26 @@ type DeclineInvitationDialogProps = {
 };
 
 /** Confirms declining. The invitation stays as history; the organization can be invited again. */
-export function DeclineInvitationDialog({ invitation, pending, onClose, onConfirm }: DeclineInvitationDialogProps) {
+export function DeclineInvitationDialog({
+  invitation,
+  pending,
+  onClose,
+  onConfirm,
+}: DeclineInvitationDialogProps) {
   // Keep the last invitation so the title doesn't empty while the dialog fades out
   const [shown, setShown] = useState(invitation);
   if (invitation && invitation !== shown) setShown(invitation);
 
   return (
-    <AlertDialog open={invitation !== null} onOpenChange={(open) => !open && !pending && onClose()}>
+    <AlertDialog
+      open={invitation !== null}
+      onOpenChange={(open) => !open && !pending && onClose()}
+    >
       <AlertDialogContent className="rounded-sm sm:max-w-md">
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">Decline {shown?.event.title}?</AlertDialogTitle>
+          <AlertDialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">
+            Decline {shown?.event.title}?
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {shown?.role === "LEAD"
               ? "The event stays waiting for a lead, and the system administrator can invite another organization."
@@ -43,8 +53,18 @@ export function DeclineInvitationDialog({ invitation, pending, onClose, onConfir
           <AlertDialogCancel className="rounded-sm" disabled={pending}>
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" className="rounded-sm" disabled={pending} onClick={() => invitation && onConfirm(invitation)}>
-            {pending && <Loader2Icon className="motion-safe:animate-spin" aria-hidden="true" />}
+          <AlertDialogAction
+            variant="destructive"
+            className="rounded-sm"
+            disabled={pending}
+            onClick={() => invitation && onConfirm(invitation)}
+          >
+            {pending && (
+              <Loader2Icon
+                className="motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+            )}
             Decline
           </AlertDialogAction>
         </AlertDialogFooter>

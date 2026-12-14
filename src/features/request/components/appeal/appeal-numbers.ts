@@ -5,7 +5,10 @@ import { toMilli } from "@/lib/quantity";
 export function appealShare(appeal: Pick<PublicAppeal, "funding">): number {
   const target = toMilli(appeal.funding.target);
   if (target === BigInt(0)) return 0;
-  return Math.min(100, Number((toMilli(appeal.funding.raised) * BigInt(100)) / target));
+  return Math.min(
+    100,
+    Number((toMilli(appeal.funding.raised) * BigInt(100)) / target),
+  );
 }
 
 /** "Today", "1 day", "5 days": how long an appeal has been open. */

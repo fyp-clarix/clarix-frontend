@@ -18,11 +18,19 @@ export function AccountStats({ status, onSelect }: AccountStatsProps) {
   const tiles = [
     { label: "All accounts", value: counts.data?.total, status: undefined },
     { label: "Active", value: counts.data?.active, status: "ACTIVE" as const },
-    { label: "Suspended", value: counts.data?.suspended, status: "SUSPENDED" as const },
+    {
+      label: "Suspended",
+      value: counts.data?.suspended,
+      status: "SUSPENDED" as const,
+    },
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-3" role="group" aria-label="Filter by status">
+    <div
+      className="grid grid-cols-3 gap-3"
+      role="group"
+      aria-label="Filter by status"
+    >
       {tiles.map((t) => {
         const selected = status === t.status;
         return (
@@ -41,7 +49,9 @@ export function AccountStats({ status, onSelect }: AccountStatsProps) {
             </span>
             {t.value === undefined ? (
               counts.isError ? (
-                <span className="font-heading text-3xl leading-none font-extrabold text-muted-foreground sm:text-4xl">—</span>
+                <span className="font-heading text-3xl leading-none font-extrabold text-muted-foreground sm:text-4xl">
+                  —
+                </span>
               ) : (
                 <Skeleton className="h-8 w-14 sm:h-9" />
               )

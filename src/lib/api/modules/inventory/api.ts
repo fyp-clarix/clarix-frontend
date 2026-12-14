@@ -1,7 +1,8 @@
 import { api } from "../../client";
 import { imageBody, type UploadedImage } from "../../upload";
 import { unwrap } from "../../errors";
-import type { CreateInventoryBody, InventoryItem, InventoryList, ListInventoryParams, UpdateInventoryBody } from "./types";
+import type { AddSiteBody, CreateInventoryBody, InventoryItem, InventoryList, ListInventoryParams, UpdateInventoryBody } from "./types";
+import type { Location, LocationList } from "../lookup/types";
 
 // InventoryController (/organizations/{orgId}/inventory). Any active member reads; ORG_ADMIN,
 // LEAD_COORDINATOR and COORDINATOR write. A non-member or STAFF writing gets ApiError 403.
@@ -35,4 +36,15 @@ export async function uploadImage(orgId: string, inventoryId: string, file: File
 
 export async function removeImage(orgId: string, inventoryId: string): Promise<void> {
   unwrap(await api.DELETE("/api/v1/organizations/{orgId}/inventory/{inventoryId}/image", { params: { path: { orgId, inventoryId } } }));
+}
+
+// The organization's own sites (2026-12-14), declared when it applied or added later: where its stock is held. Any
+// active member reads.
+export async function listSites(orgId: string): Promise<LocationList> {
+  return unwrap(await api.GET("/api/v1/organizations/{orgId}/sites", { params: { path: { orgId } } }));
+}
+
+// Adds a site (2026-12-14); ORG_ADMIN, LEAD_COORDINATOR and COORDINATOR. 400 for a point outside Malaysia, 409 at ten sites.
+export async function addSite(orgId: string, body: AddSiteBody): Promise<Location> {
+  return unwrap(await api.POST("/api/v1/organizations/{orgId}/sites", { params: { path: { orgId } }, body }));
 }

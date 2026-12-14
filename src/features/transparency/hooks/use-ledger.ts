@@ -1,6 +1,11 @@
 import type { PublicLedger } from "@/lib/api";
 import { useState } from "react";
-import { mergeLedger, summarize, type LedgerEntry, type LedgerSummary } from "../lib/ledger";
+import {
+  mergeLedger,
+  summarize,
+  type LedgerEntry,
+  type LedgerSummary,
+} from "../lib/ledger";
 import { useAidMovements, useMoneyTrail } from "../queries";
 
 export type Ledger = {
@@ -19,13 +24,20 @@ export function useLedger(): Ledger {
   const { assignments, missions, donations } = useAidMovements();
   // The seven days end today; a page left open overnight keeps its first day until it reloads.
   const [now] = useState(Date.now);
-  const entries = mergeLedger(trail.data?.items ?? [], [...(assignments.data?.items ?? []), ...(missions.data?.items ?? []), ...(donations.data?.items ?? [])]);
+  const entries = mergeLedger(trail.data?.items ?? [], [
+    ...(assignments.data?.items ?? []),
+    ...(missions.data?.items ?? []),
+    ...(donations.data?.items ?? []),
+  ]);
   return {
     entries,
     summary: summarize(entries, now),
     counts: assignments.data?.counts ?? [],
     isLoading: trail.isLoading || assignments.isLoading || missions.isLoading,
     isError: trail.isError || assignments.isError || missions.isError,
-    retry: () => [trail, assignments, missions].forEach((q) => q.isError && void q.refetch()),
+    retry: () =>
+      [trail, assignments, missions].forEach(
+        (q) => q.isError && void q.refetch(),
+      ),
   };
 }

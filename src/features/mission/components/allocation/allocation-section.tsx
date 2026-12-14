@@ -1,142 +1,336 @@
 "use client";
 
-import { Pager } from "@/components/table/pager";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { EventAssignmentStatus, MissionStatus } from "@/lib/api";
-import { useState } from "react";
-import { ASSIGNMENT_STATUS, ASSIGNMENT_TABS, MISSION_FILTERS } from "../../constants";
-import { isAllocatable } from "../../lib/allocation";
-import { useEventAssignments, useEventMissions, useEventNeeds, useEventStock } from "../../queries/allocation";
+import { WaitingForYou } from "./waiting-for-you";
+import { usePageContext } from "@/hooks/use-page-context";
+import { CategoryChip } from "@/components/display/category-chip";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import type { EventAssignment } from "@/lib/api";
+import { TableIcon, WorkflowIcon } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  boardLanes,
+  buildBoard,
+  laneKey as laneOf,
+  sortItems,
+  SORTS,
+  type BoardSort,
+  type BoardStatus,
+} from "../../lib/allocation-board";
+import { orgColors, takingPart } from "../../lib/org-colors";
+import {
+  useEventAssignments,
+  useEventMissions,
+  useEventNeeds,
+  useEventStock,
+} from "../../queries/allocation";
 import { FilterChips } from "../filter-chips";
-import { ListState, RowList } from "../list-state";
-import { MissionRow } from "../missions/mission-row";
-import { OpenItems } from "./open-items";
-import { ProposalsList } from "./proposals-list";
+import { ListState } from "../list-state";
+import { AllocationMatrix } from "./allocation-matrix";
+import { AllocationSankey } from "./allocation-sankey";
 
-type Tab = "open" | "proposals" | "missions";
-type MissionFilter = (typeof MISSION_FILTERS)[number]["value"];
+type View = "matrix" | "sankey";
 
-// One page of 100 covers a simulation event's proposals and missions; they are shown 5 at a time.
+// One page of 100 covers a simulation event's proposals.
 const ALL = { pageSize: 100 } as const;
-const PAGE = 5;
 
-/** Your own organization's allocations first, then the rest in their order. */
-const ownFirst = <T,>(rows: T[], isOwn: (row: T) => boolean) => [...rows.filter(isOwn), ...rows.filter((r) => !isOwn(r))];
-// A page past the end (rows went away) shows the last one instead of nothing.
-const clamp = (rows: unknown[], page: number) => Math.min(page, Math.max(1, Math.ceil(rows.length / PAGE)));
-const pageOf = <T,>(rows: T[], page: number) => {
-  const p = clamp(rows, page);
-  return rows.slice((p - 1) * PAGE, p * PAGE);
+const STATUSES = [
+  { value: "all", label: "All activity" },
+  { value: "draft", label: "Drafts only" },
+  { value: "approved", label: "Approved" },
+] as const satisfies readonly { value: BoardStatus; label: string }[];
+
+const VIEWS = [
+  { value: "matrix", label: "Matrix", icon: TableIcon },
+  { value: "sankey", label: "Flow", icon: WorkflowIcon },
+] as const;
+
+const eyebrow =
+  "font-mono text-[10.5px] font-semibold tracking-[0.12em] text-muted-foreground uppercase";
+
+type AllocationSectionProps = {
+  orgId: string;
+  eventId: string;
+  canAllocate: boolean;
+  /** A participant commits its own stock in its own column (2026-12-14). */
+  canCommitOwn: boolean;
+  /** The viewer may accept or reject allocations of its own organization's stock. */
+  canDecide: boolean;
+  /** An ask a notification linked to: its cell opens in the matrix. */
+  focusProposal?: string | null;
 };
 
 /**
- * Workspace → Events → one event, for the lead organization: match declared stock to what requests still need.
- * Allocating and withdrawing are for its lead coordinators (`canAllocate`); every member can read.
+ * Workspace → Events → one event, for the lead organization: who gives what to which request, one category and unit at
+ * a time. The flow shows proportions; the matrix is where lead coordinators (`canAllocate`) propose and withdraw.
+ * Another organization accepts before its stock becomes a mission; the lead's own is committed at once.
  */
-export function AllocationSection({ orgId, eventId, canAllocate, canDecide = false }: { orgId: string; eventId: string; canAllocate: boolean; canDecide?: boolean }) {
-  const [tab, setTab] = useState<Tab>("open");
-  const [proposalStatus, setProposalStatus] = useState<EventAssignmentStatus>("PROPOSED");
-  const [missionFilter, setMissionFilter] = useState<MissionFilter>("open");
-  const [proposalPage, setProposalPage] = useState(1);
-  const [missionPage, setMissionPage] = useState(1);
-
+export function AllocationSection({
+  orgId,
+  eventId,
+  canAllocate,
+  canCommitOwn,
+  canDecide,
+  focusProposal,
+}: AllocationSectionProps) {
   const needs = useEventNeeds(eventId);
-  const stock = useEventStock(eventId);
-  const waiting = useEventAssignments(orgId, eventId, { status: "PROPOSED", ...ALL });
-  const proposals = useEventAssignments(orgId, eventId, { status: proposalStatus, ...ALL });
-  const missions = useEventMissions(orgId, eventId, { status: missionFilter === "open" ? undefined : (missionFilter as MissionStatus), ...ALL });
+  const event = useEventStock(eventId);
+  const drafts = useEventAssignments(orgId, eventId, {
+    status: "PROPOSED",
+    ...ALL,
+  });
+  const approved = useEventAssignments(orgId, eventId, {
+    status: "OWNER_ACCEPTED",
+    ...ALL,
+  });
 
-  const openCount = needs.data?.requests.flatMap((r) => r.items).filter(isAllocatable).length;
-  const proposalRows = ownFirst(proposals.data?.items ?? [], (p) => p.stock.owner.id === orgId);
-  const missionRows = ownFirst(missions.data?.items ?? [], (m) => m.contributor.id === orgId);
+  // Open, delivered and cancelled missions, so each allocation shows whether it is on the way, done or void.
+  const openMissions = useEventMissions(orgId, eventId, ALL);
+  const doneMissions = useEventMissions(orgId, eventId, {
+    status: "COMPLETED",
+    ...ALL,
+  });
+  const cancelledMissions = useEventMissions(orgId, eventId, {
+    status: "CANCELLED",
+    ...ALL,
+  });
+  const missionStatus = useMemo(
+    () =>
+      new Map(
+        [
+          ...(openMissions.data?.items ?? []),
+          ...(doneMissions.data?.items ?? []),
+          ...(cancelledMissions.data?.items ?? []),
+        ].map((m) => [m.id, m.status]),
+      ),
+    [openMissions.data, doneMissions.data, cancelledMissions.data],
+  );
+
+  const [laneKey, setLaneKey] = useState<string | null>(null);
+  const [status, setStatus] = useState<BoardStatus>("all");
+  const [sort, setSort] = useState<BoardSort>("short");
+  const [view, setView] = useState<View>("matrix");
+
+  const organizations = useMemo(
+    () => (event.data ? takingPart(event.data) : []),
+    [event.data],
+  );
+  const colorOf = useMemo(() => orgColors(organizations), [organizations]);
+  const lanes = useMemo(
+    () => (needs.data && event.data ? boardLanes(needs.data, event.data) : []),
+    [needs.data, event.data],
+  );
+  const lane = lanes.find((l) => l.key === laneKey) ?? lanes[0];
+
+  // The ask whose cell is open: from a notification's link, or a chip in "asks for your stock".
+  const [focus, setFocus] = useState<string | null>(focusProposal ?? null);
+  const [linked, setLinked] = useState(focusProposal ?? null);
+  if ((focusProposal ?? null) !== linked) {
+    setLinked(focusProposal ?? null);
+    setFocus(focusProposal ?? null);
+  }
+  const openAsk = (p: EventAssignment) => {
+    setLaneKey(laneOf(p.item.category.code, p.item.unit));
+    setView("matrix");
+    setFocus(p.id);
+  };
+  // A linked ask may sit in another category: show its lane once its proposal has loaded.
+  const [laned, setLaned] = useState<string | null>(null);
+  const target = focus
+    ? drafts.data?.items.find((p) => p.id === focus)
+    : undefined;
+  if (target && laned !== target.id) {
+    setLaned(target.id);
+    openAsk(target);
+  }
+  usePageContext(
+    lane
+      ? { view: `${lane.name} (${lane.unit}), ${view} view`, level: 2 }
+      : null,
+  );
+  const board = useMemo(() => {
+    if (!lane || !needs.data || !event.data) return null;
+    // Waiting and accepted come from two queries that refresh one after the other: just after an ask is accepted,
+    // both can hold it. Keep one per id, the accepted copy (listed second) winning.
+    const proposals = [
+      ...new Map(
+        [...(drafts.data?.items ?? []), ...(approved.data?.items ?? [])].map(
+          (p) => [p.id, p],
+        ),
+      ).values(),
+    ];
+    const built = buildBoard({
+      lane,
+      needs: needs.data,
+      event: event.data,
+      organizations,
+      colorOf,
+      proposals,
+    });
+    return { ...built, items: sortItems(built, sort) };
+  }, [
+    lane,
+    needs.data,
+    event.data,
+    organizations,
+    colorOf,
+    drafts.data,
+    approved.data,
+    sort,
+  ]);
+
+  const loading =
+    needs.isLoading ||
+    event.isLoading ||
+    drafts.isLoading ||
+    approved.isLoading;
+  const failed =
+    needs.isError || event.isError || drafts.isError || approved.isError;
 
   return (
-    <section aria-labelledby="allocation-heading" className="grid gap-4">
-      <div>
-        <h2 id="allocation-heading" className="font-heading text-2xl leading-none font-extrabold text-foreground uppercase">
-          Allocation
-        </h2>
-        <p className="mt-1.5 max-w-prose text-sm text-muted-foreground">Match declared stock to what requests still need. The stock&apos;s owner accepts before it becomes a mission.</p>
-      </div>
+    <section aria-label="Allocation" className="grid gap-5">
+      <WaitingForYou
+        orgId={orgId}
+        eventId={eventId}
+        focusId={focus}
+        onOpen={openAsk}
+      />
+      <ListState
+        isLoading={loading}
+        isError={failed}
+        isEmpty={!lanes.length}
+        what="this event's allocations"
+        empty="No request or declared stock to allocate yet."
+        onRetry={() =>
+          Promise.all([
+            needs.refetch(),
+            event.refetch(),
+            drafts.refetch(),
+            approved.refetch(),
+          ])
+        }
+      >
+        {board && lane && (
+          <div className="grid gap-4">
+            {/* Filters, shared by both views. */}
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+                <label className="grid gap-1">
+                  <span className={eyebrow}>Category</span>
+                  <Select
+                    items={lanes.map((l) => ({
+                      value: l.key,
+                      label: `${l.name} · ${l.unit}`,
+                    }))}
+                    value={lane.key}
+                    onValueChange={(v) => v && setLaneKey(v)}
+                  >
+                    <SelectTrigger
+                      size="sm"
+                      aria-label="Category"
+                      className="min-w-56 rounded-sm"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent
+                      alignItemWithTrigger={false}
+                      className="w-auto min-w-(--anchor-width)"
+                    >
+                      {lanes.map((l) => (
+                        <SelectItem key={l.key} value={l.key}>
+                          <span className="flex w-full items-center gap-2.5">
+                            <CategoryChip code={l.code} size="sm" />
+                            <span>
+                              {l.name}{" "}
+                              <span className="text-muted-foreground">
+                                · {l.unit}
+                              </span>
+                            </span>
+                            {l.openItems > 0 && (
+                              <span className="ml-auto pl-6 font-mono text-[11px] text-muted-foreground tabular-nums">
+                                {l.openItems} open
+                              </span>
+                            )}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </label>
+                <label className="grid gap-1">
+                  <span className={eyebrow}>Sort</span>
+                  <Select
+                    items={SORTS}
+                    value={sort}
+                    onValueChange={(v) => v && setSort(v as BoardSort)}
+                  >
+                    <SelectTrigger
+                      size="sm"
+                      aria-label="Sort requests"
+                      className="min-w-44 rounded-sm"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent alignItemWithTrigger={false}>
+                      {SORTS.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </label>
+              </div>
+              <div
+                role="group"
+                aria-label="View"
+                className="inline-flex rounded-sm border border-border bg-card p-0.5"
+              >
+                {VIEWS.map(({ value, label, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={view === value}
+                    onClick={() => setView(value)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                      view === value
+                        ? "bg-foreground text-background"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden="true" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
-        <TabsList variant="line">
-          <TabsTrigger value="open">Open items{openCount !== undefined && <span className="ml-1.5 font-mono text-xs text-muted-foreground">{openCount}</span>}</TabsTrigger>
-          <TabsTrigger value="proposals">
-            Proposals{waiting.data && <span className="ml-1.5 font-mono text-xs text-muted-foreground">{waiting.data.total}</span>}
-          </TabsTrigger>
-          <TabsTrigger value="missions">Missions</TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      {tab === "open" && (
-        <ListState
-          isLoading={needs.isLoading || stock.isLoading}
-          isError={needs.isError || stock.isError}
-          isEmpty={false}
-          what="this event's needs"
-          empty={null}
-          onRetry={() => Promise.all([needs.refetch(), stock.refetch()])}
-        >
-          {needs.data && stock.data && (
-            <OpenItems orgId={orgId} eventId={eventId} needs={needs.data} event={stock.data} proposals={waiting.data?.items ?? []} canAllocate={canAllocate} />
-          )}
-        </ListState>
-      )}
-
-      {tab === "proposals" && (
-        <div className="grid gap-3">
-          <FilterChips
-            label="Proposal status"
-            options={ASSIGNMENT_TABS.map((value) => ({ value, label: ASSIGNMENT_STATUS[value].label }))}
-            value={proposalStatus}
-            onChange={(status) => {
-              setProposalStatus(status);
-              setProposalPage(1);
-            }}
-          />
-          <ListState
-            isLoading={proposals.isLoading}
-            isError={proposals.isError}
-            isEmpty={!proposals.data?.items.length}
-            what="proposals"
-            empty={`No ${ASSIGNMENT_STATUS[proposalStatus].label.toLowerCase()} proposals.`}
-            onRetry={() => proposals.refetch()}
-          >
-            <ProposalsList orgId={orgId} eventId={eventId} proposals={pageOf(proposalRows, proposalPage)} busy={proposals.isPlaceholderData} canWithdraw={canAllocate} canDecide={canDecide} />
-            <Pager page={clamp(proposalRows, proposalPage)} pageSize={PAGE} total={proposalRows.length} onPage={setProposalPage} />
-          </ListState>
-        </div>
-      )}
-
-      {tab === "missions" && (
-        <div className="grid gap-3">
-          <FilterChips
-            label="Mission status"
-            options={MISSION_FILTERS}
-            value={missionFilter}
-            onChange={(filter) => {
-              setMissionFilter(filter);
-              setMissionPage(1);
-            }}
-          />
-          <ListState
-            isLoading={missions.isLoading}
-            isError={missions.isError}
-            isEmpty={!missions.data?.items.length}
-            what="missions"
-            empty="No missions here yet. A mission starts when a stock owner accepts an allocation."
-            onRetry={() => missions.refetch()}
-          >
-            <RowList busy={missions.isPlaceholderData}>
-              {pageOf(missionRows, missionPage).map((mission) => (
-                <MissionRow key={mission.id} mission={mission} ownOrgId={orgId} />
-              ))}
-            </RowList>
-            <Pager page={clamp(missionRows, missionPage)} pageSize={PAGE} total={missionRows.length} onPage={setMissionPage} />
-          </ListState>
-        </div>
-      )}
+            {view === "sankey" ? (
+              <AllocationSankey board={board} status={status} />
+            ) : (
+              <AllocationMatrix
+                board={board}
+                status={status}
+                orgId={orgId}
+                eventId={eventId}
+                canAllocate={canAllocate}
+                canCommitOwn={canCommitOwn}
+                canDecide={canDecide}
+                missionStatus={missionStatus}
+                focusProposal={focus}
+                onFocusDone={() => setFocus(null)}
+              />
+            )}
+          </div>
+        )}
+      </ListState>
     </section>
   );
 }

@@ -3,9 +3,20 @@
 import { CategoryChip } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { FormDialog } from "@/components/forms/form-dialog";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { ApiError, applyFieldErrors, errorMessage, type ProposeAssignmentBody, type PublicRequestItem } from "@/lib/api";
+import {
+  ApiError,
+  applyFieldErrors,
+  errorMessage,
+  type ProposeAssignmentBody,
+  type PublicRequestItem,
+} from "@/lib/api";
 import { formatQuantity } from "@/lib/quantity";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,13 +25,23 @@ import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { allocateSchema, type AllocateValues } from "../../form-schemas";
-import { exceeds, matchingStock, maxQuantity, type OwnedStock } from "../../lib/allocation";
+import {
+  exceeds,
+  matchingStock,
+  maxQuantity,
+  type OwnedStock,
+} from "../../lib/allocation";
 import { isHeadCount, quantityLabel, unitLabel } from "../../lib/units";
 
-const labelClass = "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
+const labelClass =
+  "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 const EMPTY: AllocateValues = { stockContributionId: "", quantity: "" };
 
-export type AllocationTarget = { item: PublicRequestItem; requestTitle: string; place: string };
+export type AllocationTarget = {
+  item: PublicRequestItem;
+  requestTitle: string;
+  place: string;
+};
 
 type AllocateDialogProps = {
   target: AllocationTarget | null;
@@ -36,8 +57,17 @@ type AllocateDialogProps = {
  * Allocate stock (goods) or Allocate service (service): pick an organization's declared event stock and a quantity
  * up to the smaller of what the item still needs and what the stock has left. The owner accepts before it becomes a mission.
  */
-export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: AllocateDialogProps) {
-  const form = useForm<AllocateValues>({ resolver: zodResolver(allocateSchema), defaultValues: EMPTY });
+export function AllocateDialog({
+  target,
+  stock,
+  orgId,
+  onClose,
+  onSubmit,
+}: AllocateDialogProps) {
+  const form = useForm<AllocateValues>({
+    resolver: zodResolver(allocateSchema),
+    defaultValues: EMPTY,
+  });
   const { control, reset, setValue, setError } = form;
   const chosenId = useWatch({ control, name: "stockContributionId" });
 
@@ -59,22 +89,37 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
   const action = service ? "Allocate service" : "Allocate stock";
   const chosen = fits.find((s) => s.contribution.id === chosenId);
   const available = item.progress.availableQuantity;
-  const max = chosen ? maxQuantity(available, chosen.contribution.remainingQuantity) : null;
+  const max = chosen
+    ? maxQuantity(available, chosen.contribution.remainingQuantity)
+    : null;
   const units = (q: string) => unitLabel(item.unit, q);
 
   async function submit(values: AllocateValues) {
     if (max && exceeds(values.quantity, max)) {
-      setError("quantity", { message: `At most ${formatQuantity(max)} ${units(max)}.` });
+      setError("quantity", {
+        message: `At most ${formatQuantity(max)} ${units(max)}.`,
+      });
       return;
     }
     try {
-      await onSubmit({ stockContributionId: values.stockContributionId, itemId: item.id, quantity: values.quantity.trim() });
+      await onSubmit({
+        stockContributionId: values.stockContributionId,
+        itemId: item.id,
+        quantity: values.quantity.trim(),
+      });
       onClose();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) setError("root", { message: errorMessage(error, "Couldn't allocate.") });
+      if (error instanceof ApiError && error.status === 409)
+        setError("root", {
+          message: errorMessage(error, "Couldn't allocate."),
+        });
       else {
-        const rest = applyFieldErrors(error, setError, ["quantity", "stockContributionId"]);
-        if (rest.length) toast.error(errorMessage(error, "Couldn't allocate. Try again."));
+        const rest = applyFieldErrors(error, setError, [
+          "quantity",
+          "stockContributionId",
+        ]);
+        if (rest.length)
+          toast.error(errorMessage(error, "Couldn't allocate. Try again."));
       }
     }
   }
@@ -84,8 +129,6 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
     <FormDialog
       open={target !== null}
       onClose={onClose}
-      // Above the event page's request window (z-70), where it can also open.
-      layerClassName="z-80"
       title={action}
       description={`Pick contributed ${service ? "help" : "stock"} that matches this item. Its owner accepts before it becomes a mission.`}
       submitLabel={action}
@@ -99,7 +142,10 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
           <p className="font-medium text-foreground">{item.description}</p>
           <p className="text-xs text-muted-foreground">
             {shown.requestTitle} · {shown.place} ·{" "}
-            <span className="font-mono text-foreground tabular-nums">{formatQuantity(available)}</span> {units(available)} still needed
+            <span className="font-mono text-foreground tabular-nums">
+              {formatQuantity(available)}
+            </span>{" "}
+            {units(available)} still needed
           </p>
         </div>
       </div>
@@ -112,7 +158,11 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
             <span className={labelClass} id="stock-label">
               {service ? "Whose help" : "Whose stock"}
             </span>
-            <div role="radiogroup" aria-labelledby="stock-label" className="grid gap-1.5">
+            <div
+              role="radiogroup"
+              aria-labelledby="stock-label"
+              className="grid gap-1.5"
+            >
               {fits.map(({ contribution, owner }) => {
                 const on = field.value === contribution.id;
                 return (
@@ -127,24 +177,49 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
                     }}
                     className={cn(
                       "grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border bg-background px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                      on ? "border-primary ring-1 ring-primary" : "border-border hover:border-foreground/40",
+                      on
+                        ? "border-primary ring-1 ring-primary"
+                        : "border-border hover:border-foreground/40",
                     )}
                   >
-                    <span className={cn("grid size-4 place-items-center rounded-full border-[1.5px]", on ? "border-primary" : "border-muted-foreground")} aria-hidden="true">
-                      {on && <span className="size-2 rounded-full bg-primary" />}
+                    <span
+                      className={cn(
+                        "grid size-4 place-items-center rounded-full border-[1.5px]",
+                        on ? "border-primary" : "border-muted-foreground",
+                      )}
+                      aria-hidden="true"
+                    >
+                      {on && (
+                        <span className="size-2 rounded-full bg-primary" />
+                      )}
                     </span>
-                    <EntityAvatar url={owner.logoUrl} id={owner.id} name={owner.name} size={28} kind="organization" />
+                    <EntityAvatar
+                      url={owner.logoUrl}
+                      id={owner.id}
+                      name={owner.name}
+                      size={28}
+                      kind="organization"
+                    />
                     <span className="min-w-0">
                       <span className="flex min-w-0 items-center gap-2">
-                        <span className="truncate text-sm font-medium text-foreground">{owner.name}</span>
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {owner.name}
+                        </span>
                         {owner.id === orgId && (
-                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-primary-foreground uppercase">Your organization</span>
+                          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-primary-foreground uppercase">
+                            Your organization
+                          </span>
                         )}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">{contribution.inventory.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {contribution.inventory.name}
+                      </span>
                     </span>
                     <span className="font-mono text-sm whitespace-nowrap tabular-nums">
-                      {formatQuantity(contribution.remainingQuantity)} <span className="text-xs text-muted-foreground">{units(contribution.remainingQuantity)} left</span>
+                      {formatQuantity(contribution.remainingQuantity)}{" "}
+                      <span className="text-xs text-muted-foreground">
+                        {units(contribution.remainingQuantity)} left
+                      </span>
                     </span>
                   </button>
                 );
@@ -163,20 +238,35 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
             <FieldLabel htmlFor="allocate-quantity" className={labelClass}>
               {quantityLabel(item.unit)}
             </FieldLabel>
-            <div className="flex items-stretch overflow-hidden rounded-sm border border-input focus-within:ring-2 focus-within:ring-ring/50 aria-invalid:border-destructive" aria-invalid={fieldState.invalid}>
+            <div
+              className="flex items-stretch overflow-hidden rounded-sm border border-input focus-within:ring-2 focus-within:ring-ring/50 aria-invalid:border-destructive"
+              aria-invalid={fieldState.invalid}
+            >
               <Input
                 {...field}
                 id="allocate-quantity"
                 inputMode="decimal"
                 autoComplete="off"
                 disabled={!chosen}
-                placeholder={max ? `Up to ${formatQuantity(max)}` : `Pick ${service ? "whose help" : "stock"} first`}
+                placeholder={
+                  max
+                    ? `Up to ${formatQuantity(max)}`
+                    : `Pick ${service ? "whose help" : "stock"} first`
+                }
                 aria-invalid={fieldState.invalid}
                 className="h-10 rounded-none border-0 font-mono tabular-nums shadow-none focus-visible:ring-0"
               />
-              <span className="grid place-items-center border-l border-border px-3 font-mono text-xs text-muted-foreground">{isHeadCount(item.unit) ? "people" : item.unit}</span>
+              <span className="grid place-items-center border-l border-border px-3 font-mono text-xs text-muted-foreground">
+                {isHeadCount(item.unit) ? "people" : item.unit}
+              </span>
               {max && (
-                <button type="button" onClick={() => setValue("quantity", max, { shouldValidate: true })} className="border-l border-border bg-secondary px-3 font-mono text-xs hover:text-foreground">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setValue("quantity", max, { shouldValidate: true })
+                  }
+                  className="border-l border-border bg-secondary px-3 font-mono text-xs hover:text-foreground"
+                >
                   Max {formatQuantity(max)}
                 </button>
               )}
@@ -194,10 +284,13 @@ export function AllocateDialog({ target, stock, orgId, onClose, onSubmit }: Allo
       />
 
       <p className="flex gap-2 border-l-2 border-primary bg-primary/5 px-3 py-2.5 text-xs text-muted-foreground">
-        <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <InfoIcon
+          className="mt-0.5 size-3.5 shrink-0 text-primary"
+          aria-hidden="true"
+        />
         {owner && owner.id === orgId
-          ? "Your organization owns this stock, so you accept it yourselves under Missions › To decide."
-          : `${owner?.name ?? "The owner"} must accept. Until then you can withdraw it under Proposals.`}
+          ? "Your organization's own stock: this commits it now and creates the mission."
+          : `${owner?.name ?? "The owner"} must accept. Until then you can withdraw it in Allocation.`}
       </p>
     </FormDialog>
   );

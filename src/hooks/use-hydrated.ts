@@ -7,5 +7,9 @@ const subscribe = () => () => {};
  * session query, so anything rendered from useAuth must treat the session as loading until then.
  */
 export function useHydrated() {
-  return useSyncExternalStore(subscribe, () => true, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 }

@@ -35,7 +35,12 @@ export function AccountsView() {
     return () => window.clearTimeout(id);
   }, [search, filters.q, update]);
 
-  const list = useAccounts({ search: filters.q, status: filters.status, page: filters.page, pageSize: PAGE_SIZE });
+  const list = useAccounts({
+    search: filters.q,
+    status: filters.status,
+    page: filters.page,
+    pageSize: PAGE_SIZE,
+  });
   const total = list.data?.total ?? 0;
   const first = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
   const last = Math.min(filters.page * PAGE_SIZE, total);
@@ -43,12 +48,20 @@ export function AccountsView() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">Accounts</h1>
+      <h1 className="font-heading text-5xl leading-none font-extrabold text-foreground uppercase">
+        Accounts
+      </h1>
 
-      <AccountStats status={filters.status} onSelect={(status) => update({ status })} />
+      <AccountStats
+        status={filters.status}
+        onSelect={(status) => update({ status })}
+      />
 
       <div className="relative max-w-sm">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <SearchIcon
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
         <Input
           type="search"
           value={search}
@@ -65,21 +78,39 @@ export function AccountsView() {
         isError={list.isError}
         selfId={account?.id ?? ""}
         onRetry={() => list.refetch()}
-        onClearFilters={hasFilters ? () => update({ q: "", status: undefined }) : null}
+        onClearFilters={
+          hasFilters ? () => update({ q: "", status: undefined }) : null
+        }
         onAction={(row, action) => setStatusRequest({ account: row, action })}
       />
 
       {total > 0 && (
         <div className="flex items-center justify-between gap-4">
-          <span className="font-mono text-xs text-muted-foreground tabular-nums" aria-live="polite">
-            {number.format(first)}–{number.format(last)} of {number.format(total)}
+          <span
+            className="font-mono text-xs text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
+            {number.format(first)}–{number.format(last)} of{" "}
+            {number.format(total)}
           </span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" className="rounded-sm" disabled={filters.page <= 1} onClick={() => update({ page: filters.page - 1 })}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-sm"
+              disabled={filters.page <= 1}
+              onClick={() => update({ page: filters.page - 1 })}
+            >
               <ChevronLeftIcon aria-hidden="true" />
               Prev
             </Button>
-            <Button variant="outline" size="sm" className="rounded-sm" disabled={last >= total} onClick={() => update({ page: filters.page + 1 })}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-sm"
+              disabled={last >= total}
+              onClick={() => update({ page: filters.page + 1 })}
+            >
               Next
               <ChevronRightIcon aria-hidden="true" />
             </Button>
@@ -87,7 +118,10 @@ export function AccountsView() {
         </div>
       )}
 
-      <StatusDialog request={statusRequest} onClose={() => setStatusRequest(null)} />
+      <StatusDialog
+        request={statusRequest}
+        onClose={() => setStatusRequest(null)}
+      />
     </div>
   );
 }

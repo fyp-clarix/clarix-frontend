@@ -10,7 +10,13 @@ import { cn } from "@/lib/utils";
 import { TrophyIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { formatPoints, readFilters, toParams, toSearch, type Filters } from "../../lib/leaderboard";
+import {
+  formatPoints,
+  readFilters,
+  toParams,
+  toSearch,
+  type Filters,
+} from "../../lib/leaderboard";
 import { useLeaderboard } from "../../queries";
 import { EntryDrawer } from "./entry-drawer";
 import { LeaderboardFilters } from "./leaderboard-filters";
@@ -33,9 +39,12 @@ export function LeaderboardView() {
   const board = useLeaderboard(toParams(filters), !!account);
   const [open, setOpen] = useState<LeaderboardEntry | null>(null);
   const items = ready ? (board.data?.items ?? []) : [];
-  const selfIds = [account?.id, account?.membership?.organizationId].filter((v): v is string => !!v);
+  const selfIds = [account?.id, account?.membership?.organizationId].filter(
+    (v): v is string => !!v,
+  );
 
-  const change = (f: Filters) => router.replace(`${pathname}${toSearch(f)}`, { scroll: false });
+  const change = (f: Filters) =>
+    router.replace(`${pathname}${toSearch(f)}`, { scroll: false });
 
   return (
     <main className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-[minmax(0,1fr)] content-start gap-8 px-4 pt-26 pb-20 sm:px-5">
@@ -48,7 +57,8 @@ export function LeaderboardView() {
           Leader<span className="text-primary">board</span>
         </h1>
         <p className="max-w-prose text-[15px] text-muted-foreground">
-          The organizations and people whose relief work reached someone: deliveries completed, missions volunteered and donations confirmed.
+          The organizations and people whose relief work reached someone:
+          deliveries completed, missions volunteered and donations confirmed.
         </p>
         {board.data && (
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-border py-4 sm:grid-cols-4">
@@ -56,13 +66,23 @@ export function LeaderboardView() {
               [
                 ["Contributors", String(board.data.participants)],
                 ["Deliveries", String(board.data.totals.deliveries)],
-                ["Volunteer missions", String(board.data.totals.volunteerMissions)],
-                [`${TOKEN_SYMBOL} donated`, formatAmount(board.data.totals.donated)],
+                [
+                  "Volunteer missions",
+                  String(board.data.totals.volunteerMissions),
+                ],
+                [
+                  `${TOKEN_SYMBOL} donated`,
+                  formatAmount(board.data.totals.donated),
+                ],
               ] as const
             ).map(([label, value]) => (
               <div key={label}>
-                <dt className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">{label}</dt>
-                <dd className="font-heading text-3xl leading-none font-extrabold tabular-nums">{value}</dd>
+                <dt className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+                  {label}
+                </dt>
+                <dd className="font-heading text-3xl leading-none font-extrabold tabular-nums">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -82,8 +102,15 @@ export function LeaderboardView() {
         </div>
       ) : board.isError ? (
         <div className="rounded-md border border-border bg-card px-5 py-12 text-center">
-          <p className="text-sm text-muted-foreground">Couldn&apos;t load the leaderboard.</p>
-          <Button variant="outline" size="sm" className="mt-3 rounded-sm" onClick={() => board.refetch()}>
+          <p className="text-sm text-muted-foreground">
+            Couldn&apos;t load the leaderboard.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 rounded-sm"
+            onClick={() => board.refetch()}
+          >
             Retry
           </Button>
         </div>
@@ -92,25 +119,46 @@ export function LeaderboardView() {
           No completed contributions match these filters yet.
         </p>
       ) : (
-        <div className={cn("grid gap-8 transition-opacity", board.isPlaceholderData && "opacity-60")} aria-busy={board.isPlaceholderData}>
+        <div
+          className={cn(
+            "grid gap-8 transition-opacity",
+            board.isPlaceholderData && "opacity-60",
+          )}
+          aria-busy={board.isPlaceholderData}
+        >
           {/* A spotlight behind the podium. */}
           <section aria-label="Podium" className="relative isolate pt-6">
             <div
               className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-[130%] max-w-3xl rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_18%,transparent),transparent)]"
               aria-hidden="true"
             />
-            <Podium entries={items} sort={filters.sort} onOpen={setOpen} selfIds={selfIds} />
+            <Podium
+              entries={items}
+              sort={filters.sort}
+              onOpen={setOpen}
+              selfIds={selfIds}
+            />
           </section>
-          <RankedList entries={items.slice(3)} sort={filters.sort} onOpen={setOpen} selfIds={selfIds} />
+          <RankedList
+            entries={items.slice(3)}
+            sort={filters.sort}
+            onOpen={setOpen}
+            selfIds={selfIds}
+          />
           {board.data && board.data.participants > items.length && (
             <p className="text-center font-mono text-[11px] text-muted-foreground">
-              Showing the top {items.length} of {board.data.participants} · {formatPoints(board.data.totals.points)} points in all
+              Showing the top {items.length} of {board.data.participants} ·{" "}
+              {formatPoints(board.data.totals.points)} points in all
             </p>
           )}
         </div>
       )}
 
-      <EntryDrawer entry={open} points={board.data?.points} onClose={() => setOpen(null)} />
+      <EntryDrawer
+        entry={open}
+        points={board.data?.points}
+        onClose={() => setOpen(null)}
+      />
     </main>
   );
 }

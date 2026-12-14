@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MyWalletPanel } from "@/features/wallet/components/my-wallet-view";
 import { useHydrated } from "@/hooks/use-hydrated";
-import type { MembershipRole, PlatformRole } from "@/lib/api";
+import { loginPath, type MembershipRole, type PlatformRole } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import {
   ArrowRightIcon,
@@ -45,8 +45,7 @@ export function ProfileView() {
   const [editingPicture, setEditingPicture] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && !account)
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!isLoading && !account) router.replace(loginPath(pathname));
   }, [account, isLoading, pathname, router]);
 
   if (isLoading || !account) {

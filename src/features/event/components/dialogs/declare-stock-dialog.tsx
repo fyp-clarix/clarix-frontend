@@ -1,0 +1,97 @@
+"use client";
+
+import { FormDialog } from "@/components/forms/form-dialog";
+import { Button } from "@/components/ui/button";
+import { ApiError, errorMessage, type ContributeStockBody } from "@/lib/api";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { StockDeclarationList, useStockDeclaration } from "./stock-declaration";
+
+type DeclareStockDialogProps = {
+  orgId: string;
+  open: boolean;
+  eventTitle: string;
+  onClose: () => void;
+  onSubmit: (body: ContributeStockBody) => Promise<void>;
+};
+
+/** More stock for an event the organization already takes part in (2026-12-14), from its own inventory. */
+export function DeclareStockDialog({
+  orgId,
+  open,
+  eventTitle,
+  onClose,
+  onSubmit,
+}: DeclareStockDialogProps) {
+  const declaration = useStockDeclaration(orgId);
+  const [rootError, setRootError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  // Each opening starts empty (adjusted during render, not in an effect).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      declaration.reset();
+      setRootError(null);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!declaration.check()) return;
+    if (declaration.count === 0) {
+      setRootError("Enter a quantity for at least one row.");
+      return;
+    }
+    setPending(true);
+    setRootError(null);
+    try {
+      await onSubmit({ contributions: declaration.contributions });
+      onClose();
+    } catch (error) {
+      // 409: not enough stock now, no longer taking part, or the event closed. 400: a row that isn't ours.
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 400)
+      ) {
+        setRootError(error.messages[0] ?? "This stock can't be declared.");
+      } else {
+        toast.error(
+          errorMessage(error, "Couldn't declare the stock. Try again."),
+        );
+      }
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      title="Declare more stock"
+      description={`Moves out of your inventory into ${eventTitle}, still labelled as yours. The lead is told.`}
+      submitLabel={
+        declaration.count ? `Declare ${declaration.count}` : "Declare"
+      }
+      pending={pending}
+      rootError={rootError ?? undefined}
+      rootAction={
+        rootError && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="shrink-0 rounded-sm"
+            onClick={() => void declaration.stock.refetch()}
+          >
+            Reload stock
+          </Button>
+        )
+      }
+      onSubmit={submit}
+    >
+      <StockDeclarationList declaration={declaration} />
+    </FormDialog>
+  );
+}

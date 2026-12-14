@@ -6,7 +6,11 @@ import { toast } from "sonner";
 import { ORDER_CHECK_MS, ORDER_TOAST } from "../constants";
 import { useProviderOrder } from "../queries";
 
-export type FollowedOrder = { orderId: string; purpose: ProviderOrder["purpose"]; window: Window | null };
+export type FollowedOrder = {
+  orderId: string;
+  purpose: ProviderOrder["purpose"];
+  window: Window | null;
+};
 
 const SETTLED_TOAST_MS = 8_000;
 
@@ -16,7 +20,10 @@ const SETTLED_TOAST_MS = 8_000;
  * that drops before a withdrawal's row appears). If Transak's window is closed and Transak still hasn't reported the
  * order after two checks, the toast ends as not completed.
  */
-export function useFollowOrder({ orderId, purpose, window: popup }: FollowedOrder, onDone: (orderId: string) => void) {
+export function useFollowOrder(
+  { orderId, purpose, window: popup }: FollowedOrder,
+  onDone: (orderId: string) => void,
+) {
   const client = useQueryClient();
   const { data: order } = useProviderOrder(orderId);
   const settled = useRef(false);
@@ -33,9 +40,18 @@ export function useFollowOrder({ orderId, purpose, window: popup }: FollowedOrde
   useEffect(() => {
     if (!order || order.status === "PENDING" || settled.current) return;
     settled.current = true;
-    const amount = `${order.tokenAmount ? formatAmount(order.tokenAmount) : ""} ${TOKEN_SYMBOL}`.trim();
-    if (order.status === "CONFIRMED") toast.success(text.done(amount), { id: orderId, duration: SETTLED_TOAST_MS });
-    else toast.error(order.status === "CANCELLED" ? text.cancelled : text.failed, { id: orderId, duration: SETTLED_TOAST_MS });
+    const amount =
+      `${order.tokenAmount ? formatAmount(order.tokenAmount) : ""} ${TOKEN_SYMBOL}`.trim();
+    if (order.status === "CONFIRMED")
+      toast.success(text.done(amount), {
+        id: orderId,
+        duration: SETTLED_TOAST_MS,
+      });
+    else
+      toast.error(order.status === "CANCELLED" ? text.cancelled : text.failed, {
+        id: orderId,
+        duration: SETTLED_TOAST_MS,
+      });
     void client.invalidateQueries({ queryKey: queryKeys.wallet.all });
     onDone(orderId);
   }, [order, orderId, text, client, onDone]);
@@ -44,7 +60,9 @@ export function useFollowOrder({ orderId, purpose, window: popup }: FollowedOrde
     if (!popup) return;
     let closedChecks = 0;
     const timer = window.setInterval(() => {
-      const current = client.getQueryData<ProviderOrder>(queryKeys.providerOrder.detail(orderId));
+      const current = client.getQueryData<ProviderOrder>(
+        queryKeys.providerOrder.detail(orderId),
+      );
       if (settled.current) return;
       if (!popup.closed || !current || current.providerStatus !== null) {
         closedChecks = 0;

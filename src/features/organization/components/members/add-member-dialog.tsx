@@ -9,7 +9,11 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ROLE_OPTIONS } from "../../constants";
-import { addMemberSchema, type AddMemberOutput, type AddMemberValues } from "../../form-schemas";
+import {
+  addMemberSchema,
+  type AddMemberOutput,
+  type AddMemberValues,
+} from "../../form-schemas";
 
 const FIELDS = ["email", "role"] as const;
 const EMPTY: AddMemberValues = { email: "", role: "" };
@@ -21,8 +25,15 @@ type AddMemberDialogProps = {
 };
 
 /** Adds an existing account by email. Every refusal reads the same on purpose, so it can't reveal who has an account. */
-export function AddMemberDialog({ open, onClose, onSubmit }: AddMemberDialogProps) {
-  const form = useForm<AddMemberValues, unknown, AddMemberOutput>({ resolver: zodResolver(addMemberSchema), defaultValues: EMPTY });
+export function AddMemberDialog({
+  open,
+  onClose,
+  onSubmit,
+}: AddMemberDialogProps) {
+  const form = useForm<AddMemberValues, unknown, AddMemberOutput>({
+    resolver: zodResolver(addMemberSchema),
+    defaultValues: EMPTY,
+  });
   const { reset } = form;
 
   useEffect(() => {
@@ -56,8 +67,20 @@ export function AddMemberDialog({ open, onClose, onSubmit }: AddMemberDialogProp
       rootError={form.formState.errors.root?.message}
       onSubmit={form.handleSubmit(submit)}
     >
-      <TextField control={form.control} name="email" label="Email" type="email" autoComplete="off" />
-      <SelectField control={form.control} name="role" label="Role" options={ROLE_OPTIONS} placeholder="Choose a role" />
+      <TextField
+        control={form.control}
+        name="email"
+        label="Email"
+        type="email"
+        autoComplete="off"
+      />
+      <SelectField
+        control={form.control}
+        name="role"
+        label="Role"
+        options={ROLE_OPTIONS}
+        placeholder="Choose a role"
+      />
     </FormDialog>
   );
 }

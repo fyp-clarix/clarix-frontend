@@ -13,13 +13,23 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  displayName: z.string().trim().min(1, "Enter your name").max(100, "Use 100 characters or fewer"),
+  displayName: z
+    .string()
+    .trim()
+    .min(1, "Enter your name")
+    .max(100, "Use 100 characters or fewer"),
   email,
-  password: z.string().min(12, "Use at least 12 characters").max(128, "Use 128 characters or fewer"),
+  password: z
+    .string()
+    .min(12, "Use at least 12 characters")
+    .max(128, "Use 128 characters or fewer"),
   phone: z
     .string()
     .trim()
-    .refine((v) => v === "" || PHONE.test(v), "Use the international format, e.g. +60123456789"),
+    .refine(
+      (v) => v === "" || PHONE.test(v),
+      "Use the international format, e.g. +60123456789",
+    ),
 });
 
 export type LoginValues = z.input<typeof loginSchema>;

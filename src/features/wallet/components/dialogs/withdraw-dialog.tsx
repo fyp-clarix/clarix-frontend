@@ -3,7 +3,12 @@
 import { FormDialog } from "@/components/forms/form-dialog";
 import { TextField } from "@/features/auth/components/form-parts";
 import { ApiError, applyFieldErrors, errorMessage } from "@/lib/api";
-import { formatAmount, TOKEN_PATTERN, TOKEN_SYMBOL, toTokenUnits } from "@/lib/token-amount";
+import {
+  formatAmount,
+  TOKEN_PATTERN,
+  TOKEN_SYMBOL,
+  toTokenUnits,
+} from "@/lib/token-amount";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { IdCardIcon, TriangleAlertIcon } from "lucide-react";
 import { useEffect } from "react";
@@ -29,11 +34,25 @@ type WithdrawDialogProps = {
  * Sell tokens (shown as USDC) for MYR paid to a bank account. Bank details go into the payment window; Clarix never sees them. Confirming
  * is the authorisation for the one deposit the backend then sends to Transak (2026-11-30), so the dialog says so.
  */
-export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbort, onStart }: WithdrawDialogProps) {
-  const form = useForm<WithdrawValues>({ resolver: zodResolver(withdrawSchema), defaultValues: { tokenAmount: "" } });
+export function WithdrawDialog({
+  open,
+  balance,
+  whose,
+  onClose,
+  onPrepare,
+  onAbort,
+  onStart,
+}: WithdrawDialogProps) {
+  const form = useForm<WithdrawValues>({
+    resolver: zodResolver(withdrawSchema),
+    defaultValues: { tokenAmount: "" },
+  });
   const { reset, setError } = form;
   const typed = useWatch({ control: form.control, name: "tokenAmount" }).trim();
-  const amount = TOKEN_PATTERN.test(typed) && toTokenUnits(typed) > BigInt(0) ? `the ${formatAmount(typed)} ${TOKEN_SYMBOL}` : `this ${TOKEN_SYMBOL}`;
+  const amount =
+    TOKEN_PATTERN.test(typed) && toTokenUnits(typed) > BigInt(0)
+      ? `the ${formatAmount(typed)} ${TOKEN_SYMBOL}`
+      : `this ${TOKEN_SYMBOL}`;
 
   useEffect(() => {
     if (open) reset({ tokenAmount: "" });
@@ -43,15 +62,26 @@ export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbo
     const amount = values.tokenAmount.trim();
     if (toTokenUnits(amount) > toTokenUnits(balance)) {
       onAbort();
-      setError("tokenAmount", { message: `More than this wallet holds (${formatAmount(balance)} ${TOKEN_SYMBOL}).` });
+      setError("tokenAmount", {
+        message: `More than this wallet holds (${formatAmount(balance)} ${TOKEN_SYMBOL}).`,
+      });
       return;
     }
     try {
       await onStart(amount);
       onClose();
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 409 || error.status === 503)) setError("root", { message: errorMessage(error, "Couldn't start the withdrawal.") });
-      else if (applyFieldErrors(error, setError, ["tokenAmount"]).length) toast.error(errorMessage(error, "Couldn't start the withdrawal. Try again."));
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 503)
+      )
+        setError("root", {
+          message: errorMessage(error, "Couldn't start the withdrawal."),
+        });
+      else if (applyFieldErrors(error, setError, ["tokenAmount"]).length)
+        toast.error(
+          errorMessage(error, "Couldn't start the withdrawal. Try again."),
+        );
     }
   }
 
@@ -69,7 +99,14 @@ export function WithdrawDialog({ open, balance, whose, onClose, onPrepare, onAbo
         void form.handleSubmit(submit, onAbort)(event);
       }}
     >
-      <TextField control={form.control} name="tokenAmount" label={`${TOKEN_SYMBOL} to withdraw`} inputMode="decimal" autoComplete="off" placeholder={`Up to ${formatAmount(balance)}`} />
+      <TextField
+        control={form.control}
+        name="tokenAmount"
+        label={`${TOKEN_SYMBOL} to withdraw`}
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder={`Up to ${formatAmount(balance)}`}
+      />
       <p className="flex gap-2 text-xs text-muted-foreground">
         <IdCardIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         {KYC_NOTE}

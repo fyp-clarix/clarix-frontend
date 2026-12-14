@@ -1,5 +1,6 @@
 "use client";
 
+import { loginPath } from "@/lib/api";
 import { BackLink } from "@/components/layout/back-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -15,7 +16,8 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
 
   // The proxy only checks that a session cookie exists; an expired one lands here signed out
   useEffect(() => {
-    if (!viewer.isLoading && !viewer.signedIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!viewer.isLoading && !viewer.signedIn)
+      router.replace(loginPath(pathname));
   }, [viewer.isLoading, viewer.signedIn, pathname, router]);
 
   if (viewer.isLoading || !viewer.signedIn) {
@@ -31,8 +33,12 @@ export function WorkspaceGate({ children }: { children: ReactNode }) {
     return (
       <div className="max-w-md pt-10">
         <BackLink fallback="/organizations" className="mb-6 -ml-0.5" />
-        <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">No access</h1>
-        <p className="mt-3 text-sm text-muted-foreground">This workspace is for members of the organization.</p>
+        <h1 className="font-heading text-4xl leading-none font-extrabold text-foreground uppercase">
+          No access
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          This workspace is for members of the organization.
+        </p>
       </div>
     );
   }

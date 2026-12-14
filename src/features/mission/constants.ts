@@ -1,4 +1,8 @@
-import type { EventAssignmentStatus, MissionStatus, MyVolunteerAssignmentStatus } from "@/lib/api";
+import type {
+  EventAssignmentStatus,
+  MissionStatus,
+  MyVolunteerAssignmentStatus,
+} from "@/lib/api";
 
 type Status = { label: string; dot: string };
 
@@ -24,14 +28,22 @@ export const VOLUNTEER_STATUS: Record<MyVolunteerAssignmentStatus, Status> = {
 };
 
 /** The proposal tabs, in order. Withdrawn is the backend's CANCELLED. */
-export const ASSIGNMENT_TABS: readonly EventAssignmentStatus[] = ["PROPOSED", "OWNER_ACCEPTED", "OWNER_REJECTED", "CANCELLED"];
+export const ASSIGNMENT_TABS: readonly EventAssignmentStatus[] = [
+  "PROPOSED",
+  "OWNER_ACCEPTED",
+  "OWNER_REJECTED",
+  "CANCELLED",
+];
 
 /** The mission list filters: no status means the open ones (CREATED and IN_PROGRESS). */
 export const MISSION_FILTERS = [
   { value: "open", label: "Open" },
   { value: "COMPLETED", label: "Completed" },
   { value: "CANCELLED", label: "Cancelled" },
-] as const satisfies readonly { value: "open" | MissionStatus; label: string }[];
+] as const satisfies readonly {
+  value: "open" | MissionStatus;
+  label: string;
+}[];
 
 /** Always this label: accepted proof is the contributor's own claim, not independent verification. */
 export const PROOF_LABEL = "contributor-submitted";

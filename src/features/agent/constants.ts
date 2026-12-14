@@ -15,7 +15,15 @@ export const SUGGESTION_STATUS: Record<RecommendationStatus, string> = {
 };
 
 /** Status filter tabs on the Suggestions page, in order. */
-export const STATUS_TABS: RecommendationStatus[] = ["PENDING", "APPROVED", "REJECTED", "STALE"];
+export const STATUS_TABS: RecommendationStatus[] = [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "STALE",
+];
 
 /** Shortages and review flags are acknowledge-only: approving them executes nothing. */
-export const ACKNOWLEDGE_ONLY: readonly RecommendationType[] = ["SHORTAGE_ALERT", "REVIEW_FLAG"];
+export const ACKNOWLEDGE_ONLY: readonly RecommendationType[] = [
+  "SHORTAGE_ALERT",
+  "REVIEW_FLAG",
+];

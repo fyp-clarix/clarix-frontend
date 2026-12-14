@@ -19,7 +19,10 @@ import { useAccountStatusChange } from "../../queries";
 export type StatusAction = "suspend" | "reactivate";
 
 /** The account and what to do with it; null keeps the dialog closed. */
-export type StatusRequest = { account: AdminAccountRow; action: StatusAction } | null;
+export type StatusRequest = {
+  account: AdminAccountRow;
+  action: StatusAction;
+} | null;
 
 const COPY = {
   suspend: {
@@ -48,7 +51,13 @@ function failureMessage(action: StatusAction, error: unknown) {
 }
 
 /** Confirms suspending or reactivating an account. */
-export function StatusDialog({ request, onClose }: { request: StatusRequest; onClose: () => void }) {
+export function StatusDialog({
+  request,
+  onClose,
+}: {
+  request: StatusRequest;
+  onClose: () => void;
+}) {
   // Keep the last request so the text doesn't empty while the dialog fades out
   const [shown, setShown] = useState(request);
   if (request && request !== shown) setShown(request);
@@ -70,7 +79,10 @@ export function StatusDialog({ request, onClose }: { request: StatusRequest; onC
   }
 
   return (
-    <AlertDialog open={request !== null} onOpenChange={(open) => !open && !mutation.isPending && onClose()}>
+    <AlertDialog
+      open={request !== null}
+      onOpenChange={(open) => !open && !mutation.isPending && onClose()}
+    >
       <AlertDialogContent className="rounded-sm sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="font-heading text-2xl leading-tight font-extrabold uppercase">
@@ -79,7 +91,10 @@ export function StatusDialog({ request, onClose }: { request: StatusRequest; onC
           <AlertDialogDescription>{copy.body}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-sm" disabled={mutation.isPending}>
+          <AlertDialogCancel
+            className="rounded-sm"
+            disabled={mutation.isPending}
+          >
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
@@ -88,7 +103,12 @@ export function StatusDialog({ request, onClose }: { request: StatusRequest; onC
             disabled={mutation.isPending}
             onClick={confirm}
           >
-            {mutation.isPending && <Loader2Icon className="motion-safe:animate-spin" aria-hidden="true" />}
+            {mutation.isPending && (
+              <Loader2Icon
+                className="motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+            )}
             {copy.confirm}
           </AlertDialogAction>
         </AlertDialogFooter>

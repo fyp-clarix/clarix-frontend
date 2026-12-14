@@ -1,10 +1,10 @@
 "use client";
 
+import { SortSelect } from "@/components/forms/sort-select";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ArrowUpDownIcon, ListFilterIcon, SearchIcon } from "lucide-react";
+import { ListFilterIcon, SearchIcon } from "lucide-react";
 
 export type FilterOption = { value: string; label: string };
 export type FilterGroup = { key: string; title: string; options: FilterOption[] };
@@ -26,7 +26,7 @@ type FilterSortBarProps = {
 const iconButton =
   "relative grid size-10 shrink-0 place-items-center rounded-sm border border-border bg-card text-muted-foreground transition-colors hover:text-foreground aria-expanded:border-foreground aria-expanded:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** A search box with one Filter panel and one Sort menu, so a list needs only a single row of controls. */
+/** A search box with one Filter panel and the shared sort select, so a list needs only a single row of controls. */
 export function FilterSortBar({ search, onSearch, placeholder, groups, filters, onFilter, onClear, sorts, sort, onSort }: FilterSortBarProps) {
   const active = groups.filter((group) => filters[group.key] !== "all").length;
 
@@ -73,20 +73,7 @@ export function FilterSortBar({ search, onSearch, placeholder, groups, filters, 
         </PopoverContent>
       </Popover>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger className={iconButton} aria-label="Sort" title="Sort">
-          <ArrowUpDownIcon className="size-4" aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={6} className="w-52">
-          <DropdownMenuRadioGroup value={sort} onValueChange={onSort}>
-            {sorts.map((option) => (
-              <DropdownMenuRadioItem key={option.value} value={option.value}>
-                {option.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <SortSelect options={sorts} value={sort} onChange={onSort} className="data-[size=sm]:h-10" />
     </div>
   );
 }

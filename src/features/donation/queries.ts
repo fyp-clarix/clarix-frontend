@@ -1,9 +1,20 @@
-import { donationApi, queryKeys, walletApi, type DonateBody, type ListMyDonationsParams } from "@/lib/api";
+import {
+  donationApi,
+  queryKeys,
+  walletApi,
+  type DonateBody,
+  type ListMyDonationsParams,
+} from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 /** The donor's own wallet, for its balance. Same cache entry as the wallet page. */
 export function useDonorWallet(enabled: boolean) {
-  return useQuery({ queryKey: queryKeys.wallet.mine(), queryFn: walletApi.getMyWallet, enabled, retry: false });
+  return useQuery({
+    queryKey: queryKeys.wallet.mine(),
+    queryFn: walletApi.getMyWallet,
+    enabled,
+    retry: false,
+  });
 }
 
 /**
@@ -13,19 +24,30 @@ export function useDonorWallet(enabled: boolean) {
 export function useDonate(requestId: string, itemId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: DonateBody) => donationApi.donate(requestId, itemId, body),
+    mutationFn: (body: DonateBody) =>
+      donationApi.donate(requestId, itemId, body),
     onSettled: () =>
-      Promise.all([queryKeys.wallet.mine(), queryKeys.donation.all, queryKeys.request.all].map((queryKey) => client.invalidateQueries({ queryKey }))),
+      Promise.all(
+        [
+          queryKeys.wallet.mine(),
+          queryKeys.donation.all,
+          queryKeys.request.all,
+        ].map((queryKey) => client.invalidateQueries({ queryKey })),
+      ),
   });
 }
 
 // No polling: a donation's receipt pushes the donor's wallet over the live stream, which refreshes these lists.
 export function useMyDonations(params: ListMyDonationsParams) {
-  return useQuery({ queryKey: queryKeys.donation.mine(params), queryFn: () => donationApi.listMyDonations(params) });
+  return useQuery({
+    queryKey: queryKeys.donation.mine(params),
+    queryFn: () => donationApi.listMyDonations(params),
+  });
 }
 
 const CONFIRM_POLL_MS = 3_000;
-const settled = (status: string | undefined) => status === "CONFIRMED" || status === "FAILED";
+const settled = (status: string | undefined) =>
+  status === "CONFIRMED" || status === "FAILED";
 
 /** A donation still waiting for its Sepolia receipt, read again every few seconds until it is CONFIRMED or FAILED. */
 export function useDonationStatus(donationId: string | null) {
@@ -33,7 +55,8 @@ export function useDonationStatus(donationId: string | null) {
     queryKey: queryKeys.donation.detail(donationId ?? ""),
     queryFn: () => donationApi.getMyDonation(donationId!),
     enabled: !!donationId,
-    refetchInterval: (query) => (settled(query.state.data?.status) ? false : CONFIRM_POLL_MS),
+    refetchInterval: (query) =>
+      settled(query.state.data?.status) ? false : CONFIRM_POLL_MS,
   });
 }
 
@@ -48,6 +71,12 @@ export function useDonationSince(itemId: string, since: number | null) {
     queryFn: () => donationApi.listMyDonations(params),
     enabled: since !== null,
     refetchInterval: since !== null ? CONFIRM_POLL_MS : false,
-    select: (page) => page.items.find((d) => d.item.id === itemId && since !== null && Date.parse(d.createdAt) >= since - 5_000) ?? null,
+    select: (page) =>
+      page.items.find(
+        (d) =>
+          d.item.id === itemId &&
+          since !== null &&
+          Date.parse(d.createdAt) >= since - 5_000,
+      ) ?? null,
   });
 }

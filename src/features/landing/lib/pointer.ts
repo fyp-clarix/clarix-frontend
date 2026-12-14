@@ -17,4 +17,5 @@ export function trackPointer(): () => void {
 }
 
 /** True while the pointer has moved recently; scenes drift on their own otherwise. */
-export const pointerActive = (ms: number) => performance.now() - pointer.last < ms;
+export const pointerActive = (ms: number) =>
+  performance.now() - pointer.last < ms;

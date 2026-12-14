@@ -12,7 +12,13 @@ import { ListModal } from "@/components/display/list-modal";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useOrgRole } from "../hooks/use-org-role";
-import { displayUnit, fmtCount, fmtQty, kindLabel, share } from "../lib/numbers";
+import {
+  displayUnit,
+  fmtCount,
+  fmtQty,
+  kindLabel,
+  share,
+} from "../lib/numbers";
 import { useContributionReport, useInventoryReport } from "../queries";
 import {
   BarRows,
@@ -115,7 +121,9 @@ function ContributionBody({ report }: { report: ContributionReport }) {
       )}
       <StockGiven events={events} />
       <section className="grid gap-3">
-        <h2 className="font-heading text-[1.75rem] leading-none font-extrabold uppercase">By event</h2>
+        <h2 className="font-heading text-[1.75rem] leading-none font-extrabold uppercase">
+          By event
+        </h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {events.map((e) => {
             const m = e.missions;
@@ -130,19 +138,45 @@ function ContributionBody({ report }: { report: ContributionReport }) {
                   className="grid content-start gap-3 rounded-sm border border-border bg-card p-4 text-left transition-[border-color,transform] hover:-translate-y-0.5 hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className={cn("rounded-full border px-2 py-0.5 text-[11px]", e.role === "LEAD" ? "border-primary/60 text-primary" : "border-border text-muted-foreground")}>
+                    <span
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 text-[11px]",
+                        e.role === "LEAD"
+                          ? "border-primary/60 text-primary"
+                          : "border-border text-muted-foreground",
+                      )}
+                    >
                       {e.role === "LEAD" ? "Lead" : "Participant"}
                     </span>
-                    <StatusLabel status={EVENT_STATUS[e.event.status]} className="text-xs" />
+                    <StatusLabel
+                      status={EVENT_STATUS[e.event.status]}
+                      className="text-xs"
+                    />
                   </span>
-                  <span className="line-clamp-2 h-10 text-[15px] leading-tight font-semibold">{e.event.title}</span>
-                  <span className="flex h-2.5 overflow-hidden rounded-full bg-secondary" role="img" aria-label={`${m.COMPLETED} completed, ${m.IN_PROGRESS + m.CREATED} running, ${m.CANCELLED} cancelled`}>
-                    <span className="h-full bg-chart-2" style={{ width: pct(m.COMPLETED) }} />
-                    <span className="h-full bg-chart-3" style={{ width: pct(m.IN_PROGRESS + m.CREATED) }} />
-                    <span className="h-full bg-destructive" style={{ width: pct(m.CANCELLED) }} />
+                  <span className="line-clamp-2 h-10 text-[15px] leading-tight font-semibold">
+                    {e.event.title}
+                  </span>
+                  <span
+                    className="flex h-2.5 overflow-hidden rounded-full bg-secondary"
+                    role="img"
+                    aria-label={`${m.COMPLETED} completed, ${m.IN_PROGRESS + m.CREATED} running, ${m.CANCELLED} cancelled`}
+                  >
+                    <span
+                      className="h-full bg-chart-2"
+                      style={{ width: pct(m.COMPLETED) }}
+                    />
+                    <span
+                      className="h-full bg-chart-3"
+                      style={{ width: pct(m.IN_PROGRESS + m.CREATED) }}
+                    />
+                    <span
+                      className="h-full bg-destructive"
+                      style={{ width: pct(m.CANCELLED) }}
+                    />
                   </span>
                   <span className="font-mono text-[11px] text-muted-foreground">
-                    {fmtCount(total)} missions · {fmtCount(e.volunteersDeployed)} volunteers
+                    {fmtCount(total)} missions ·{" "}
+                    {fmtCount(e.volunteersDeployed)} volunteers
                   </span>
                 </button>
               </li>
@@ -150,12 +184,34 @@ function ContributionBody({ report }: { report: ContributionReport }) {
           })}
         </ul>
         <span className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-chart-2" aria-hidden="true" />Completed</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-chart-3" aria-hidden="true" />Running</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-[2px] bg-destructive" aria-hidden="true" />Cancelled</span>
+          <span className="flex items-center gap-1.5">
+            <span
+              className="size-2.5 rounded-[2px] bg-chart-2"
+              aria-hidden="true"
+            />
+            Completed
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span
+              className="size-2.5 rounded-[2px] bg-chart-3"
+              aria-hidden="true"
+            />
+            Running
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span
+              className="size-2.5 rounded-[2px] bg-destructive"
+              aria-hidden="true"
+            />
+            Cancelled
+          </span>
         </span>
       </section>
-      <ListModal open={opened !== null} onClose={() => setOpened(null)} title={opened?.event.title ?? ""}>
+      <ListModal
+        open={opened !== null}
+        onClose={() => setOpened(null)}
+        title={opened?.event.title ?? ""}
+      >
         {opened && <EventDetail e={opened} />}
       </ListModal>
     </>
@@ -169,7 +225,7 @@ function EventDetail({ e }: { e: EventRow }) {
   const p = e.proposals;
   const asked = p.PROPOSED + p.OWNER_ACCEPTED + p.OWNER_REJECTED + p.CANCELLED;
   return (
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <div className="grid content-start gap-3">
         <p className="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
           Delivered of declared
@@ -256,9 +312,7 @@ function EventDetail({ e }: { e: EventRow }) {
           ]}
         />
         <p className="text-[13px]">
-          <span className="font-mono">
-            {fmtCount(e.volunteersDeployed)}
-          </span>{" "}
+          <span className="font-mono">{fmtCount(e.volunteersDeployed)}</span>{" "}
           volunteers deployed
         </p>
       </div>
@@ -269,23 +323,50 @@ function EventDetail({ e }: { e: EventRow }) {
 /** Stock given across every event, by kind: the six largest, the rest behind "Show all". */
 function StockGiven({ events }: { events: EventRow[] }) {
   const [all, setAll] = useState(false);
-  const kinds = new Map<string, { label: string; unit: string; delivered: number }>();
+  const kinds = new Map<
+    string,
+    { label: string; unit: string; delivered: number }
+  >();
   for (const e of events)
     for (const s of e.stock) {
       const key = `${s.category.code}:${displayUnit(s.unit)}`;
-      const kind = kinds.get(key) ?? { label: kindLabel(s.category, s.unit), unit: displayUnit(s.unit), delivered: 0 };
+      const kind = kinds.get(key) ?? {
+        label: kindLabel(s.category, s.unit),
+        unit: displayUnit(s.unit),
+        delivered: 0,
+      };
       kind.delivered += Number(s.delivered);
       kinds.set(key, kind);
     }
-  const list = [...kinds.entries()].filter(([, k]) => k.delivered > 0).sort((a, b) => b[1].delivered - a[1].delivered);
+  const list = [...kinds.entries()]
+    .filter(([, k]) => k.delivered > 0)
+    .sort((a, b) => b[1].delivered - a[1].delivered);
   if (list.length === 0) return null;
   const rows = (items: typeof list) =>
     items.map(([key, k]) => {
-      const max = Math.max(...list.filter(([, o]) => o.unit === k.unit).map(([, o]) => o.delivered), 1e-9);
-      return { key, label: k.label, parts: [{ value: (k.delivered / max) * 100, color: "var(--chart-2)" }], text: `${fmtQty(String(k.delivered))} ${k.unit}` };
+      const max = Math.max(
+        ...list
+          .filter(([, o]) => o.unit === k.unit)
+          .map(([, o]) => o.delivered),
+        1e-9,
+      );
+      return {
+        key,
+        label: k.label,
+        parts: [{ value: (k.delivered / max) * 100, color: "var(--chart-2)" }],
+        text: `${fmtQty(String(k.delivered))} ${k.unit}`,
+      };
     });
   return (
-    <Panel title="Stock given" sub="Delivered through missions, across every event. Bars compare kinds that share a unit." action={list.length > 6 && <ShowAll count={list.length} onOpen={() => setAll(true)} />}>
+    <Panel
+      title="Stock given"
+      sub="Delivered through missions, across every event. Bars compare kinds that share a unit."
+      action={
+        list.length > 6 && (
+          <ShowAll count={list.length} onOpen={() => setAll(true)} />
+        )
+      }
+    >
       <BarRows rows={rows(list.slice(0, 6))} />
       <ListModal open={all} onClose={() => setAll(false)} title="Stock given">
         <BarRows rows={rows(list)} />
@@ -294,9 +375,22 @@ function StockGiven({ events }: { events: EventRow[] }) {
   );
 }
 
-function ShowAll({ count, expanded = false, onOpen }: { count: number; expanded?: boolean; onOpen: () => void }) {
+function ShowAll({
+  count,
+  expanded = false,
+  onOpen,
+}: {
+  count: number;
+  expanded?: boolean;
+  onOpen: () => void;
+}) {
   return (
-    <button type="button" onClick={onOpen} aria-expanded={expanded} className="text-[13px] text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground print:hidden">
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-expanded={expanded}
+      className="text-[13px] text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground print:hidden"
+    >
       {expanded ? "Show fewer" : `Show all ${count}`}
     </button>
   );
@@ -336,17 +430,38 @@ function InventoryBody({ report }: { report: InventoryReport }) {
             <div className="flex gap-4 overflow-x-auto rounded-sm border border-border bg-card p-4">
               {belowAlertLevel.slice(0, 8).map((r) => {
                 // The alert level sits at half the tank, so stock below it reads at a glance.
-                const fill = Math.min(100, (Number(r.available) / Math.max(Number(r.lowStockThreshold) * 2, 1e-9)) * 100);
+                const fill = Math.min(
+                  100,
+                  (Number(r.available) /
+                    Math.max(Number(r.lowStockThreshold) * 2, 1e-9)) *
+                    100,
+                );
                 return (
-                  <div key={r.inventoryId} className="grid w-20 shrink-0 justify-items-center gap-1.5 text-center">
+                  <div
+                    key={r.inventoryId}
+                    className="grid w-20 shrink-0 justify-items-center gap-1.5 text-center"
+                  >
                     <span className="font-mono text-[11px] tabular-nums">
                       {fmtQty(r.available)} {displayUnit(r.unit)}
                     </span>
-                    <span className="relative h-28 w-12 overflow-hidden rounded-t-lg rounded-b-sm border-2 border-input bg-muted" aria-hidden="true">
-                      <span className={cn("absolute inset-x-0 bottom-0 opacity-85 motion-safe:animate-[tank-fill_900ms_ease-out]", Number(r.available) > 0 ? "bg-[#b07a2a]" : "bg-destructive")} style={{ height: `${fill}%` }} />
+                    <span
+                      className="relative h-28 w-12 overflow-hidden rounded-t-lg rounded-b-sm border-2 border-input bg-muted"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className={cn(
+                          "absolute inset-x-0 bottom-0 opacity-85 motion-safe:animate-[tank-fill_900ms_ease-out]",
+                          Number(r.available) > 0
+                            ? "bg-[#b07a2a]"
+                            : "bg-destructive",
+                        )}
+                        style={{ height: `${fill}%` }}
+                      />
                       <span className="absolute -inset-x-0.5 bottom-1/2 border-t-2 border-dashed border-foreground" />
                     </span>
-                    <span className="line-clamp-2 text-[11.5px] leading-tight">{r.name}</span>
+                    <span className="line-clamp-2 text-[11.5px] leading-tight">
+                      {r.name}
+                    </span>
                     <span className="sr-only">
                       at {r.place}, alert at {fmtQty(r.lowStockThreshold)}
                     </span>
@@ -356,10 +471,17 @@ function InventoryBody({ report }: { report: InventoryReport }) {
             </div>
             <span className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               The dashed line is each row&apos;s alert level.
-              <ShowAll count={belowAlertLevel.length} onOpen={() => setOpen("low")} />
+              <ShowAll
+                count={belowAlertLevel.length}
+                onOpen={() => setOpen("low")}
+              />
             </span>
-            <ListModal open={open === "low"} onClose={() => setOpen(null)} title="Below alert level">
-          <div className="overflow-x-auto rounded-sm border border-border bg-card">
+            <ListModal
+              open={open === "low"}
+              onClose={() => setOpen(null)}
+              title="Below alert level"
+            >
+              <div className="overflow-x-auto rounded-sm border border-border bg-card">
                 <table className="w-full min-w-[600px] text-[13px]">
                   <thead>
                     <tr>
@@ -397,8 +519,8 @@ function InventoryBody({ report }: { report: InventoryReport }) {
                               />
                             </span>
                             <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
-                              {fmtQty(r.available)} {displayUnit(r.unit)} · alert at{" "}
-                              {fmtQty(r.lowStockThreshold)}
+                              {fmtQty(r.available)} {displayUnit(r.unit)} ·
+                              alert at {fmtQty(r.lowStockThreshold)}
                             </span>
                           </td>
                         </tr>
@@ -417,27 +539,40 @@ function InventoryBody({ report }: { report: InventoryReport }) {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Available by kind" action={byCategory.length > 8 && <ShowAll count={byCategory.length} expanded={open === "kind"} onOpen={() => setOpen(open === "kind" ? null : "kind")} />}>
+        <Panel
+          title="Available by kind"
+          action={
+            byCategory.length > 8 && (
+              <ShowAll
+                count={byCategory.length}
+                expanded={open === "kind"}
+                onOpen={() => setOpen(open === "kind" ? null : "kind")}
+              />
+            )
+          }
+        >
           <BarRows
-            rows={(open === "kind" ? byCategory : byCategory.slice(0, 8)).map((c) => {
-              const max = Math.max(
-                ...byCategory
-                  .filter((o) => o.unit === c.unit)
-                  .map((o) => Number(o.available)),
-                1e-9,
-              );
-              return {
-                key: `${c.category.code}:${displayUnit(c.unit)}`,
-                label: kindLabel(c.category, c.unit),
-                parts: [
-                  {
-                    value: (Number(c.available) / max) * 100,
-                    color: "var(--chart-3)",
-                  },
-                ],
-                text: `${fmtQty(c.available)} ${displayUnit(c.unit)}`,
-              };
-            })}
+            rows={(open === "kind" ? byCategory : byCategory.slice(0, 8)).map(
+              (c) => {
+                const max = Math.max(
+                  ...byCategory
+                    .filter((o) => o.unit === c.unit)
+                    .map((o) => Number(o.available)),
+                  1e-9,
+                );
+                return {
+                  key: `${c.category.code}:${displayUnit(c.unit)}`,
+                  label: kindLabel(c.category, c.unit),
+                  parts: [
+                    {
+                      value: (Number(c.available) / max) * 100,
+                      color: "var(--chart-3)",
+                    },
+                  ],
+                  text: `${fmtQty(c.available)} ${displayUnit(c.unit)}`,
+                };
+              },
+            )}
           />
           <p className="text-xs text-muted-foreground">
             Bars compare kinds that share a unit.
@@ -446,7 +581,15 @@ function InventoryBody({ report }: { report: InventoryReport }) {
         <Panel
           title="Where stock went"
           sub="The rows that moved most: on hand, promised to events, and delivered"
-          action={movement.length > 6 && <ShowAll count={movement.length} expanded={open === "moved"} onOpen={() => setOpen(open === "moved" ? null : "moved")} />}
+          action={
+            movement.length > 6 && (
+              <ShowAll
+                count={movement.length}
+                expanded={open === "moved"}
+                onOpen={() => setOpen(open === "moved" ? null : "moved")}
+              />
+            )
+          }
         >
           <BarRows
             legend={[
@@ -455,30 +598,39 @@ function InventoryBody({ report }: { report: InventoryReport }) {
               { label: "Delivered", color: "var(--chart-2)" },
             ]}
             rows={[...movement]
-              .sort((x, y) => Number(y.inEventContributions) + Number(y.deliveredThroughMissions) - Number(x.inEventContributions) - Number(x.deliveredThroughMissions))
+              .sort(
+                (x, y) =>
+                  Number(y.inEventContributions) +
+                  Number(y.deliveredThroughMissions) -
+                  Number(x.inEventContributions) -
+                  Number(x.deliveredThroughMissions),
+              )
               .slice(0, open === "moved" ? movement.length : 6)
               .map((m) => {
-              const total =
-                Number(m.available) +
-                Number(m.inEventContributions) +
-                Number(m.deliveredThroughMissions);
-              return {
-                key: m.inventoryId,
-                label: m.name,
-                parts: [
-                  { value: share(m.available, total), color: "var(--chart-3)" },
-                  {
-                    value: share(m.inEventContributions, total),
-                    color: "var(--chart-1)",
-                  },
-                  {
-                    value: share(m.deliveredThroughMissions, total),
-                    color: "var(--chart-2)",
-                  },
-                ],
-                text: `${fmtQty(m.available)} · ${fmtQty(m.inEventContributions)} · ${fmtQty(m.deliveredThroughMissions)} ${displayUnit(m.unit)}`,
-              };
-            })}
+                const total =
+                  Number(m.available) +
+                  Number(m.inEventContributions) +
+                  Number(m.deliveredThroughMissions);
+                return {
+                  key: m.inventoryId,
+                  label: m.name,
+                  parts: [
+                    {
+                      value: share(m.available, total),
+                      color: "var(--chart-3)",
+                    },
+                    {
+                      value: share(m.inEventContributions, total),
+                      color: "var(--chart-1)",
+                    },
+                    {
+                      value: share(m.deliveredThroughMissions, total),
+                      color: "var(--chart-2)",
+                    },
+                  ],
+                  text: `${fmtQty(m.available)} · ${fmtQty(m.inEventContributions)} · ${fmtQty(m.deliveredThroughMissions)} ${displayUnit(m.unit)}`,
+                };
+              })}
           />
         </Panel>
       </div>

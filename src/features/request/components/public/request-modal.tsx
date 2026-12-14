@@ -22,7 +22,7 @@ export function RequestModal({
     <Dialog open={request !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="z-70 max-h-[calc(100dvh-3rem)] gap-0 overflow-y-auto rounded-md p-0 sm:max-w-[1040px] max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none"
+        className="max-h-[calc(100dvh-3rem)] gap-0 overflow-y-auto rounded-md p-0 sm:max-w-[1040px] max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none"
       >
         {request && (
           <>
@@ -38,7 +38,11 @@ export function RequestModal({
               request={request}
               eventStatus={eventStatus}
               itemAction={itemAction}
-              heading={<DialogTitle className="pr-12 font-heading text-4xl leading-[0.98] font-extrabold text-balance break-words text-foreground uppercase lg:pr-0">{request.title}</DialogTitle>}
+              heading={
+                <DialogTitle className="pr-12 font-heading text-4xl leading-[0.98] font-extrabold text-balance break-words text-foreground uppercase lg:pr-0">
+                  {request.title}
+                </DialogTitle>
+              }
             />
           </>
         )}

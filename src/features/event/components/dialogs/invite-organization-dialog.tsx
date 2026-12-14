@@ -7,7 +7,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { inviteOrganizationSchema, type InviteOrganizationValues } from "../../form-schemas";
+import {
+  inviteOrganizationSchema,
+  type InviteOrganizationValues,
+} from "../../form-schemas";
 import { useVerifiedOrganizations } from "../../queries";
 
 type InviteOrganizationDialogProps = {
@@ -22,16 +25,29 @@ type InviteOrganizationDialogProps = {
 };
 
 /** Picks one verified organization to invite: the lead (system admin) or a participant (the named lead). */
-export function InviteOrganizationDialog({ open, title, description, submitLabel, excludeIds = [], onClose, onSubmit }: InviteOrganizationDialogProps) {
+export function InviteOrganizationDialog({
+  open,
+  title,
+  description,
+  submitLabel,
+  excludeIds = [],
+  onClose,
+  onSubmit,
+}: InviteOrganizationDialogProps) {
   const organizations = useVerifiedOrganizations();
-  const form = useForm<InviteOrganizationValues>({ resolver: zodResolver(inviteOrganizationSchema), defaultValues: { organizationId: "" } });
+  const form = useForm<InviteOrganizationValues>({
+    resolver: zodResolver(inviteOrganizationSchema),
+    defaultValues: { organizationId: "" },
+  });
   const { reset } = form;
 
   useEffect(() => {
     if (open) reset({ organizationId: "" });
   }, [open, reset]);
 
-  const options = (organizations.data ?? []).filter((org) => !excludeIds.includes(org.id)).map((org) => ({ value: org.id, label: org.name }));
+  const options = (organizations.data ?? [])
+    .filter((org) => !excludeIds.includes(org.id))
+    .map((org) => ({ value: org.id, label: org.name }));
 
   async function submit(values: InviteOrganizationValues) {
     try {
@@ -39,10 +55,17 @@ export function InviteOrganizationDialog({ open, title, description, submitLabel
       onClose();
     } catch (error) {
       // 400 (not verified) and 409 (already invited, or a lead invitation is waiting) belong to the whole form.
-      if (error instanceof ApiError && (error.status === 400 || error.status === 409)) {
-        form.setError("root", { message: error.messages[0] ?? "This organization can't be invited." });
+      if (
+        error instanceof ApiError &&
+        (error.status === 400 || error.status === 409)
+      ) {
+        form.setError("root", {
+          message: error.messages[0] ?? "This organization can't be invited.",
+        });
       } else {
-        toast.error(errorMessage(error, "Couldn't send the invitation. Try again."));
+        toast.error(
+          errorMessage(error, "Couldn't send the invitation. Try again."),
+        );
       }
     }
   }

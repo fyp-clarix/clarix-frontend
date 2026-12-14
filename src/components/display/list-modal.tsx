@@ -35,7 +35,7 @@ export function CountLink({ count, loading, label, empty, onOpen }: { count: num
 export function ListModal({ open, onClose, title, description, children }: { open: boolean; onClose: () => void; title: string; description?: string; children: ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent showCloseButton={false} className="z-70 max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto rounded-md p-6 sm:max-w-2xl">
+      <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-3rem)] gap-4 overflow-y-auto rounded-md p-6 sm:max-w-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="grid gap-1">
             <DialogTitle className="font-heading text-3xl leading-none font-extrabold text-foreground uppercase">{title}</DialogTitle>

@@ -23,8 +23,17 @@ type AddFundsDialogProps = {
 };
 
 /** Buy tokens (shown as USDC) in MYR through Transak staging. A toast follows the order until it settles. */
-export function AddFundsDialog({ open, onClose, onPrepare, onAbort, onStart }: AddFundsDialogProps) {
-  const form = useForm<AddFundsValues>({ resolver: zodResolver(addFundsSchema), defaultValues: { fiatAmount: "" } });
+export function AddFundsDialog({
+  open,
+  onClose,
+  onPrepare,
+  onAbort,
+  onStart,
+}: AddFundsDialogProps) {
+  const form = useForm<AddFundsValues>({
+    resolver: zodResolver(addFundsSchema),
+    defaultValues: { fiatAmount: "" },
+  });
   const { reset, setError } = form;
 
   useEffect(() => {
@@ -36,8 +45,17 @@ export function AddFundsDialog({ open, onClose, onPrepare, onAbort, onStart }: A
       await onStart(values.fiatAmount.trim());
       onClose();
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 409 || error.status === 503)) setError("root", { message: errorMessage(error, "Couldn't start the payment.") });
-      else if (applyFieldErrors(error, setError, ["fiatAmount"]).length) toast.error(errorMessage(error, "Couldn't start the payment. Try again."));
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 503)
+      )
+        setError("root", {
+          message: errorMessage(error, "Couldn't start the payment."),
+        });
+      else if (applyFieldErrors(error, setError, ["fiatAmount"]).length)
+        toast.error(
+          errorMessage(error, "Couldn't start the payment. Try again."),
+        );
     }
   }
 
@@ -55,7 +73,15 @@ export function AddFundsDialog({ open, onClose, onPrepare, onAbort, onStart }: A
         void form.handleSubmit(submit, onAbort)(event);
       }}
     >
-      <TextField control={form.control} name="fiatAmount" label="Amount (MYR)" inputMode="decimal" autoComplete="off" placeholder="100.00" hint={`The ${TOKEN_SYMBOL} you get is quoted after fees.`} />
+      <TextField
+        control={form.control}
+        name="fiatAmount"
+        label="Amount (MYR)"
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder="100.00"
+        hint={`The ${TOKEN_SYMBOL} you get is quoted after fees.`}
+      />
       <p className="flex gap-2 text-xs text-muted-foreground">
         <IdCardIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         {KYC_NOTE}

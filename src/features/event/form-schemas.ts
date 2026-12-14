@@ -3,7 +3,11 @@ import { z } from "zod";
 // Mirrors the backend DTOs in clarix-backend/src/features/event; the server stays authoritative.
 
 export const createEventSchema = z.object({
-  title: z.string().trim().min(1, "Enter a title").max(200, "Use 200 characters or fewer"),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Enter a title")
+    .max(200, "Use 200 characters or fewer"),
   // Empty means no description, which the API takes as null.
   description: z
     .string()

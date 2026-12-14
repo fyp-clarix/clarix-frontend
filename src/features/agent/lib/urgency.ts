@@ -2,9 +2,14 @@
 
 export type UrgencyTone = "high" | "mid" | "low";
 
-export const urgencyTone = (score: number): UrgencyTone => (score >= 70 ? "high" : score >= 40 ? "mid" : "low");
+export const urgencyTone = (score: number): UrgencyTone =>
+  score >= 70 ? "high" : score >= 40 ? "mid" : "low";
 
-export const URGENCY_LABEL: Record<UrgencyTone, string> = { high: "Urgent", mid: "Soon", low: "Can wait" };
+export const URGENCY_LABEL: Record<UrgencyTone, string> = {
+  high: "Urgent",
+  mid: "Soon",
+  low: "Can wait",
+};
 
 /** The breakdown's parts in the order they are shown, points out of 100. */
 export const BREAKDOWN_PARTS = [

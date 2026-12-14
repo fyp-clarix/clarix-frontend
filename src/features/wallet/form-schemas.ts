@@ -1,4 +1,9 @@
-import { FIAT_PATTERN, isPositive, TOKEN_PATTERN, TOKEN_SYMBOL } from "@/lib/token-amount";
+import {
+  FIAT_PATTERN,
+  isPositive,
+  TOKEN_PATTERN,
+  TOKEN_SYMBOL,
+} from "@/lib/token-amount";
 import { z } from "zod";
 
 // Mirrors the backend DTOs in clarix-backend/src/features/payment; the server stays authoritative.
@@ -16,7 +21,10 @@ export const withdrawSchema = z.object({
   tokenAmount: z
     .string()
     .trim()
-    .regex(TOKEN_PATTERN, `Enter an amount of ${TOKEN_SYMBOL} with at most 18 decimal places`)
+    .regex(
+      TOKEN_PATTERN,
+      `Enter an amount of ${TOKEN_SYMBOL} with at most 18 decimal places`,
+    )
     .refine(isPositive, "Enter an amount above 0"),
 });
 

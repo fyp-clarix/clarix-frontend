@@ -1,6 +1,12 @@
 import { TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
-import { formatQuantity, needsAttention, plural, stockStatus, unitTotals } from "../../../lib/inventory-stock";
+import {
+  formatQuantity,
+  needsAttention,
+  plural,
+  stockStatus,
+  unitTotals,
+} from "../../../lib/inventory-stock";
 import type { Category, InventoryItem } from "@/lib/api";
 import { CategoryChip, categoryColor, StockMeter } from "../stock-parts";
 
@@ -12,18 +18,32 @@ type CategoryCardProps = {
   emptyLabel: string;
 };
 
-const card = "relative grid min-w-0 content-start gap-3 overflow-hidden rounded-sm border border-border bg-card p-3.5 pb-4.5 transition-colors hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const card =
+  "relative grid min-w-0 content-start gap-3 overflow-hidden rounded-sm border border-border bg-card p-3.5 pb-4.5 transition-colors hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** One category: what it holds per unit and how many items are healthy. The whole card links to the category's page. */
-export function CategoryCard({ category, rows, href, emptyLabel }: CategoryCardProps) {
+export function CategoryCard({
+  category,
+  rows,
+  href,
+  emptyLabel,
+}: CategoryCardProps) {
   if (rows.length === 0) {
     return (
-      <Link href={href} className={`${card} opacity-70`} style={categoryColor(category.code)}>
+      <Link
+        href={href}
+        className={`${card} opacity-70`}
+        style={categoryColor(category.code)}
+      >
         <div className="flex min-w-0 items-start gap-2.5">
           <CategoryChip code={category.code} />
           <div className="min-w-0">
-            <h3 className="leading-tight font-semibold text-foreground">{category.name}</h3>
-            <p className="mt-0.5 text-[12.5px] text-muted-foreground">{category.supportedType === "SERVICE" ? "Service" : "Goods"}</p>
+            <h3 className="leading-tight font-semibold text-foreground">
+              {category.name}
+            </h3>
+            <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+              {category.supportedType === "SERVICE" ? "Service" : "Goods"}
+            </p>
           </div>
         </div>
         <p className="font-mono text-xs text-muted-foreground">{emptyLabel}</p>
@@ -43,7 +63,9 @@ export function CategoryCard({ category, rows, href, emptyLabel }: CategoryCardP
       <div className="flex min-w-0 items-start gap-2.5">
         <CategoryChip code={category.code} />
         <div className="min-w-0">
-          <h3 className="leading-tight font-semibold text-foreground">{category.name}</h3>
+          <h3 className="leading-tight font-semibold text-foreground">
+            {category.name}
+          </h3>
           <p className="mt-0.5 text-[12.5px] text-muted-foreground">
             {plural(rows.length, "item")} · {plural(sites, "site")}
           </p>
@@ -53,7 +75,9 @@ export function CategoryCard({ category, rows, href, emptyLabel }: CategoryCardP
         {unitTotals(rows).map(({ unit, total }) => (
           <span key={unit}>
             {formatQuantity(total)}
-            <small className="ml-1 text-[12.5px] font-normal text-muted-foreground">{unit}</small>
+            <small className="ml-1 text-[12.5px] font-normal text-muted-foreground">
+              {unit}
+            </small>
           </span>
         ))}
       </div>
@@ -66,7 +90,9 @@ export function CategoryCard({ category, rows, href, emptyLabel }: CategoryCardP
         ) : (
           <span />
         )}
-        <span className="whitespace-nowrap">{judged.length ? `${ok} of ${judged.length} OK` : "No alert levels"}</span>
+        <span className="whitespace-nowrap">
+          {judged.length ? `${ok} of ${judged.length} OK` : "No alert levels"}
+        </span>
       </div>
       <StockMeter value={judged.length ? ok / judged.length : 0} />
     </Link>

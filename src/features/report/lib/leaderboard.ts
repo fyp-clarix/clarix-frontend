@@ -7,9 +7,23 @@ export type Scope = "all" | "organizations" | "people";
 export type Kind = "all" | "deliveries" | "volunteering" | "donations";
 export type Period = "all" | "year" | "30d" | "7d";
 export type Sort = "points" | "missions" | "donated";
-export type Filters = { scope: Scope; kind: Kind; period: Period; sort: Sort; category: string | null; event: string | null };
+export type Filters = {
+  scope: Scope;
+  kind: Kind;
+  period: Period;
+  sort: Sort;
+  category: string | null;
+  event: string | null;
+};
 
-export const DEFAULT_FILTERS: Filters = { scope: "all", kind: "all", period: "all", sort: "points", category: null, event: null };
+export const DEFAULT_FILTERS: Filters = {
+  scope: "all",
+  kind: "all",
+  period: "all",
+  sort: "points",
+  category: null,
+  event: null,
+};
 
 export const SCOPES: { value: Scope; label: string }[] = [
   { value: "all", label: "Everyone" },
@@ -34,7 +48,11 @@ export const SORTS: { value: Sort; label: string }[] = [
   { value: "donated", label: "Amount donated" },
 ];
 
-const pick = <T extends string>(value: string | null, options: { value: T }[], fallback: T): T => (options.some((o) => o.value === value) ? (value as T) : fallback);
+const pick = <T extends string>(
+  value: string | null,
+  options: { value: T }[],
+  fallback: T,
+): T => (options.some((o) => o.value === value) ? (value as T) : fallback);
 
 export function readFilters(search: URLSearchParams): Filters {
   return {
@@ -48,7 +66,15 @@ export function readFilters(search: URLSearchParams): Filters {
 }
 
 export function toParams(f: Filters): LeaderboardParams {
-  return { scope: f.scope, kind: f.kind, period: f.period, sort: f.sort, limit: 50, ...(f.category ? { category: f.category } : {}), ...(f.event ? { eventId: f.event } : {}) };
+  return {
+    scope: f.scope,
+    kind: f.kind,
+    period: f.period,
+    sort: f.sort,
+    limit: 50,
+    ...(f.category ? { category: f.category } : {}),
+    ...(f.event ? { eventId: f.event } : {}),
+  };
 }
 
 export function toSearch(f: Filters): string {
@@ -64,9 +90,17 @@ export function toSearch(f: Filters): string {
 const points = new Intl.NumberFormat("en-MY", { maximumFractionDigits: 2 });
 
 /** The figure a row shows, in the measure the board is ranked by. */
-export function scoreOf(e: LeaderboardEntry, sort: Sort): { value: string; unit: string } {
-  if (sort === "missions") return { value: String(e.deliveries + e.volunteerMissions), unit: e.deliveries + e.volunteerMissions === 1 ? "mission" : "missions" };
-  if (sort === "donated") return { value: formatAmount(e.donated), unit: TOKEN_SYMBOL };
+export function scoreOf(
+  e: LeaderboardEntry,
+  sort: Sort,
+): { value: string; unit: string } {
+  if (sort === "missions")
+    return {
+      value: String(e.deliveries + e.volunteerMissions),
+      unit: e.deliveries + e.volunteerMissions === 1 ? "mission" : "missions",
+    };
+  if (sort === "donated")
+    return { value: formatAmount(e.donated), unit: TOKEN_SYMBOL };
   return { value: points.format(e.points), unit: "pts" };
 }
 
@@ -74,9 +108,30 @@ export const formatPoints = (n: number) => points.format(n);
 
 /** Gold, silver and bronze: the ring, the plinth and the medal of the first three. */
 export const MEDAL = {
-  1: { label: "Gold", from: "#F4D98B", via: "#D4A93C", to: "#8F6A1C", text: "#5B4210", glow: "rgba(212,169,60,0.45)" },
-  2: { label: "Silver", from: "#F1F3F5", via: "#B9C2CA", to: "#6F7B86", text: "#3B444C", glow: "rgba(185,194,202,0.45)" },
-  3: { label: "Bronze", from: "#F0C39B", via: "#B97A48", to: "#6E4220", text: "#4A2A12", glow: "rgba(185,122,72,0.4)" },
+  1: {
+    label: "Gold",
+    from: "#F4D98B",
+    via: "#D4A93C",
+    to: "#8F6A1C",
+    text: "#5B4210",
+    glow: "rgba(212,169,60,0.45)",
+  },
+  2: {
+    label: "Silver",
+    from: "#F1F3F5",
+    via: "#B9C2CA",
+    to: "#6F7B86",
+    text: "#3B444C",
+    glow: "rgba(185,194,202,0.45)",
+  },
+  3: {
+    label: "Bronze",
+    from: "#F0C39B",
+    via: "#B97A48",
+    to: "#6E4220",
+    text: "#4A2A12",
+    glow: "rgba(185,122,72,0.4)",
+  },
 } as const;
 export type Place = keyof typeof MEDAL;
 export const isPlace = (rank: number): rank is Place => rank >= 1 && rank <= 3;

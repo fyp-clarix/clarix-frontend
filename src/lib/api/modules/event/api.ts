@@ -3,6 +3,7 @@ import { imageBody, type UploadedImage } from "../../upload";
 import { unwrap } from "../../errors";
 import type {
   AcceptInvitationBody,
+  ContributeStockBody,
   CreatedEvent,
   CreateEventBody,
   EventDetail,
@@ -60,6 +61,18 @@ export async function listParticipations(orgId: string, { status, page = 1, page
 export async function acceptInvitation(orgId: string, participationId: string, body: AcceptInvitationBody): Promise<Participation> {
   return unwrap(
     await api.POST("/api/v1/organizations/{orgId}/participations/{participationId}/accept", {
+      params: { path: { orgId, participationId } },
+      body,
+    }),
+  );
+}
+
+// ORG_ADMIN or LEAD_COORDINATOR, for an event the organization already takes part in (2026-12-14). At least one row;
+// all or nothing like accepting: 400 for a row that isn't the organization's, 409 if it isn't taking part, the event
+// isn't active, or a row lacks the stock.
+export async function contributeStock(orgId: string, participationId: string, body: ContributeStockBody): Promise<Participation> {
+  return unwrap(
+    await api.POST("/api/v1/organizations/{orgId}/participations/{participationId}/contributions", {
       params: { path: { orgId, participationId } },
       body,
     }),

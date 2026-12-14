@@ -6,7 +6,14 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import styles from "./landing.module.css";
 import { MagneticLink } from "./magnetic-link";
 import { SplitFlap } from "@/components/display/split-flap";
@@ -17,11 +24,25 @@ import { World } from "./world";
 
 // Each word rises in after the one before it; i sets its delay.
 const HEADLINE = [
-  { words: [{ w: "Help", i: 0 }, { w: "finds", i: 1 }], accent: false },
-  { words: [{ w: "its", i: 2 }, { w: "way.", i: 3 }], accent: true },
+  {
+    words: [
+      { w: "Help", i: 0 },
+      { w: "finds", i: 1 },
+    ],
+    accent: false,
+  },
+  {
+    words: [
+      { w: "its", i: 2 },
+      { w: "way.", i: 3 },
+    ],
+    accent: true,
+  },
 ];
 
-const reduceMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () =>
+  typeof window !== "undefined" &&
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The public landing page at "/": the hero stack and four pinned worlds. Design: docs/frontend-plan.md#landing-page-design */
 export function LandingPage() {
@@ -36,23 +57,38 @@ export function LandingPage() {
   // The hero's own intro (headline rise, call-to-action ping) holds until the splash starts to open.
   const [introWait, setIntroWait] = useState(true);
   const openIntro = useCallback(() => setIntroWait(false), []);
-  const onAgentsEnter = useCallback(() => setEventTitle("BANJIR PANTAI TIMUR"), []);
+  const onAgentsEnter = useCallback(
+    () => setEventTitle("BANJIR PANTAI TIMUR"),
+    [],
+  );
   // The worlds follow the site theme (light by default since 2026-12-01); null until the theme is known in the browser.
   const { resolvedTheme } = useTheme();
   const hydrated = useHydrated();
-  useWorldLoop(rootRef, onAgentsEnter, hydrated && resolvedTheme ? resolvedTheme === "dark" : null);
+  useWorldLoop(
+    rootRef,
+    onAgentsEnter,
+    hydrated && resolvedTheme ? resolvedTheme === "dark" : null,
+  );
 
   const signedOut = !account;
 
   return (
-    <div ref={rootRef} className={styles.root} data-intro={introWait ? "wait" : undefined}>
+    <div
+      ref={rootRef}
+      className={styles.root}
+      data-intro={introWait ? "wait" : undefined}
+    >
       <SplashScreen onOpen={openIntro} />
       <div className={styles.grain} aria-hidden="true" />
 
       <main>
         <section className={styles.hero} data-hero>
           <div className={styles.heroGl} data-role="gl" aria-hidden="true" />
-          <div className={styles.labels} data-role="labels" aria-hidden="true" />
+          <div
+            className={styles.labels}
+            data-role="labels"
+            aria-hidden="true"
+          />
           <div className={`${styles.wrap} ${styles.heroIn}`}>
             <div className={styles.heroCopy}>
               <h1 aria-label="Help finds its way.">
@@ -66,14 +102,27 @@ export function LandingPage() {
                       </span>
                     </Fragment>
                   ));
-                  return line.accent ? <em key={li}>{words}</em> : <span key={li}>{words}</span>;
+                  return line.accent ? (
+                    <em key={li}>{words}</em>
+                  ) : (
+                    <span key={li}>{words}</span>
+                  );
                 })}
               </h1>
-              <p className={styles.sub}>Relief teams, volunteers and donors, connected to people in need.</p>
+              <p className={styles.sub}>
+                Relief teams, volunteers and donors, connected to people in
+                need.
+              </p>
               {signedOut && (
                 <>
-                  <MagneticLink className={`${styles.btn} ${styles.brass} ${styles.ctaBig}`} href="/register">
-                    Answer the call <span className={styles.arr} aria-hidden="true">→</span>
+                  <MagneticLink
+                    className={`${styles.btn} ${styles.brass} ${styles.ctaBig}`}
+                    href="/register"
+                  >
+                    Answer the call{" "}
+                    <span className={styles.arr} aria-hidden="true">
+                      →
+                    </span>
                   </MagneticLink>
                   <p className={styles.signin}>
                     Already answering? <Link href="/login">Sign in</Link>
@@ -112,7 +161,12 @@ export function LandingPage() {
         <World name="agents" len={620}>
           <div className={styles.event} data-role="event" aria-hidden="true">
             <span className={styles.lbl}>Official event · simulated</span>
-            <SplitFlap className={styles.evflap} text={eventTitle} length={19} instant={reduceMotion()} />
+            <SplitFlap
+              className={styles.evflap}
+              text={eventTitle}
+              length={19}
+              instant={reduceMotion()}
+            />
             <span className={styles.evsub}>Lead coordinator accepted</span>
             <span className={styles.req} data-role="req">
               PPS SK Manik Urai · 1,200 L water
@@ -128,12 +182,19 @@ export function LandingPage() {
               </h2>
             </div>
           </div>
-          <svg className={styles.cursor} data-role="cursor" viewBox="0 0 24 24" aria-hidden="true">
+          <svg
+            className={styles.cursor}
+            data-role="cursor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path d="M4 2l15 9-6.5 1.6L9 19z" />
           </svg>
           <div className={styles.foot}>
             <div className={`${styles.wrap} ${styles.footInner}`}>
-              <span>Clarix&apos;s own agents · event and figures simulated</span>
+              <span>
+                Clarix&apos;s own agents · event and figures simulated
+              </span>
             </div>
           </div>
         </World>
@@ -151,14 +212,27 @@ export function LandingPage() {
           </div>
           <div className={styles.foot}>
             <div className={`${styles.wrap} ${styles.footInner}`}>
-              <span className={styles.status} data-role="status" aria-live="polite">
+              <span
+                className={styles.status}
+                data-role="status"
+                aria-live="polite"
+              >
                 Every link matches.
               </span>
               <span className={styles.ctl}>
-                <button className={`${styles.btn} ${styles.small} ${styles.warn}`} data-role="tamper" type="button">
+                <button
+                  className={`${styles.btn} ${styles.small} ${styles.warn}`}
+                  data-role="tamper"
+                  type="button"
+                >
                   Edit a block
                 </button>
-                <button className={`${styles.btn} ${styles.small}`} data-role="restore" type="button" hidden>
+                <button
+                  className={`${styles.btn} ${styles.small}`}
+                  data-role="restore"
+                  type="button"
+                  hidden
+                >
                   Restore
                 </button>
               </span>
@@ -184,11 +258,22 @@ export function LandingPage() {
 
         <section className={styles.cta}>
           <div className={styles.wrap}>
-            <span className={styles.lbl}>{signedOut ? "Seat open" : "You're in"}</span>
-            <SplitFlap className={styles.bigflap} text="YOUR TURN" length={9} whenVisible instant={reduceMotion()} />
+            <span className={styles.lbl}>
+              {signedOut ? "Seat open" : "You're in"}
+            </span>
+            <SplitFlap
+              className={styles.bigflap}
+              text="YOUR TURN"
+              length={9}
+              whenVisible
+              instant={reduceMotion()}
+            />
             {signedOut && (
               <div className={styles.ctas}>
-                <Link className={`${styles.btn} ${styles.brass}`} href="/register">
+                <Link
+                  className={`${styles.btn} ${styles.brass}`}
+                  href="/register"
+                >
                   Answer the call →
                 </Link>
                 <Link className={styles.btn} href="/login">
@@ -200,7 +285,12 @@ export function LandingPage() {
           <footer className={styles.footer}>
             <div className={`${styles.wrap} ${styles.footerInner}`}>
               <span>CLARIX · Final-year academic project</span>
-              <a className={styles.footerLink} href={DEVELOPER_GITHUB} target="_blank" rel="noreferrer">
+              <a
+                className={styles.footerLink}
+                href={DEVELOPER_GITHUB}
+                target="_blank"
+                rel="noreferrer"
+              >
                 Developer · github.com/sirius-04 ↗
               </a>
               <span>Simulated events and data. No real money moves.</span>

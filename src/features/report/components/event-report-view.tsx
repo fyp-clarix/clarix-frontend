@@ -9,7 +9,9 @@ import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useState } from "react";
-import { displayUnit, fmtCount,
+import {
+  displayUnit,
+  fmtCount,
   fmtHours,
   fmtQty,
   fmtUsdc,

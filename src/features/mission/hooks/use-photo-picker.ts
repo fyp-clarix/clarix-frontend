@@ -8,7 +8,8 @@ export type PickedPhoto = { id: string; file: File; preview: string };
 
 // What the browser can check before uploading. The server checks again, by the file's bytes.
 function problemWith(file: File): string | null {
-  if (!(IMAGE_LIMITS.types as readonly string[]).includes(file.type)) return `${file.name} isn't a JPEG, PNG or WebP image.`;
+  if (!(IMAGE_LIMITS.types as readonly string[]).includes(file.type))
+    return `${file.name} isn't a JPEG, PNG or WebP image.`;
   if (file.size > IMAGE_LIMITS.maxBytes) return `${file.name} is over 5 MB.`;
   return null;
 }
@@ -47,7 +48,8 @@ export function usePhotoPicker() {
         accepted.push({ id: preview, file, preview });
       }
     }
-    if (chosen.length - issues.length > room) issues.push(`Up to ${PROOF_LIMITS.maxPhotos} photos.`);
+    if (chosen.length - issues.length > room)
+      issues.push(`Up to ${PROOF_LIMITS.maxPhotos} photos.`);
     setProblem(issues[0] ?? null);
     if (accepted.length) setPhotos((current) => [...current, ...accepted]);
   }
@@ -65,5 +67,12 @@ export function usePhotoPicker() {
     setProblem(null);
   }
 
-  return { photos, problem, add, remove, clear, full: photos.length >= PROOF_LIMITS.maxPhotos };
+  return {
+    photos,
+    problem,
+    add,
+    remove,
+    clear,
+    full: photos.length >= PROOF_LIMITS.maxPhotos,
+  };
 }

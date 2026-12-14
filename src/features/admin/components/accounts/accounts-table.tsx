@@ -3,7 +3,14 @@
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { AccountStatus, AdminAccountRow, PlatformRole } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,7 +27,10 @@ type AccountsTableProps = {
   onAction: (row: AdminAccountRow, action: StatusAction) => void;
 };
 
-const ROLE: Record<PlatformRole, string> = { SYSTEM_ADMIN: "Admin", MEMBER: "Member" };
+const ROLE: Record<PlatformRole, string> = {
+  SYSTEM_ADMIN: "Admin",
+  MEMBER: "Member",
+};
 
 const STATUS: Record<AccountStatus, { label: string; dot: string }> = {
   ACTIVE: { label: "Active", dot: "bg-chart-2" },
@@ -29,7 +39,8 @@ const STATUS: Record<AccountStatus, { label: string; dot: string }> = {
 };
 
 const COLUMNS = 5;
-const head = "h-10 font-mono text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase";
+const head =
+  "h-10 font-mono text-[10px] font-semibold tracking-[0.16em] text-muted-foreground uppercase";
 
 // Active accounts can be suspended and suspended ones reactivated; your own row and closed accounts have no action.
 function actionFor(row: AdminAccountRow, selfId: string): StatusAction | null {
@@ -40,7 +51,15 @@ function actionFor(row: AdminAccountRow, selfId: string): StatusAction | null {
 }
 
 /** The account list, with loading, empty and error states. Scrolls sideways inside its card on narrow screens. */
-export function AccountsTable({ rows, isLoading, isError, selfId, onRetry, onClearFilters, onAction }: AccountsTableProps) {
+export function AccountsTable({
+  rows,
+  isLoading,
+  isError,
+  selfId,
+  onRetry,
+  onClearFilters,
+  onAction,
+}: AccountsTableProps) {
   return (
     <div className="overflow-x-auto rounded-sm border border-border bg-card">
       <Table className="min-w-[640px]">
@@ -63,17 +82,30 @@ export function AccountsTable({ rows, isLoading, isError, selfId, onRetry, onCle
                   <Skeleton className="h-4 w-36" />
                   <Skeleton className="mt-1.5 h-3 w-48" />
                 </TableCell>
-                <TableCell><Skeleton className="h-3 w-14" /></TableCell>
-                <TableCell><Skeleton className="h-3 w-20" /></TableCell>
-                <TableCell><Skeleton className="h-3 w-24" /></TableCell>
+                <TableCell>
+                  <Skeleton className="h-3 w-14" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-3 w-20" />
+                </TableCell>
+                <TableCell>
+                  <Skeleton className="h-3 w-24" />
+                </TableCell>
                 <TableCell className="pr-5" />
               </TableRow>
             ))
           ) : isError && !rows ? (
             <TableRow className="hover:bg-transparent">
               <TableCell colSpan={COLUMNS} className="py-14 text-center">
-                <p className="text-sm text-muted-foreground">Couldn&apos;t load accounts.</p>
-                <Button variant="outline" size="sm" className="mt-3 rounded-sm" onClick={onRetry}>
+                <p className="text-sm text-muted-foreground">
+                  Couldn&apos;t load accounts.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 rounded-sm"
+                  onClick={onRetry}
+                >
                   Retry
                 </Button>
               </TableCell>
@@ -81,9 +113,16 @@ export function AccountsTable({ rows, isLoading, isError, selfId, onRetry, onCle
           ) : !rows?.length ? (
             <TableRow className="hover:bg-transparent">
               <TableCell colSpan={COLUMNS} className="py-14 text-center">
-                <p className="text-sm text-muted-foreground">No accounts match.</p>
+                <p className="text-sm text-muted-foreground">
+                  No accounts match.
+                </p>
                 {onClearFilters && (
-                  <Button variant="link" size="sm" className="mt-1 text-foreground" onClick={onClearFilters}>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="mt-1 text-foreground"
+                    onClick={onClearFilters}
+                  >
                     Clear filters
                   </Button>
                 )}
@@ -97,24 +136,42 @@ export function AccountsTable({ rows, isLoading, isError, selfId, onRetry, onCle
                 <TableRow key={row.id}>
                   <TableCell className="max-w-80 py-3 pl-5">
                     <div className="flex min-w-0 items-center gap-3">
-                      <EntityAvatar url={row.avatarUrl} id={row.id} name={row.displayName} size={32} />
+                      <EntityAvatar
+                        url={row.avatarUrl}
+                        id={row.id}
+                        name={row.displayName}
+                        size={32}
+                      />
                       <div className="min-w-0">
                         <div className="truncate font-medium text-foreground">
                           {row.displayName}
-                          {row.id === selfId && <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">You</span>}
+                          {row.id === selfId && (
+                            <span className="ml-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+                              You
+                            </span>
+                          )}
                         </div>
-                        <div className="truncate text-xs text-muted-foreground">{row.email}</div>
+                        <div className="truncate text-xs text-muted-foreground">
+                          {row.email}
+                        </div>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">{ROLE[row.platformRole]}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    {ROLE[row.platformRole]}
+                  </TableCell>
                   <TableCell>
                     <span className="inline-flex items-center gap-2 text-sm">
-                      <span className={cn("size-1.5 rounded-full", status.dot)} aria-hidden="true" />
+                      <span
+                        className={cn("size-1.5 rounded-full", status.dot)}
+                        aria-hidden="true"
+                      />
                       {status.label}
                     </span>
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">{dateFormat.format(new Date(row.createdAt))}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {dateFormat.format(new Date(row.createdAt))}
+                  </TableCell>
                   <TableCell className="pr-5 text-right">
                     {action && (
                       <Button
@@ -122,7 +179,9 @@ export function AccountsTable({ rows, isLoading, isError, selfId, onRetry, onCle
                         size="sm"
                         className={cn(
                           "rounded-sm",
-                          action === "suspend" ? "text-destructive hover:bg-destructive/10 hover:text-destructive" : "text-foreground",
+                          action === "suspend"
+                            ? "text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            : "text-foreground",
                         )}
                         onClick={() => onAction(row, action)}
                         aria-label={`${action === "suspend" ? "Suspend" : "Reactivate"} ${row.displayName}`}
