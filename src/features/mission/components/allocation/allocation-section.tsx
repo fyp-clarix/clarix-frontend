@@ -37,6 +37,8 @@ import { AllocationSankey } from "./allocation-sankey";
 
 type View = "matrix" | "sankey";
 
+const ALL_LANES = "all";
+
 // One page of 100 covers a simulation event's proposals.
 const ALL = { pageSize: 100 } as const;
 
@@ -67,8 +69,8 @@ type AllocationSectionProps = {
 };
 
 /**
- * Workspace → Events → one event, for the lead organization: who gives what to which request, one category and unit at
- * a time. The flow shows proportions; the matrix is where lead coordinators (`canAllocate`) propose and withdraw.
+ * Workspace → Events → one event, for the lead organization: who gives what to which request, every category in one
+ * matrix (2026-12-14; one category and unit can still be picked). The flow shows proportions; the matrix is where lead coordinators (`canAllocate`) propose and withdraw.
  * Another organization accepts before its stock becomes a mission; the lead's own is committed at once.
  */
 export function AllocationSection({
@@ -112,7 +114,8 @@ export function AllocationSection({
     [openMissions.data, doneMissions.data, cancelledMissions.data],
   );
 
-  const [laneKey, setLaneKey] = useState<string | null>(null);
+  // Every category in one matrix by default (2026-12-14); one category narrows it.
+  const [laneKey, setLaneKey] = useState<string>(ALL_LANES);
   const [status, setStatus] = useState<BoardStatus>("all");
   const [sort, setSort] = useState<BoardSort>("short");
   const [view, setView] = useState<View>("matrix");
@@ -126,7 +129,13 @@ export function AllocationSection({
     () => (needs.data && event.data ? boardLanes(needs.data, event.data) : []),
     [needs.data, event.data],
   );
-  const lane = lanes.find((l) => l.key === laneKey) ?? lanes[0];
+  const picked = useMemo(
+    () => lanes.filter((l) => l.key === laneKey),
+    [lanes, laneKey],
+  );
+  // A category that has since gone (its last item closed) falls back to all of them.
+  const shownLanes = picked.length ? picked : lanes;
+  const selectValue = picked.length ? laneKey : ALL_LANES;
 
   // The ask whose cell is open: from a notification's link, or a chip in "asks for your stock".
   const [focus, setFocus] = useState<string | null>(focusProposal ?? null);
@@ -150,12 +159,16 @@ export function AllocationSection({
     openAsk(target);
   }
   usePageContext(
-    lane
-      ? { view: `${lane.name} (${lane.unit}), ${view} view`, level: 2 }
+    lanes.length
+      ? {
+          view: `${picked.length ? `${picked[0].name} (${picked[0].unit})` : "all categories"}, ${view} view`,
+          level: 2,
+        }
       : null,
   );
-  const board = useMemo(() => {
-    if (!lane || !needs.data || !event.data) return null;
+  // One board per category and unit, so different units are never added together; the matrix shows them as sections.
+  const boards = useMemo(() => {
+    if (!needs.data || !event.data) return null;
     // Waiting and accepted come from two queries that refresh one after the other: just after an ask is accepted,
     // both can hold it. Keep one per id, the accepted copy (listed second) winning.
     const proposals = [
@@ -165,17 +178,21 @@ export function AllocationSection({
         ),
       ).values(),
     ];
-    const built = buildBoard({
-      lane,
-      needs: needs.data,
-      event: event.data,
-      organizations,
-      colorOf,
-      proposals,
-    });
-    return { ...built, items: sortItems(built, sort) };
+    return shownLanes
+      .map((lane) => {
+        const built = buildBoard({
+          lane,
+          needs: needs.data,
+          event: event.data,
+          organizations,
+          colorOf,
+          proposals,
+        });
+        return { ...built, items: sortItems(built, sort) };
+      })
+      .filter((b) => b.items.length > 0 || b.flows.length > 0);
   }, [
-    lane,
+    shownLanes,
     needs.data,
     event.data,
     organizations,
@@ -216,7 +233,7 @@ export function AllocationSection({
           ])
         }
       >
-        {board && lane && (
+        {boards && (
           <div className="grid gap-4">
             {/* Filters, shared by both views. */}
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -224,11 +241,14 @@ export function AllocationSection({
                 <label className="grid gap-1">
                   <span className={eyebrow}>Category</span>
                   <Select
-                    items={lanes.map((l) => ({
-                      value: l.key,
-                      label: `${l.name} · ${l.unit}`,
-                    }))}
-                    value={lane.key}
+                    items={[
+                      { value: ALL_LANES, label: "All categories" },
+                      ...lanes.map((l) => ({
+                        value: l.key,
+                        label: `${l.name} · ${l.unit}`,
+                      })),
+                    ]}
+                    value={selectValue}
                     onValueChange={(v) => v && setLaneKey(v)}
                   >
                     <SelectTrigger
@@ -242,6 +262,14 @@ export function AllocationSection({
                       alignItemWithTrigger={false}
                       className="w-auto min-w-(--anchor-width)"
                     >
+                      <SelectItem value={ALL_LANES}>
+                        <span className="flex w-full items-center gap-2.5">
+                          All categories
+                          <span className="ml-auto pl-6 font-mono text-[11px] text-muted-foreground tabular-nums">
+                            {lanes.reduce((n, l) => n + l.openItems, 0)} open
+                          </span>
+                        </span>
+                      </SelectItem>
                       {lanes.map((l) => (
                         <SelectItem key={l.key} value={l.key}>
                           <span className="flex w-full items-center gap-2.5">
@@ -313,10 +341,27 @@ export function AllocationSection({
             </div>
 
             {view === "sankey" ? (
-              <AllocationSankey board={board} status={status} />
+              // A flow adds quantities up, so each category and unit keeps its own.
+              <div className="grid gap-6">
+                {boards.map((board) => (
+                  <div key={board.lane.key} className="grid gap-2">
+                    {boards.length > 1 && (
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <CategoryChip code={board.lane.code} size="sm" />
+                        {board.lane.name}{" "}
+                        <span className="font-mono text-xs font-normal text-muted-foreground">
+                          {board.lane.unit}
+                        </span>
+                      </h3>
+                    )}
+                    <AllocationSankey board={board} status={status} />
+                  </div>
+                ))}
+              </div>
             ) : (
               <AllocationMatrix
-                board={board}
+                boards={boards}
+                organizations={organizations}
                 status={status}
                 orgId={orgId}
                 eventId={eventId}

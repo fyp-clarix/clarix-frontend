@@ -13,3 +13,9 @@ export function timeAgo(iso: string, now: number): string {
   if (hours < 48) return "yesterday";
   return new Intl.DateTimeFormat("en-MY", { day: "numeric", month: "short" }).format(new Date(iso));
 }
+
+/**
+ * "REQ-3F9A1C": a short, readable request ID for lists and matrices. Request IDs are UUIDv7, whose leading digits are
+ * a timestamp shared by requests made together, so the tail (random) is the part that tells them apart.
+ */
+export const requestRef = (id: string) => `REQ-${id.replaceAll("-", "").slice(-6).toUpperCase()}`;

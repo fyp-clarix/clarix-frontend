@@ -10673,6 +10673,8 @@ export interface operations {
                 action?: "ASSIGNMENT_ACCEPTED" | "MISSION_COMPLETED" | "DONATION_CONFIRMED";
                 /** @description Only this organization's records: stock it accepted, missions it completed, donations to its wallet */
                 organizationId?: string;
+                /** @description Only this event's records: stock accepted for its requests, missions completed for them, donations to them */
+                eventId?: string;
             };
             header?: never;
             path?: never;

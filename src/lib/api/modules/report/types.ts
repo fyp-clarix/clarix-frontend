@@ -8,7 +8,7 @@ export type PublicLedger = Json<Ledger["responses"][200]>;
 export type PublicLedgerItem = PublicLedger["items"][number];
 export type PublicLedgerAction = PublicLedgerItem["action"];
 
-export type ListPublicLedgerParams = { action?: PublicLedgerAction; organizationId?: string; page?: number; pageSize?: number };
+export type ListPublicLedgerParams = { action?: PublicLedgerAction; organizationId?: string; eventId?: string; page?: number; pageSize?: number };
 
 type EventReportOp = paths["/api/v1/organizations/{orgId}/events/{eventId}/report"]["get"];
 type ContributionOp = paths["/api/v1/organizations/{orgId}/reports/contribution"]["get"];

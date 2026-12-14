@@ -1,5 +1,6 @@
 import type {
   AppNotification,
+  EvidenceReason,
   NotificationParams,
   NotificationType,
 } from "@/lib/api";
@@ -25,6 +26,19 @@ export type ReaderContext = { orgId: string | null; isAdmin: boolean };
 
 const qty = (q: string, unit: string) => `${formatQuantity(q)} ${unit}`;
 const usdc = (amount: string) => `${formatAmount(amount)} ${TOKEN_SYMBOL}`;
+/** "a photo reused from another mission, completed within minutes", for an evidence flag. */
+export const EVIDENCE_REASON: Record<EvidenceReason, string> = {
+  REUSED_PHOTO: "a photo reused from another mission",
+  TOO_FAST: "completed within minutes of being accepted",
+  SMALL_PHOTOS: "only very small photos",
+  REPEATED_PHOTO: "the same photo attached twice",
+  PHOTO_MISMATCH: "an AI reading says the photos don't show the item",
+  NOT_A_PHOTO: "an AI reading says it's a screenshot or stock image",
+  QUANTITY_MISMATCH: "an AI reading says the quantity can't be right",
+  PHOTO_DOUBT: "an AI reading wasn't sure the photos show the delivery",
+};
+const evidenceReasons = (reasons: EvidenceReason[]) =>
+  reasons.map((r) => EVIDENCE_REASON[r]).join(", ");
 const ROLE: Record<string, string> = {
   ORG_ADMIN: "admin",
   LEAD_COORDINATOR: "lead coordinator",
@@ -215,6 +229,10 @@ const COPY: { [K in NotificationType]: Copy<K> } = {
       icon: p.recommendationType === "SHORTAGE_ALERT" ? "alert" : "stock",
     };
   },
+  DELIVERY_EVIDENCE_FLAGGED: (p) => ({
+    title: `The delivery proof for ${p.itemDescription} on ${p.requestTitle} may need a look: ${evidenceReasons(p.reasons)}. The mission is unchanged.`,
+    icon: "alert",
+  }),
   MISSION_STALLED: (p) => ({
     title:
       p.stage === "NO_VOLUNTEER"

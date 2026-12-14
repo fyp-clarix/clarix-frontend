@@ -48,7 +48,9 @@ export function suggestionHeadline(
     case "REVIEW_FLAG":
       return action.kind === "SUSPICIOUS_APPEAL"
         ? { title: "An appeal may need a look", detail: null }
-        : { title: "Possible duplicate request", detail: eventTitle };
+        : action.kind === "SUSPICIOUS_EVIDENCE"
+          ? { title: "Delivery proof may need a look", detail: eventTitle }
+          : { title: "Possible duplicate request", detail: eventTitle };
     default:
       return { title: "Suggestion", detail };
   }

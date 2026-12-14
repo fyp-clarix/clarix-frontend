@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { displayUnit, fmtQty } from "../lib/numbers";
 import { useOrganizationActivity } from "../queries";
 
@@ -91,11 +91,38 @@ function sentence(e: Entry) {
  * to its wallet. Each line shows whether it is recorded on the blockchain yet and can be checked against it.
  */
 export function OrganizationActivity({ orgId }: { orgId: string }) {
+  return (
+    <PublicActivity
+      filter={{ organizationId: orgId }}
+      title="Activity"
+      sub="Everything it did in the open, each line on the public record."
+    />
+  );
+}
+
+/**
+ * Public records, newest first, for one organization or one event (2026-12-14: the event transparency report). Each
+ * line says whether it is sealed on the blockchain yet and has a Check that verifies it in the browser.
+ */
+export function PublicActivity({
+  filter,
+  title,
+  sub,
+  headerExtra,
+}: {
+  filter: { organizationId: string } | { eventId: string };
+  title: string;
+  sub: string;
+  /** Shown under the heading, e.g. how much of the record is sealed. */
+  headerExtra?: ReactNode;
+}) {
+  const headingId = useId();
+  const inEvent = "eventId" in filter;
   const [action, setAction] = useState<PublicLedgerAction | null>(null);
   const [page, setPage] = useState(1);
   const [checking, setChecking] = useState<CheckSubject | null>(null);
   const activity = useOrganizationActivity({
-    organizationId: orgId,
+    ...filter,
     page,
     pageSize: PAGE_SIZE,
     ...(action ? { action } : {}),
@@ -103,18 +130,17 @@ export function OrganizationActivity({ orgId }: { orgId: string }) {
   const items = activity.data?.items ?? [];
 
   return (
-    <section aria-labelledby="org-activity" className="grid gap-4">
+    <section aria-labelledby={headingId} className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           <h2
-            id="org-activity"
+            id={headingId}
             className="font-heading text-[1.75rem] leading-none font-extrabold uppercase"
           >
-            Activity
+            {title}
           </h2>
-          <p className="text-[13px] text-muted-foreground">
-            Everything it did in the open, each line on the public record.
-          </p>
+          <p className="text-[13px] text-muted-foreground">{sub}</p>
+          {headerExtra}
         </div>
         <div
           role="tablist"
@@ -219,7 +245,7 @@ export function OrganizationActivity({ orgId }: { orgId: string }) {
                         {e.request.title}
                       </Link>
                     )}
-                    {e.event && (
+                    {e.event && !inEvent && (
                       <Link
                         href={`/events/${e.event.id}`}
                         className="hover:text-foreground hover:underline"

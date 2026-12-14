@@ -4,10 +4,12 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ApiError,
+  type EvidenceReason,
   type ProposedAction,
   type Recommendation,
   type ScoreBreakdown,
 } from "@/lib/api";
+import { EVIDENCE_REASON } from "@/features/notification/lib/copy";
 import { dateTimeFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ArrowUpRightIcon } from "lucide-react";
@@ -342,6 +344,46 @@ export function SuggestionCard({
             </p>
           </div>
         )}
+
+      {type === "REVIEW_FLAG" && action.kind === "SUSPICIOUS_EVIDENCE" && (
+        <div className="grid gap-2">
+          {action.reasons?.length ? (
+            <ul className={cn("list-disc pl-5", text)}>
+              {action.reasons.map((r) => (
+                <li key={r}>
+                  {EVIDENCE_REASON[r as EvidenceReason] ?? r}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {action.missionId && (
+            <Link
+              href={`/missions/${action.missionId}`}
+              className="inline-flex w-fit items-center gap-1 text-[13px] font-medium text-primary underline-offset-2 hover:underline"
+            >
+              Open the mission and its proof{" "}
+              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+            </Link>
+          )}
+          {action.photoReview && (
+            <p className="text-[12px] text-muted-foreground">
+              <span className="font-medium text-foreground">
+                AI reading of the photos
+              </span>
+              {typeof action.photoReview.confidence === "number" &&
+                ` (${num(action.photoReview.confidence * 100, 0)}% sure)`}
+              {action.photoReview.notes?.length
+                ? `: ${action.photoReview.notes.join("; ")}`
+                : ""}
+              . It can be wrong; look at the photos yourself.
+            </p>
+          )}
+          <p className="text-[12px] text-muted-foreground">
+            The requester was told too. The mission stays completed; this only
+            asks a person to check.
+          </p>
+        </div>
+      )}
 
       {type === "REVIEW_FLAG" && action.kind === "SUSPICIOUS_APPEAL" && (
         <div className="grid gap-2">

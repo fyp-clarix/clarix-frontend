@@ -99,7 +99,7 @@ export const useLeaderboardEvents = () => {
   });
 };
 
-/** An organization's public records for its profile, on the Transparency page's ledger key. */
+/** An organization's or an event's public records, on the Transparency page's ledger key. */
 export const useOrganizationActivity = (params: ListPublicLedgerParams) =>
   useQuery({
     queryKey: queryKeys.transparency.ledger(params),

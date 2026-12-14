@@ -1,16 +1,24 @@
 "use client";
 
 import { EntityAvatar } from "@/components/display/entity-avatar";
-import { buttonVariants } from "@/components/ui/button";
+import { Pager } from "@/components/table/pager";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusLabel } from "@/features/event/components/status-label";
 import { EVENT_STATUS } from "@/features/event/constants";
-import type { PublicEventReport } from "@/lib/api";
-import { dateTimeFormat } from "@/lib/format";
+import { ItemProgress } from "@/features/request/components/item-progress";
+import { usePublicEvent } from "@/features/request/queries";
+import type {
+  PublicEventDetail,
+  PublicEventReport,
+  PublicRequest,
+} from "@/lib/api";
+import { dateTimeFormat, requestRef } from "@/lib/format";
 import { TOKEN_SYMBOL } from "@/lib/token-amount";
 import { cn } from "@/lib/utils";
-import { ShieldCheckIcon } from "lucide-react";
+import { CheckIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import { usePublicEventReport as usePublicEventReportQuery } from "../queries";
 import {
   displayUnit,
@@ -25,7 +33,6 @@ import {
 } from "../lib/numbers";
 import {
   BarRows,
-  Donut,
   EvidenceNote,
   Kpi,
   KpiRow,
@@ -33,16 +40,22 @@ import {
   ReportMasthead,
   ReportState,
   Ring,
-  tableCell,
-  tableHead,
+  sectionTitle,
 } from "./report-parts";
+import { PublicActivity } from "./organization-activity";
 
-/** T1 /events/[eventId]/report: one event's public transparency report. */
+const REQUESTS_PER_PAGE = 6;
+
+/**
+ * T1 /events/[eventId]/report: one event's public transparency report, redesigned 2026-12-14 around one question,
+ * "was the need met, and can I check it?": the headline figures, then every request asked vs delivered, where the money
+ * went, who delivered, and the event's own public record, each line checkable against the blockchain here.
+ */
 export function PublicEventReportView() {
   const { eventId } = useParams<{ eventId: string }>();
   const report = usePublicEventReportQuery(eventId);
   return (
-    <main className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-7 px-5 pt-26 pb-16 print:pt-0">
+    <main className="mx-auto grid w-full max-w-7xl flex-1 content-start gap-8 px-5 pt-26 pb-16 print:pt-0">
       <ReportState
         query={report}
         notFound="There's no report for this event yet."
@@ -55,27 +68,9 @@ export function PublicEventReportView() {
 
 function Body({ report }: { report: PublicEventReport }) {
   const { event, money, aid, organizations, integrity } = report;
-  const covered = money.covered === null ? null : money.covered * 100;
-  const slices = [
-    ...money.toOrganizations.map((o) => ({
-      key: o.organization.id,
-      label: o.organization.name,
-      value: Number(o.donated),
-      display: `${fmtUsdc(o.donated)} ${TOKEN_SYMBOL}`,
-      href: `/organizations/${o.organization.id}`,
-    })),
-    ...(Number(money.toMembers.donated) > 0
-      ? [
-          {
-            key: "members",
-            label: `Members (${fmtSmall(money.toMembers.recipients)})`,
-            value: Number(money.toMembers.donated),
-            display: `${fmtUsdc(money.toMembers.donated)} ${TOKEN_SYMBOL}`,
-          },
-        ]
-      : []),
-  ];
-  const recorded = share(integrity.anchored, integrity.publicRecords);
+  const needs = usePublicEvent(event.id);
+  const met = share(aid.itemsMet, aid.items);
+  const sealed = share(integrity.anchored, integrity.publicRecords);
 
   return (
     <>
@@ -112,54 +107,101 @@ function Body({ report }: { report: PublicEventReport }) {
         }
       />
 
-      <KpiRow>
-        <Kpi
-          label="Donated"
-          value={fmtUsdc(money.donated)}
-          unit={TOKEN_SYMBOL}
-          hint={`from ${fmtCount(money.donations)} donations`}
-        />
-        <Kpi
-          label="Funds targets covered"
-          value={fmtPct(money.covered)}
-          hint={`of ${fmtUsdc(money.fundsTarget)} ${TOKEN_SYMBOL} asked`}
-        >
-          <Ring value={covered ?? 0} />
-        </Kpi>
-        <Kpi
-          label="Items fully met"
-          value={fmtCount(aid.itemsMet)}
-          unit={`of ${fmtCount(aid.items)}`}
-        >
-          <Ring value={share(aid.itemsMet, aid.items)} color="var(--chart-2)" />
-        </Kpi>
-        <Kpi
-          label="Missions completed"
-          value={fmtCount(aid.missionsCompleted)}
-          hint={`${fmtCount(aid.proofPhotos)} photos, contributor-submitted`}
-        />
-      </KpiRow>
+      {/* The answer first, in words; the figures below back it up. */}
+      <section aria-label="Summary" className="grid gap-4">
+        <p className="max-w-[60ch] text-xl leading-snug text-foreground sm:text-2xl">
+          <strong className="font-semibold">
+            {fmtCount(aid.itemsMet)} of {fmtCount(aid.items)}
+          </strong>{" "}
+          requested items are fully met.{" "}
+          <strong className="font-semibold">
+            {fmtUsdc(money.donated)} {TOKEN_SYMBOL}
+          </strong>{" "}
+          was donated, and{" "}
+          <strong className="font-semibold">
+            {fmtCount(aid.missionsCompleted)}
+          </strong>{" "}
+          {aid.missionsCompleted === 1 ? "delivery was" : "deliveries were"}{" "}
+          completed.
+        </p>
+        <KpiRow>
+          <Kpi
+            label="Needs met"
+            value={`${Math.round(met)}%`}
+            hint={`${fmtCount(aid.itemsMet)} of ${fmtCount(aid.items)} items`}
+          >
+            <Ring value={met} color="var(--chart-2)" />
+          </Kpi>
+          <Kpi
+            label="Donated"
+            value={fmtUsdc(money.donated)}
+            unit={TOKEN_SYMBOL}
+            hint={`${fmtPct(money.covered)} of ${fmtUsdc(money.fundsTarget)} asked · ${fmtCount(money.donations)} donations`}
+          />
+          <Kpi
+            label="Deliveries completed"
+            value={fmtCount(aid.missionsCompleted)}
+            hint={`${fmtHours(aid.medianHoursToFirstDelivery)} median to the first · ${fmtCount(aid.proofPhotos)} proof photos`}
+          />
+        </KpiRow>
+        <EvidenceNote>
+          A delivery counts as completed when the contributing organization
+          submits photo proof. Clarix doesn&apos;t check that proof
+          independently.
+        </EvidenceNote>
+      </section>
+
+      <RequestsSection needs={needs.data} loading={needs.isLoading} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Money" sub="Who received donations in this event">
-          <Donut
-            slices={slices}
-            center={fmtUsdc(money.donated)}
-            centerLabel={TOKEN_SYMBOL}
-            label={`Donations by recipient, ${fmtUsdc(money.donated)} ${TOKEN_SYMBOL} in all`}
-          />
-          <p className="text-xs text-muted-foreground">
-            Every donation is on the{" "}
-            <Link href="/transparency" className="text-primary hover:underline">
-              Transparency
-            </Link>{" "}
-            ledger with its transaction.
-          </p>
-        </Panel>
         <Panel
-          title="Aid delivered"
-          sub="Delivered of requested, per kind of help"
+          title="Where the money went"
+          sub="Donations by who received them"
         >
+          <BarRows
+            rows={[
+              ...money.toOrganizations.map((o) => ({
+                key: o.organization.id,
+                label: o.organization.name,
+                parts: [
+                  {
+                    value: share(o.donated, money.donated),
+                    color: "var(--chart-1)",
+                  },
+                ],
+                text: `${fmtUsdc(o.donated)} ${TOKEN_SYMBOL}`,
+              })),
+              ...(Number(money.toMembers.donated) > 0
+                ? [
+                    {
+                      key: "members",
+                      label: `Members (${fmtSmall(money.toMembers.recipients)})`,
+                      parts: [
+                        {
+                          value: share(money.toMembers.donated, money.donated),
+                          color: "var(--chart-1)",
+                        },
+                      ],
+                      text: `${fmtUsdc(money.toMembers.donated)} ${TOKEN_SYMBOL}`,
+                    },
+                  ]
+                : []),
+            ]}
+          />
+          {Number(money.donated) === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No donations yet.
+            </p>
+          )}
+          <EvidenceNote>
+            Each donation is a blockchain transfer to the recipient&apos;s
+            wallet, listed below. What a recipient buys after cashing out
+            isn&apos;t shown, and cash-outs aren&apos;t split by event. Fewer
+            than 3 members show as &ldquo;fewer than 3&rdquo;.
+          </EvidenceNote>
+        </Panel>
+
+        <Panel title="Aid delivered" sub="Delivered of requested, per kind">
           <BarRows
             rows={aid.byCategory.map((c) => ({
               key: `${c.category.code}:${displayUnit(c.unit)}`,
@@ -173,160 +215,212 @@ function Body({ report }: { report: PublicEventReport }) {
               text: `${fmtQty(c.delivered)} of ${fmtQty(c.requested)} ${displayUnit(c.unit)}`,
             }))}
           />
-          <dl className="flex flex-wrap gap-x-6 gap-y-1 border-t border-border pt-3 text-[13px]">
-            <div className="flex gap-1.5">
-              <dt className="font-mono">
-                {fmtHours(aid.medianHoursToFirstDelivery)}
-              </dt>
-              <dd className="text-muted-foreground">
-                median to first delivery
-              </dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt className="font-mono">{fmtSmall(aid.memberRequests)}</dt>
-              <dd className="text-muted-foreground">member requests</dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt className="font-mono">{fmtSmall(aid.volunteers)}</dt>
-              <dd className="text-muted-foreground">volunteers</dd>
-            </div>
-          </dl>
+          <p className="text-[13px] text-muted-foreground">
+            {fmtSmall(aid.memberRequests)} member requests ·{" "}
+            {fmtSmall(aid.volunteers)} volunteers
+          </p>
         </Panel>
       </div>
 
       <section className="grid gap-3 break-inside-avoid">
-        <h2 className="font-heading text-[1.75rem] leading-none font-extrabold uppercase">
-          Organizations
-        </h2>
-        <div className="overflow-x-auto rounded-sm border border-border bg-card">
-          <table className="w-full min-w-[640px] text-[13px]">
-            <thead>
-              <tr>
-                <th className={tableHead}>Organization</th>
-                <th className={tableHead}>Role</th>
-                <th className={tableHead}>Stock delivered of declared</th>
-                <th className={cn(tableHead, "text-right")}>Accepted</th>
-                <th className={cn(tableHead, "text-right")}>Declined</th>
-              </tr>
-            </thead>
-            <tbody>
-              {organizations.map((o) => (
-                <tr key={o.organization.id}>
-                  <td className={tableCell}>
-                    <Link
-                      href={`/organizations/${o.organization.id}`}
-                      className="inline-flex items-center gap-2 font-semibold hover:underline"
-                    >
-                      <EntityAvatar
-                        url={o.organization.logoUrl}
-                        id={o.organization.id}
-                        name={o.organization.name}
-                        size={22}
-                        kind="organization"
-                      />
-                      {o.organization.name}
-                    </Link>
-                  </td>
-                  <td className={tableCell}>
-                    <span
-                      className={cn(
-                        "rounded-full border px-2 py-0.5 text-xs",
-                        o.role === "LEAD"
-                          ? "border-primary/60 text-primary"
-                          : "border-border text-muted-foreground",
-                      )}
-                    >
-                      {o.role === "LEAD" ? "Lead" : "Participant"}
-                    </span>
-                  </td>
-                  <td className={cn(tableCell, "min-w-64")}>
-                    <div className="grid gap-1.5">
-                      {o.stock.length === 0 && (
-                        <span className="text-muted-foreground">
-                          No stock declared
-                        </span>
-                      )}
-                      {o.stock.map((s) => (
-                        <div
-                          key={`${s.category.code}:${displayUnit(s.unit)}`}
-                          className="grid gap-1"
-                        >
-                          <span className="flex justify-between gap-3 font-mono text-xs text-muted-foreground">
-                            <span className="truncate">
-                              {kindLabel(s.category, s.unit)}
-                            </span>
-                            <span className="shrink-0">
-                              {fmtQty(s.delivered)} / {fmtQty(s.declared)}
-                            </span>
-                          </span>
-                          <span className="flex h-1.5 overflow-hidden rounded-full bg-secondary">
-                            <span
-                              className="bg-chart-2"
-                              style={{
-                                width: `${share(s.delivered, s.declared)}%`,
-                              }}
-                            />
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </td>
-                  <td className={cn(tableCell, "text-right font-mono")}>
-                    {o.proposalsAccepted}
-                  </td>
-                  <td className={cn(tableCell, "text-right font-mono")}>
-                    {o.proposalsRejected}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div>
+          <h2 className={sectionTitle}>Who delivered</h2>
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
+            Organizations taking part, and what they have delivered so far.
+          </p>
         </div>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {organizations.map((o) => {
+            const delivered = o.stock.filter((s) => Number(s.delivered) > 0);
+            return (
+              <li
+                key={o.organization.id}
+                className="grid content-start gap-2 rounded-sm border border-border bg-card px-4 py-3.5"
+              >
+                <Link
+                  href={`/organizations/${o.organization.id}`}
+                  className="flex min-w-0 items-center gap-2 font-semibold hover:underline"
+                >
+                  <EntityAvatar
+                    url={o.organization.logoUrl}
+                    id={o.organization.id}
+                    name={o.organization.name}
+                    size={22}
+                    kind="organization"
+                  />
+                  <span className="truncate">{o.organization.name}</span>
+                  {o.role === "LEAD" && (
+                    <span className="shrink-0 rounded-full border border-primary/60 px-2 py-0.5 text-[11px] font-normal text-primary">
+                      Lead
+                    </span>
+                  )}
+                </Link>
+                {delivered.length ? (
+                  <ul className="grid gap-0.5 font-mono text-xs text-muted-foreground">
+                    {delivered.map((s) => (
+                      <li
+                        key={`${s.category.code}:${displayUnit(s.unit)}`}
+                        className="flex justify-between gap-3"
+                      >
+                        <span className="truncate">
+                          {kindLabel(s.category, s.unit)}
+                        </span>
+                        <span className="shrink-0 text-foreground">
+                          {fmtQty(s.delivered)} {displayUnit(s.unit)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Nothing delivered yet.
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      <section className="flex flex-wrap items-center gap-5 rounded-sm border border-border bg-card px-5 py-5 break-inside-avoid sm:px-6">
-        <ShieldCheckIcon
-          className="size-9 shrink-0 text-chart-2"
-          strokeWidth={1.6}
-          aria-hidden="true"
-        />
-        <div className="min-w-0 flex-1 basis-80">
-          <h2 className="font-heading text-2xl leading-none font-extrabold uppercase">
-            Recorded on blockchain
-          </h2>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">
-            <span className="font-mono text-foreground">
+      <PublicActivity
+        filter={{ eventId: event.id }}
+        title="Check the record"
+        sub="Every donation, committed portion and delivery in this event. Press Check on a line to verify it against the Sepolia blockchain in your browser, without trusting Clarix."
+        headerExtra={
+          <div className="mt-1 grid max-w-md gap-1.5">
+            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
               {fmtCount(integrity.anchored)} of{" "}
-              {fmtCount(integrity.publicRecords)}
-            </span>{" "}
-            public records of this event
-            {integrity.latestAnchor
-              ? `; last written ${dateTimeFormat.format(new Date(integrity.latestAnchor.anchoredAt))}`
-              : ""}
-            . Anyone can check one without trusting Clarix.
-          </p>
-          <span className="mt-2.5 flex h-1.5 max-w-md overflow-hidden rounded-full bg-secondary">
-            <span className="bg-chart-2" style={{ width: `${recorded}%` }} />
+              {fmtCount(integrity.publicRecords)} records sealed on the
+              blockchain
+              {integrity.latestAnchor &&
+                `, last ${dateTimeFormat.format(new Date(integrity.latestAnchor.anchoredAt))}`}
+            </span>
+            <span className="flex h-1.5 overflow-hidden rounded-full bg-secondary">
+              <span className="bg-chart-2" style={{ width: `${sealed}%` }} />
+            </span>
+          </div>
+        }
+      />
+
+      <EvidenceNote>Figures refresh about once a minute.</EvidenceNote>
+    </>
+  );
+}
+
+/** Open requests first, then met ones; newest first within each. */
+const byNeed = (a: PublicRequest, b: PublicRequest) =>
+  Number(a.status === "TARGET_MET") - Number(b.status === "TARGET_MET") ||
+  b.createdAt.localeCompare(a.createdAt);
+
+/** Every request in the event: what it asked for, and how much has been delivered or is on the way. */
+function RequestsSection({
+  needs,
+  loading,
+}: {
+  needs: PublicEventDetail | undefined;
+  loading: boolean;
+}) {
+  const [page, setPage] = useState(1);
+  const requests = (needs?.requests ?? []).toSorted(byNeed);
+  const pages = Math.max(1, Math.ceil(requests.length / REQUESTS_PER_PAGE));
+  const current = Math.min(page, pages);
+  const shown = requests.slice(
+    (current - 1) * REQUESTS_PER_PAGE,
+    current * REQUESTS_PER_PAGE,
+  );
+
+  return (
+    <section aria-labelledby="report-requests" className="grid gap-3">
+      <div>
+        <h2 id="report-requests" className={sectionTitle}>
+          Requests
+        </h2>
+        <p className="mt-1.5 text-[13px] text-muted-foreground">
+          What each request asked for, what has been delivered (solid) and
+          what is on the way (light).
+        </p>
+      </div>
+      {loading ? (
+        <div className="grid gap-2" aria-busy="true">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      ) : !requests.length ? (
+        <p className="rounded-sm border border-dashed border-border px-5 py-8 text-center text-sm text-muted-foreground">
+          No requests in this event yet.
+        </p>
+      ) : (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {shown.map((r) => (
+            <RequestCard key={r.id} request={r} eventId={needs!.event.id} />
+          ))}
+        </ul>
+      )}
+      {requests.length > REQUESTS_PER_PAGE && (
+        <Pager
+          page={current}
+          pageSize={REQUESTS_PER_PAGE}
+          total={requests.length}
+          onPage={setPage}
+        />
+      )}
+    </section>
+  );
+}
+
+function RequestCard({
+  request,
+  eventId,
+}: {
+  request: PublicRequest;
+  eventId: string;
+}) {
+  const items = request.items.filter((i) => i.status !== "CLOSED");
+  const met = request.status === "TARGET_MET";
+  return (
+    <li className="grid content-start gap-3 rounded-sm border border-border bg-card px-4 py-3.5 break-inside-avoid">
+      <div className="flex items-start justify-between gap-3">
+        <div className="grid min-w-0 gap-0.5">
+          <Link
+            href={`/events/${eventId}?request=${request.id}`}
+            className="truncate font-semibold text-foreground underline-offset-4 hover:underline"
+          >
+            <span className="mr-2 font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
+              {requestRef(request.id)}
+            </span>
+            {request.title}
+          </Link>
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <MapPinIcon className="size-3" aria-hidden="true" />
+            {request.location.area ?? request.location.name}
           </span>
         </div>
-        <Link
-          href="/transparency"
+        <span
           className={cn(
-            buttonVariants({ variant: "outline" }),
-            "rounded-sm print:hidden",
+            "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]",
+            met
+              ? "border-chart-2/60 text-chart-2"
+              : "border-border text-muted-foreground",
           )}
         >
-          Check records on Transparency
-        </Link>
-      </section>
-
-      <EvidenceNote>
-        Proof of delivery is submitted by the contributing organization and
-        isn&apos;t independently checked. Cash-outs aren&apos;t split by event,
-        and nothing here shows what was bought after a cash-out. Small groups of
-        members show as &ldquo;fewer than 3&rdquo;. Figures refresh about once a
-        minute.
-      </EvidenceNote>
-    </>
+          {met && <CheckIcon className="size-3" aria-hidden="true" />}
+          {met ? "Met" : "Open"}
+        </span>
+      </div>
+      <ul className="grid gap-2.5">
+        {items.map((item) => (
+          <li key={item.id} className="grid gap-1">
+            <span className="text-[13px] text-foreground">
+              {item.description}
+            </span>
+            <ItemProgress
+              progress={item.progress}
+              target={item.targetQuantity}
+              unit={item.unit}
+            />
+          </li>
+        ))}
+      </ul>
+    </li>
   );
 }

@@ -109,7 +109,24 @@ export type NotificationParams = {
     stage: "NO_VOLUNTEER" | "OFFER_UNANSWERED" | "NOT_COMPLETED";
     hours: number;
   };
+  DELIVERY_EVIDENCE_FLAGGED: {
+    itemDescription: string;
+    requestTitle: string;
+    organizationName: string;
+    reasons: EvidenceReason[];
+  };
 };
+
+/** Why the delivery evidence review (evidence-v1, 2026-12-14) flagged a completed mission's proof. */
+export type EvidenceReason =
+  | "REUSED_PHOTO"
+  | "TOO_FAST"
+  | "SMALL_PHOTOS"
+  | "REPEATED_PHOTO"
+  | "PHOTO_MISMATCH"
+  | "NOT_A_PHOTO"
+  | "QUANTITY_MISMATCH"
+  | "PHOTO_DOUBT";
 
 export type NotificationType = keyof NotificationParams;
 

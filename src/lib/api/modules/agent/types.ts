@@ -34,12 +34,14 @@ export type ProposedAction = {
   unit?: string;
   missionId?: string;
   membershipIds?: string[];
-  kind?: "DUPLICATE" | "SUSPICIOUS_APPEAL";
+  kind?: "DUPLICATE" | "SUSPICIOUS_APPEAL" | "SUSPICIOUS_EVIDENCE";
   requestIds?: string[];
   requestId?: string;
   reason?: string;
   reasons?: string[];
   titleSimilarity?: number;
+  /** SUSPICIOUS_EVIDENCE: what an AI saw in the photos, when it looked. */
+  photoReview?: { confidence?: number; notes?: string[] };
 };
 /** An urgency score's parts, in points out of 100, plus flags such as "short description". */
 export type UrgencyBreakdown = { needType?: number; unmet?: number; waiting?: number; scale?: number; whoWhere?: number; flags?: string[] };

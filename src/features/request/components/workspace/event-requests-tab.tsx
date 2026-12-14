@@ -1,12 +1,13 @@
 "use client";
 
 import { usePageContext } from "@/hooks/use-page-context";
+import { Pager } from "@/components/table/pager";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UrgencyPopover } from "@/features/agent/components/urgency/urgency-badge";
 import { AllocateItemButton } from "@/features/mission/components/allocation/allocate-item-button";
 import type { PublicRequest, UrgencyScore } from "@/lib/api";
-import { dateFormat } from "@/lib/format";
+import { dateFormat, requestRef } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CheckIcon, LightbulbIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
@@ -26,6 +27,9 @@ type EventRequestsTabProps = {
   showSuggestions: boolean;
 };
 
+/** Requests shown per page (2026-12-14: at most five, so the most urgent fit without scrolling). */
+const PAGE_SIZE = 5;
+
 /**
  * Workspace → Events → one event → Requests: every request in the event, the most urgent first (scored by the triage
  * agent, or set by a person). A row opens the request window here, not the public page.
@@ -41,6 +45,7 @@ export function EventRequestsTab({
   const needs = usePublicEvent(eventId);
   const urgency = useEventUrgencyScores(eventId);
   const [openedId, setOpenedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const openedRequest = needs.data?.requests.find((r) => r.id === openedId);
   usePageContext(
     openedRequest
@@ -74,6 +79,10 @@ export function EventRequestsTab({
   const scores = new Map((urgency.data ?? []).map((u) => [u.requestId, u]));
   const rows = sortByUrgency(needs.data.requests, scores);
   const opened = needs.data.requests.find((r) => r.id === openedId) ?? null;
+  // Clamp rather than reset, so a request arriving live does not throw the viewer back to page one.
+  const lastPage = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const current = Math.min(page, lastPage);
+  const pageRows = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   return (
     <div className="grid gap-3">
@@ -102,7 +111,7 @@ export function EventRequestsTab({
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-sm border border-border bg-card">
-          {rows.map((request) => (
+          {pageRows.map((request) => (
             <RequestRow
               key={request.id}
               request={request}
@@ -112,6 +121,14 @@ export function EventRequestsTab({
             />
           ))}
         </ul>
+      )}
+      {rows.length > PAGE_SIZE && (
+        <Pager
+          page={current}
+          pageSize={PAGE_SIZE}
+          total={rows.length}
+          onPage={setPage}
+        />
       )}
 
       <RequestModal
@@ -192,8 +209,16 @@ function RequestRow({
         className="grid min-w-0 gap-1 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <span className="flex min-w-0 items-baseline justify-between gap-3">
-          <span className="truncate text-sm font-semibold text-foreground underline-offset-4 hover:underline">
-            {request.title}
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span
+              className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums"
+              title={`Request ID ${request.id}`}
+            >
+              {requestRef(request.id)}
+            </span>
+            <span className="truncate text-sm font-semibold text-foreground underline-offset-4 hover:underline">
+              {request.title}
+            </span>
           </span>
           <span className="shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">
             {dateFormat.format(new Date(request.createdAt))}

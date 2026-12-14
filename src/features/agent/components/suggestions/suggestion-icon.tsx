@@ -34,7 +34,8 @@ function iconFor(r: Pick<Recommendation, "type" | "proposedAction">) {
       return <UserRoundPlusIcon {...ICON} />;
     case "REVIEW_FLAG":
       return (r.proposedAction as ProposedAction).kind ===
-        "SUSPICIOUS_APPEAL" ? (
+        "SUSPICIOUS_APPEAL" ||
+        (r.proposedAction as ProposedAction).kind === "SUSPICIOUS_EVIDENCE" ? (
         <ShieldAlertIcon {...ICON} />
       ) : (
         <CopyIcon {...ICON} />

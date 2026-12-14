@@ -1,5 +1,6 @@
 "use client";
 
+import { requestRef } from "@/lib/format";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { cn } from "@/lib/utils";
 import {
@@ -542,8 +543,14 @@ export function AllocationSankey({
                     width: view.labelR,
                   }}
                 >
-                  <span className="truncate text-[13px] font-semibold text-foreground">
-                    {i.request.title}
+                  <span
+                    className="truncate text-[13px] font-semibold text-foreground"
+                    title={i.request.title}
+                  >
+                    <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
+                      {requestRef(i.request.id)}
+                    </span>{" "}
+                    {i.item.description}
                   </span>
                   <span className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
                     {short > ZERO ? (
@@ -567,9 +574,12 @@ export function AllocationSankey({
                 orgName={
                   orgById.get(tip.segment.orgId)?.org.name ?? "An organization"
                 }
-                requestTitle={
-                  itemById.get(tip.segment.itemId)?.request.title ?? "a request"
-                }
+                requestTitle={(() => {
+                  const i = itemById.get(tip.segment.itemId);
+                  return i
+                    ? `${requestRef(i.request.id)} ${i.item.description}`
+                    : "a request";
+                })()}
                 target={itemById.get(tip.segment.itemId)?.target ?? ZERO}
                 unit={unit}
               />

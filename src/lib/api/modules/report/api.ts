@@ -6,8 +6,9 @@ import type { Leaderboard, LeaderboardParams, ContributionReport, EventReport, I
 
 // Accepted stock assignments, completed missions and confirmed donations from the activity log, newest first.
 // With organizationId, only that organization's records (its stock accepted, its missions, donations to its wallet).
-export async function listPublicLedger({ action, organizationId, page = 1, pageSize = 20 }: ListPublicLedgerParams = {}): Promise<PublicLedger> {
-  return unwrap(await api.GET("/api/v1/public/ledger", { params: { query: { action, organizationId, limit: pageSize, offset: (page - 1) * pageSize } } }));
+// With eventId, only that event's records (2026-12-14, for its transparency report).
+export async function listPublicLedger({ action, organizationId, eventId, page = 1, pageSize = 20 }: ListPublicLedgerParams = {}): Promise<PublicLedger> {
+  return unwrap(await api.GET("/api/v1/public/ledger", { params: { query: { action, organizationId, eventId, limit: pageSize, offset: (page - 1) * pageSize } } }));
 }
 
 // R1. The organization route is for the lead's ORG_ADMIN and LEAD_COORDINATOR; the admin route for the system admin.

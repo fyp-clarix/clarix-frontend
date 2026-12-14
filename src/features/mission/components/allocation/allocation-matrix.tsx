@@ -1,5 +1,6 @@
 "use client";
 
+import { CategoryChip } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { errorMessage, type EventAssignment } from "@/lib/api";
-import { dateFormat } from "@/lib/format";
+import { dateFormat, requestRef } from "@/lib/format";
 import { formatQuantity, fromMilli } from "@/lib/quantity";
 import { cn } from "@/lib/utils";
 import {
@@ -18,7 +19,13 @@ import {
   PlusIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { toast } from "sonner";
 import {
   amount,
@@ -36,11 +43,13 @@ import {
   type BoardOrg,
   type BoardStatus,
 } from "../../lib/allocation-board";
+import type { EventOrganization } from "../../lib/org-colors";
 import { useWithdrawAssignment } from "../../queries/allocation";
 import { ConfirmDialog } from "../dialogs/confirm-dialog";
 import { CellEditor } from "./cell-editor";
 
-const PAGE = 5;
+// Rows a page, across categories (2026-12-14: one matrix for every category, so more rows fit than one lane had).
+const PAGE = 8;
 // The fulfilment column stays at the right edge while the organizations scroll.
 const STICKY_END = "sticky right-0 z-[2] w-56 min-w-56 border-l bg-card";
 // A light line between columns.
@@ -49,7 +58,10 @@ const COL_LINE =
   "border-l border-border/60 [td&:first-of-type]:border-l-0 [th&:nth-child(2)]:border-l-0";
 
 export type MatrixProps = {
-  board: Board;
+  /** One board per category and unit, in the order to show them; units are never added across boards. */
+  boards: Board[];
+  /** Taking part, lead first: the column order. */
+  organizations: EventOrganization[];
   status: BoardStatus;
   /** The viewer's organization: the event lead. */
   orgId: string;
@@ -70,12 +82,17 @@ export type MatrixProps = {
 // The lead's only decision here: taking back a proposal its owner hasn't answered.
 type Decision = { proposal: EventAssignment };
 
+/** One matrix row: a request item, in the board of its category and unit. */
+type Row = { board: Board; row: BoardItem };
+
 /**
- * The matrix: requests down, organizations across, each cell what that organization gives that request. Five
- * requests a page. Clicking a cell proposes, withdraws or decides there.
+ * The matrix: request items down (request ID and item name), organizations across, each cell what that organization
+ * gives that item. Every category sits in one matrix, each under a header row with what each organization has left of
+ * it in its own unit. Eight rows a page. Clicking a cell proposes, withdraws or decides there.
  */
 export function AllocationMatrix({
-  board,
+  boards,
+  organizations,
   status,
   orgId,
   eventId,
@@ -86,24 +103,37 @@ export function AllocationMatrix({
   focusProposal,
   onFocusDone,
 }: MatrixProps) {
+  const all: Row[] = boards.flatMap((board) =>
+    board.items.map((row) => ({ board, row })),
+  );
+  // Every organization with stock or allocations in any category shown, lead first.
+  const inAny = new Map(
+    boards.flatMap((b) => b.orgs.map((o) => [o.org.id, o] as const)),
+  );
+  const columns = organizations.flatMap((org) => {
+    const o = inAny.get(org.id);
+    return o ? [{ org, color: o.color }] : [];
+  });
+
   const [page, setPage] = useState(1);
   // Turn to the page that holds the focused ask, once per ask.
   const focusFlow = focusProposal
-    ? board.flows.find((f) => f.proposals.some((p) => p.id === focusProposal))
+    ? boards
+        .flatMap((b) => b.flows)
+        .find((f) => f.proposals.some((p) => p.id === focusProposal))
     : undefined;
   const [paged, setPaged] = useState<string | null>(null);
   if (focusFlow && focusProposal && paged !== focusProposal) {
     setPaged(focusProposal);
-    const at = board.items.findIndex((r) => r.item.id === focusFlow.itemId);
+    const at = all.findIndex((r) => r.row.item.id === focusFlow.itemId);
     if (at >= 0) setPage(Math.floor(at / PAGE) + 1);
   }
   const [decision, setDecision] = useState<Decision | null>(null);
   const withdraw = useWithdrawAssignment(orgId, eventId);
 
-  const pages = Math.max(1, Math.ceil(board.items.length / PAGE));
+  const pages = Math.max(1, Math.ceil(all.length / PAGE));
   const current = Math.min(page, pages);
-  const rows = board.items.slice((current - 1) * PAGE, current * PAGE);
-  const unit = board.lane.unit;
+  const rows = all.slice((current - 1) * PAGE, current * PAGE);
 
   async function decide() {
     if (!decision) return;
@@ -117,16 +147,16 @@ export function AllocationMatrix({
     }
   }
 
-  if (!board.items.length) {
+  if (!all.length) {
     return (
       <p className="rounded-sm border border-dashed border-border px-5 py-10 text-center text-sm text-muted-foreground">
-        No request in this event asks for this.
+        No open request item to allocate here.
       </p>
     );
   }
 
   const first = (current - 1) * PAGE + 1;
-  const last = Math.min(current * PAGE, board.items.length);
+  const last = Math.min(current * PAGE, all.length);
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] rounded-sm border border-border bg-card">
@@ -134,8 +164,8 @@ export function AllocationMatrix({
       <div className="overflow-x-auto overscroll-x-contain">
         <table className="w-full border-separate border-spacing-0 text-sm [&_tbody_tr:not(:last-child)>*]:border-b [&_thead_tr>*]:border-b">
           <caption className="sr-only">
-            Allocations of {board.lane.name} in {unit}: requests in rows,
-            organizations in columns.
+            Allocations by category: request items in rows, grouped by
+            category and unit, organizations in columns.
           </caption>
           <thead>
             <tr className="text-left align-top">
@@ -143,10 +173,20 @@ export function AllocationMatrix({
                 scope="col"
                 className="sticky left-0 z-[2] w-56 min-w-56 bg-card px-4 border-r py-3 font-mono text-[10.5px] font-semibold tracking-[0.12em] text-muted-foreground uppercase"
               >
-                Request
+                Request · item
               </th>
-              {board.orgs.map((o) => (
-                <OrgHead key={o.org.id} org={o} unit={unit} ownOrgId={orgId} />
+              {columns.map((c) => (
+                <OrgHead
+                  key={c.org.id}
+                  org={c.org}
+                  color={c.color}
+                  ownOrgId={orgId}
+                  over={boards.some((b) =>
+                    b.orgs.some(
+                      (o) => o.org.id === c.org.id && overCommitted(o) > ZERO,
+                    ),
+                  )}
+                />
               ))}
               <th
                 scope="col"
@@ -160,62 +200,87 @@ export function AllocationMatrix({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.item.id}>
-                <th
-                  scope="row"
-                  className="sticky left-0 z-[2] w-56 max-w-56 min-w-56 bg-card px-4 py-3 text-left align-top font-normal border-r"
-                >
-                  <span className="grid min-w-0 gap-1">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="line-clamp-2 font-semibold text-foreground">
-                        {row.request.title}
-                      </span>
-                    </span>
-                    <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                      <span>
-                        {row.item.category.name} ·{" "}
-                        <span className="font-mono">{unit}</span>
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
-                        {dateFormat.format(new Date(row.request.createdAt))}
-                      </span>
-                    </span>
-                  </span>
-                </th>
-                {board.orgs.map((o) => (
-                  <td
-                    key={o.org.id}
-                    className={cn(COL_LINE, "px-2 py-3 align-top")}
-                  >
-                    <MatrixCell
-                      org={o}
-                      row={row}
+            {rows.map(({ board, row }, i) => {
+              const startsLane = i === 0 || rows[i - 1].board !== board;
+              return (
+                <Fragment key={row.item.id}>
+                  {startsLane && (
+                    <LaneRow
                       board={board}
-                      status={status}
-                      ownOrgId={orgId}
-                      eventId={eventId}
-                      canAllocate={canAllocate}
-                      canCommitOwn={canCommitOwn}
-                      canDecide={canDecide}
-                      missionStatus={missionStatus}
-                      onDecide={(proposal) => setDecision({ proposal })}
-                      focusProposal={
-                        focusFlow?.orgId === o.org.id &&
-                        focusFlow.itemId === row.item.id
-                          ? focusProposal
-                          : null
-                      }
-                      onFocusDone={onFocusDone}
+                      columns={columns}
+                      continued={i === 0 && first > 1 && all[first - 2].board === board}
                     />
-                  </td>
-                ))}
-                <td className={STICKY_END + " px-4 py-3 align-top"}>
-                  <Fulfilment row={row} board={board} status={status} />
-                </td>
-              </tr>
-            ))}
+                  )}
+                  <tr>
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-[2] w-56 max-w-56 min-w-56 bg-card px-4 py-3 text-left align-top font-normal border-r"
+                    >
+                      <span className="grid min-w-0 gap-1">
+                        <span
+                          className="line-clamp-2 font-semibold text-foreground"
+                          title={row.request.title}
+                        >
+                          <span className="font-mono text-[11px] font-normal text-muted-foreground tabular-nums">
+                            {requestRef(row.request.id)}
+                          </span>{" "}
+                          {row.item.description}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                          <span className="truncate">{row.request.title}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono tabular-nums">
+                            {dateFormat.format(new Date(row.request.createdAt))}
+                          </span>
+                        </span>
+                      </span>
+                    </th>
+                    {columns.map((c) => {
+                      const o = board.orgs.find((x) => x.org.id === c.org.id);
+                      return (
+                        <td
+                          key={c.org.id}
+                          className={cn(COL_LINE, "px-2 py-3 align-top")}
+                        >
+                          {o ? (
+                            <MatrixCell
+                              org={o}
+                              row={row}
+                              board={board}
+                              status={status}
+                              ownOrgId={orgId}
+                              eventId={eventId}
+                              canAllocate={canAllocate}
+                              canCommitOwn={canCommitOwn}
+                              canDecide={canDecide}
+                              missionStatus={missionStatus}
+                              onDecide={(proposal) => setDecision({ proposal })}
+                              focusProposal={
+                                focusFlow?.orgId === o.org.id &&
+                                focusFlow.itemId === row.item.id
+                                  ? focusProposal
+                                  : null
+                              }
+                              onFocusDone={onFocusDone}
+                            />
+                          ) : (
+                            <span
+                              className="block px-2 text-center text-xs text-muted-foreground/60"
+                              title={`${c.org.name} has no ${board.lane.name.toLowerCase()} in ${board.lane.unit} in this event`}
+                            >
+                              —
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td className={STICKY_END + " px-4 py-3 align-top"}>
+                      <Fulfilment row={row} board={board} status={status} />
+                    </td>
+                  </tr>
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -225,8 +290,9 @@ export function AllocationMatrix({
         className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5"
       >
         <p className="font-mono text-xs text-muted-foreground tabular-nums">
-          Showing {first}–{last} of {board.items.length}{" "}
-          {board.items.length === 1 ? "request" : "requests"}
+          Showing {first}–{last} of {all.length}{" "}
+          {all.length === 1 ? "item" : "items"}
+          {boards.length > 1 && ` in ${boards.length} categories`}
         </p>
         {pages > 1 && (
           <div className="flex items-center gap-1">
@@ -304,69 +370,141 @@ function pageNumbers(current: number, pages: number): (number | null)[] {
 
 function OrgHead({
   org,
-  unit,
+  color,
   ownOrgId,
+  over,
 }: {
-  org: BoardOrg;
-  unit: string;
+  org: EventOrganization;
+  color: string;
   ownOrgId: string;
+  /** Waiting proposals exceed its stock in some category. */
+  over: boolean;
 }) {
-  const over = overCommitted(org);
   return (
     <th
       scope="col"
       className={cn(
         COL_LINE,
         "w-40 min-w-40 px-3.5 pt-4 pb-3 align-top font-normal",
-        over > ZERO && "bg-amber-500/10",
+        over && "bg-amber-500/10",
       )}
       // The organization's colour across the whole top of its column, so every column head is the same height.
-      style={{ boxShadow: `inset 0 3px 0 ${org.color}` }}
+      style={{ boxShadow: `inset 0 3px 0 ${color}` }}
     >
-      <span className="grid gap-1">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <EntityAvatar
-            url={org.org.logoUrl}
-            id={org.org.id}
-            name={org.org.name}
-            size={18}
-            kind="organization"
-          />
-          <span className="truncate text-[13px] font-semibold text-foreground">
-            {org.org.name}
-          </span>
-          {org.org.id === ownOrgId && (
-            <span className="shrink-0 font-mono text-[9.5px] tracking-[0.08em] text-muted-foreground uppercase">
-              You
-            </span>
-          )}
+      <span className="flex min-w-0 items-center gap-1.5">
+        <EntityAvatar
+          url={org.logoUrl}
+          id={org.id}
+          name={org.name}
+          size={18}
+          kind="organization"
+        />
+        <span className="truncate text-[13px] font-semibold text-foreground">
+          {org.name}
         </span>
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-          <span title="Left in the event / declared">
-            {formatQuantity(fromMilli(org.remaining))}/
-            {amount(org.contributed, unit)}
-          </span>
-        </span>
-        {org.draft > ZERO && over === ZERO && (
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-foreground">
-            <span
-              className="size-1.5 rounded-full bg-destructive"
-              aria-hidden="true"
-            />
-            {amount(org.draft, unit)} waiting
+        {org.id === ownOrgId && (
+          <span className="shrink-0 font-mono text-[9.5px] tracking-[0.08em] text-muted-foreground uppercase">
+            You
           </span>
         )}
-        {over > ZERO && (
-          <span
-            className="inline-flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-400"
-            title={`Waiting proposals exceed the stock left by ${amount(over, unit)}`}
-          >
-            <TriangleAlertIcon className="size-3" aria-hidden="true" />
-            {amount(over, unit)} over stock
-          </span>
+        {over && (
+          <TriangleAlertIcon
+            className="size-3 shrink-0 text-amber-700 dark:text-amber-400"
+            aria-label="Waiting proposals exceed its stock"
+          />
         )}
       </span>
     </th>
+  );
+}
+
+/**
+ * A category's header row: its name and unit, then in each organization's column what it has left of that category
+ * in that unit (left in the event / declared), what waits on it and any overcommitment.
+ */
+function LaneRow({
+  board,
+  columns,
+  continued,
+}: {
+  board: Board;
+  columns: { org: EventOrganization }[];
+  /** The category began on the page before. */
+  continued: boolean;
+}) {
+  const { lane } = board;
+  const unit = lane.unit;
+  return (
+    <tr className="bg-muted/50">
+      <th
+        scope="rowgroup"
+        className="sticky left-0 z-[2] w-56 max-w-56 min-w-56 border-r bg-muted px-4 py-2 text-left font-normal"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <CategoryChip code={lane.code} size="sm" />
+          <span className="truncate text-[13px] font-semibold text-foreground">
+            {lane.name}
+          </span>
+          <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+            {unit}
+            {continued && " · cont."}
+          </span>
+        </span>
+      </th>
+      {columns.map((c) => {
+        const o = board.orgs.find((x) => x.org.id === c.org.id);
+        const over = o ? overCommitted(o) : ZERO;
+        return (
+          <td
+            key={c.org.id}
+            className={cn(
+              COL_LINE,
+              "px-3.5 py-2 align-middle",
+              over > ZERO && "bg-amber-500/10",
+            )}
+          >
+            {o ? (
+              <span className="grid gap-0.5">
+                <span
+                  className="font-mono text-[11px] text-muted-foreground tabular-nums"
+                  title="Left in the event / declared"
+                >
+                  {formatQuantity(fromMilli(o.remaining))}/
+                  {amount(o.contributed, unit)}
+                </span>
+                {o.draft > ZERO && over === ZERO && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-foreground">
+                    <span
+                      className="size-1.5 rounded-full bg-destructive"
+                      aria-hidden="true"
+                    />
+                    {amount(o.draft, unit)} waiting
+                  </span>
+                )}
+                {over > ZERO && (
+                  <span
+                    className="inline-flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-400"
+                    title={`Waiting proposals exceed the stock left by ${amount(over, unit)}`}
+                  >
+                    <TriangleAlertIcon className="size-3" aria-hidden="true" />
+                    {amount(over, unit)} over stock
+                  </span>
+                )}
+              </span>
+            ) : (
+              <span className="block text-center text-xs text-muted-foreground/50">
+                —
+              </span>
+            )}
+          </td>
+        );
+      })}
+      <td className={STICKY_END + " bg-muted px-4 py-2"}>
+        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+          {lane.openItems} open
+        </span>
+      </td>
+    </tr>
   );
 }
 
@@ -522,7 +660,7 @@ function MatrixCell({
     <Popover open={open} onOpenChange={change}>
       <PopoverTrigger
         ref={trigger}
-        aria-label={`${org.org.name} for ${row.request.title}: ${approved || draft ? `${approved ? `${amount(approved, unit)} approved` : ""}${approved && draft ? ", " : ""}${draft ? `${amount(draft, unit)} waiting for ${org.org.name}` : ""}` : "add"}`}
+        aria-label={`${org.org.name} for ${requestRef(row.request.id)} ${row.item.description}: ${approved || draft ? `${approved ? `${amount(approved, unit)} approved` : ""}${approved && draft ? ", " : ""}${draft ? `${amount(draft, unit)} waiting for ${org.org.name}` : ""}` : "add"}`}
         className={cn(
           "flex w-full flex-col items-stretch gap-1 rounded-sm p-1 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
           warn && "ring-1 ring-amber-500/70",
