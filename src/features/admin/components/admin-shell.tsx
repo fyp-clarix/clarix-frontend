@@ -9,6 +9,7 @@ import {
   CalendarRangeIcon,
   HandHeartIcon,
   LayoutDashboardIcon,
+  SparklesIcon,
   UsersIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -25,6 +26,8 @@ const SECTIONS: ShellSection[] = [
     matchChildren: true,
   },
   { href: "/admin/appeals", label: "Appeals", icon: HandHeartIcon },
+  // What Sirius did after an admin approved it; the flags that wait for the admin stay under Appeals.
+  { href: "/admin/agent", label: "Agent", icon: SparklesIcon },
 ];
 
 /** Administrator layout. Pages wrap their content in AdminGate. */

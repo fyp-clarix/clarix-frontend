@@ -67,7 +67,7 @@ export function SuggestionCard({
   /** Off where the surrounding window already shows the icon and title. */
   showIcon?: boolean;
 }) {
-  // In chat the card was recorded earlier, so read its current state; on the Suggestions page the list is current.
+  // In chat the card was recorded earlier, so read its current state; on the Agent page the list is current.
   const live = useRecommendation(
     suggestion.id,
     compact && suggestion.status === "PENDING",
@@ -350,9 +350,7 @@ export function SuggestionCard({
           {action.reasons?.length ? (
             <ul className={cn("list-disc pl-5", text)}>
               {action.reasons.map((r) => (
-                <li key={r}>
-                  {EVIDENCE_REASON[r as EvidenceReason] ?? r}
-                </li>
+                <li key={r}>{EVIDENCE_REASON[r as EvidenceReason] ?? r}</li>
               ))}
             </ul>
           ) : null}

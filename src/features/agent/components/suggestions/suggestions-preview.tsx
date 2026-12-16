@@ -15,7 +15,7 @@ const SHOWN = 3;
 
 /**
  * Dashboard: the three most pressing pending suggestions, each one line with its kind's icon and its priority's
- * colour. A row opens the full card (reasoning and decision) in a window; "View all" goes to the Suggestions page.
+ * colour. A row opens the full card (reasoning and decision) in a window; "View all" goes to the Agent page.
  */
 export function SuggestionsPreview({
   orgId,
@@ -63,7 +63,7 @@ export function SuggestionsPreview({
           )}
         </h2>
         <Link
-          href={viewAllHref ?? `/organizations/${orgId}/workspace/suggestions`}
+          href={viewAllHref ?? `/organizations/${orgId}/workspace/agent`}
           className="inline-flex items-center gap-1 text-[13px] font-medium text-primary underline-offset-2 hover:underline"
         >
           View all <ArrowRightIcon className="size-3.5" aria-hidden="true" />

@@ -67,6 +67,8 @@ type AllocationSectionProps = {
   showSuggestions: boolean;
   /** An ask a notification linked to: its request is picked and its stretch of the bar opens. */
   focusProposal?: string | null;
+  /** A request a link pointed at: it is picked in the list. */
+  focusRequest?: string | null;
 };
 
 /**
@@ -83,6 +85,7 @@ export function AllocationSection({
   canDecide,
   showSuggestions,
   focusProposal,
+  focusRequest,
 }: AllocationSectionProps) {
   const needs = useEventNeeds(eventId);
   const event = useEventStock(eventId);
@@ -254,12 +257,30 @@ export function AllocationSection({
       setPhoneItems(true);
     }
   }
+  // A link straight to a request (Sirius pointing at an urgent one): pick it, once per link.
+  const [turnedRequest, setTurnedRequest] = useState<string | null>(null);
+  if (
+    focusRequest &&
+    turnedRequest !== focusRequest &&
+    groups.some((g) => g.request.id === focusRequest)
+  ) {
+    setTurnedRequest(focusRequest);
+    setSelectedId(focusRequest);
+    setQuery("");
+    setPhoneItems(true);
+  }
   const selected =
     shown.find((g) => g.request.id === selectedId) ?? shown[0] ?? null;
   const viewed = needs.data?.requests.find((r) => r.id === viewing) ?? null;
+  // The request on screen, for Sirius: the one whose details are open, else the one picked in the list.
+  const onScreen = viewed ?? selected?.request ?? null;
   usePageContext(
-    viewed
-      ? { entities: [{ kind: "request", id: viewed.id, label: viewed.title }] }
+    onScreen
+      ? {
+          entities: [
+            { kind: "request", id: onScreen.id, label: onScreen.title },
+          ],
+        }
       : null,
   );
 
@@ -395,7 +416,7 @@ export function AllocationSection({
                 </div>
                 {showSuggestions && (
                   <Link
-                    href={`/organizations/${orgId}/workspace/suggestions?event=${eventId}`}
+                    href={`/organizations/${orgId}/workspace/agent?event=${eventId}`}
                     className={cn(
                       buttonVariants({ variant: "outline", size: "sm" }),
                       "rounded-sm",

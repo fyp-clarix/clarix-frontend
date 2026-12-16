@@ -10,6 +10,15 @@ export type RecommendationType = Recommendation["type"];
 export type RecommendationPage = List;
 export type ListRecommendationsParams = { status?: RecommendationStatus; eventId?: string; page?: number; pageSize?: number };
 
+/** What the agent carried out after someone approved it, newest approval first (GET /agent/actions). */
+export type AgentActionPage = Json<paths["/api/v1/agent/actions"]["get"]["responses"][200]>;
+export type AgentAction = AgentActionPage["items"][number];
+/** How it was approved: a tap on a nudge, a confirm card in chat, or a suggestion approved on its page. */
+export type AgentActionSource = AgentAction["source"];
+export type AgentActionOutcome = AgentAction["outcome"];
+/** `eventId: null` asks for General (changes that belong to no event); leaving it out asks for every event. */
+export type ListAgentActionsParams = { eventId?: string | null; source?: AgentActionSource; page?: number; pageSize?: number };
+
 export type UrgencyScore = Urgency["items"][number];
 export type EventBriefing = Json<paths["/api/v1/events/{eventId}/briefing"]["get"]["responses"][200]>;
 export type OverrideUrgencyBody = { score: number; reason: string };

@@ -1,5 +1,6 @@
 "use client";
 
+import { insideSirius } from "@/lib/copilot-screen";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import {
   Popover,
@@ -186,7 +187,14 @@ export function CoverageBar({
         {short > ZERO &&
           filled < target &&
           (allocate ? (
-            <Popover open={adding} onOpenChange={setAdding}>
+            <Popover
+              open={adding}
+              // Answering Sirius about this popover is not a click away from it.
+              onOpenChange={(open, details) => {
+                if (!open && insideSirius(details.event)) return;
+                setAdding(open);
+              }}
+            >
               <PopoverTrigger
                 aria-label={`Allocate: ${amount(short, unit)} still short`}
                 className="group/add grid h-full min-w-0 flex-1 cursor-pointer place-items-center text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-popup-open:bg-foreground/10 data-popup-open:text-foreground"

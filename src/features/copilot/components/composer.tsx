@@ -2,10 +2,8 @@
 
 import { copilotApi, errorMessage, IMAGE_LIMITS } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { usePageSnapshot } from "@/hooks/use-page-snapshot";
 import {
   ArrowUpIcon,
-  EyeIcon,
   ImagePlusIcon,
   LoaderCircleIcon,
   XIcon,
@@ -34,10 +32,6 @@ export function Composer({
   ensureThread: () => Promise<string>;
   onSend: (text: string, attachmentIds: string[]) => void;
 }) {
-  const page = usePageSnapshot();
-  // The most specific thing on screen (the last one a page added), and where on the page.
-  const focus = page.entities?.at(-1)?.label;
-  const looking = [focus, page.view].filter(Boolean).join(" · ") || null;
   const [text, setText] = useState("");
   const [files, setFiles] = useState<Pending[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -96,23 +90,13 @@ export function Composer({
   }
 
   return (
-    <div className="grid gap-2 border-t border-border bg-card p-3">
-      {/* What goes with the message as context, so the user knows "this" means what they see. */}
-      {looking && (
-        <p
-          className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground"
-          title="Sent with your message so the desk knows what you mean by “this”"
-        >
-          <EyeIcon className="size-3 shrink-0" aria-hidden="true" />
-          <span className="truncate">Looking at {looking}</span>
-        </p>
-      )}
+    <div className="grid gap-2 border-t border-border bg-card px-3 pt-2.5 pb-3">
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Images to send">
           {files.map((f) => (
             <li
               key={f.key}
-              className="relative size-14 overflow-hidden rounded-sm border border-border"
+              className="relative size-14 overflow-hidden rounded-xl border border-border"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL */}
               <img
@@ -143,13 +127,13 @@ export function Composer({
           ))}
         </ul>
       )}
-      <div className="flex items-end gap-2 rounded-md border border-border bg-background px-2 py-1.5 focus-within:border-primary/60">
+      <div className="flex items-end gap-1 rounded-3xl border border-border bg-background py-1 pr-1 pl-1.5 transition-colors focus-within:border-foreground/45">
         <button
           type="button"
           aria-label="Attach images"
           disabled={disabled || files.length >= MAX_FILES}
           onClick={() => input.current?.click()}
-          className="grid size-8 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+          className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
         >
           <ImagePlusIcon className="size-4" aria-hidden="true" />
         </button>
@@ -180,16 +164,16 @@ export function Composer({
           }}
           rows={1}
           maxLength={4000}
-          placeholder="Ask the desk…"
+          placeholder="Ask Sirius…"
           aria-label="Message"
-          className="field-sizing-content max-h-32 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-[14px] outline-none placeholder:text-muted-foreground"
+          className="field-sizing-content max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-[14px] leading-snug outline-none placeholder:text-muted-foreground"
         />
         <button
           type="button"
           aria-label="Send"
           disabled={!canSend}
           onClick={send}
-          className="grid size-8 shrink-0 place-items-center rounded-sm bg-primary text-primary-foreground transition-opacity disabled:opacity-35"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-30"
         >
           <ArrowUpIcon className="size-4" aria-hidden="true" />
         </button>

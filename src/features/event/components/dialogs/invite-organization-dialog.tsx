@@ -20,6 +20,8 @@ type InviteOrganizationDialogProps = {
   submitLabel: string;
   /** Organizations that can't be chosen: already invited or taking part. */
   excludeIds?: string[];
+  /** Picked when the dialog opens, e.g. the organization Sirius suggested. */
+  preselectId?: string;
   onClose: () => void;
   onSubmit: (organizationId: string) => Promise<void>;
 };
@@ -31,6 +33,7 @@ export function InviteOrganizationDialog({
   description,
   submitLabel,
   excludeIds = [],
+  preselectId = "",
   onClose,
   onSubmit,
 }: InviteOrganizationDialogProps) {
@@ -42,8 +45,8 @@ export function InviteOrganizationDialog({
   const { reset } = form;
 
   useEffect(() => {
-    if (open) reset({ organizationId: "" });
-  }, [open, reset]);
+    if (open) reset({ organizationId: preselectId });
+  }, [open, reset, preselectId]);
 
   const options = (organizations.data ?? [])
     .filter((org) => !excludeIds.includes(org.id))

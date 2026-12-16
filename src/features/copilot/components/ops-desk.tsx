@@ -1,105 +1,116 @@
 "use client";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { timeAgo } from "@/lib/format";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { copilotApi, queryKeys } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDownIcon, MessagesSquareIcon, PlusIcon } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useCurrentChat } from "../hooks/use-current-chat";
 import { useDeskHeight } from "../hooks/use-desk-height";
+import { useNudge } from "../hooks/use-nudge";
+import { useSignals } from "../hooks/use-signals";
 import { useTurn } from "../hooks/use-turn";
+import { forgetChat } from "../lib/current-chat";
+import { beQuiet, isQuiet, speakAgain } from "../lib/muted";
 import { useThreads } from "../queries";
 import { Composer } from "./composer";
+import { DeskHeader } from "./desk-header";
 import { Conversation } from "./conversation";
+import { NudgeBubble } from "./nudge-bubble";
+import { SiriusCat, type CatPose } from "./sirius-cat";
+import { ThreadList } from "./thread-list";
 
-/** How long the desk takes to "hear" the bell before it rises. */
-const ANSWER_DELAY = 750;
 /** The landing page has its own world; the copilot starts once you are inside. */
 const HIDDEN_ON = new Set(["/"]);
 
 /**
- * The copilot as an "Ops Desk": the page's bottom edge is the counter and a service bell sits on it at the bottom
- * right. Ringing the bell sends a ripple out; a moment later the desk slides up with the agent on duty.
+ * The copilot, Sirius: a cat spying over the page's bottom-right edge. It watches what the user is doing and, when it
+ * can help, pops up with one short question (a nudge). Clicking the cat slides its desk up: the chat. It all sits in
+ * its own layer above dialogs and menus, so it can be seen and used while one is open.
  */
 export function OpsDesk() {
-  const { account } = useAuth();
+  const { account, isLoading } = useAuth();
   const hydrated = useHydrated();
   const pathname = usePathname();
+  // Signed out (not merely still loading): the next sign-in starts with a new chat.
+  useEffect(() => {
+    if (hydrated && !isLoading && !account) forgetChat();
+  }, [hydrated, isLoading, account]);
   if (!hydrated || !account || HIDDEN_ON.has(pathname)) return null;
-  return <Desk key={account.id} />;
+  return createPortal(
+    <Desk key={account.id} accountId={account.id} />,
+    document.body,
+  );
 }
 
-function Desk() {
-  const height = useDeskHeight();
+function Desk({ accountId }: { accountId: string }) {
+  const { height, lift } = useDeskHeight();
   const reduced = useReducedMotion();
   const qc = useQueryClient();
-  const [phase, setPhase] = useState<"closed" | "ringing" | "open">("closed");
-  const open = phase === "open";
-  const [rings, setRings] = useState(0);
-  const answer = useRef<number | undefined>(undefined);
+  const [open, setOpen] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [view, setView] = useState<"chat" | "list">("chat");
-  const [threadId, setThreadId] = useState<string | null>(null);
   const [now, setNow] = useState(0);
   const threads = useThreads(open);
   const turn = useTurn();
   const creating = useRef<Promise<string> | null>(null);
-  const bell = useRef<HTMLButtonElement>(null);
+  const cat = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
 
-  // Reopen the latest conversation the first time the desk opens.
-  const latest = threads.data?.[0]?.id ?? null;
-  const [picked, setPicked] = useState(false);
-  const shownThread = picked ? threadId : (threadId ?? latest);
+  // Sirius watches the screen and offers help. It stays out of the way while the chat is open.
+  const signals = useRef<(kind: string) => void>(() => {});
+  const nudge = useNudge((kind) => signals.current(kind));
+  const { after } = useSignals(
+    open || nudge.view !== null || turn.running,
+    nudge.offer,
+  );
+  useEffect(() => {
+    signals.current = after;
+  });
 
+  const chat = useCurrentChat(accountId);
+  const shownThread = chat.threadId;
+
+  // Leaving the desk counts as using the chat, so the half hour runs from when the user last looked at it.
+  const { touch, show } = chat;
   const close = useCallback(() => {
-    window.clearTimeout(answer.current);
-    setPhase("closed");
-  }, []);
-
-  // Ringing opens the desk after a short wait, as if someone at the front desk heard the bell and came over.
-  const ring = useCallback(() => {
-    if (phase === "ringing") return;
-    // Closing just lets the desk doze off again: no ring, no ripple.
-    if (phase === "open") return close();
-    setRings((n) => n + 1);
-    setPhase("ringing");
+    touch();
+    setOpen(false);
+  }, [touch]);
+  function toggle() {
+    if (open) return close();
     setNow(Date.now());
-    answer.current = window.setTimeout(
-      () => setPhase("open"),
-      reduced ? 0 : ANSWER_DELAY,
-    );
-  }, [phase, close, reduced]);
+    // A chat left alone too long gives way to a new one, unless Sirius is still working in it.
+    if (!turn.running && chat.resume()) {
+      turn.reset();
+      setView("chat");
+    }
+    setOpen(true);
+  }
 
-  useEffect(() => () => window.clearTimeout(answer.current), []);
-
+  // Escape closes the desk only when the user is in it, and never the dialog underneath as well.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        close();
-        bell.current?.focus();
-      }
+      if (e.key !== "Escape" || !root.current?.contains(document.activeElement))
+        return;
+      e.stopPropagation();
+      close();
+      cat.current?.focus();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [open, close]);
 
   const ensureThread = useCallback(async () => {
     if (shownThread) return shownThread;
     creating.current ??= copilotApi.createThread().then((t) => {
-      setThreadId(t.id);
-      setPicked(true);
-      void qc.invalidateQueries({ queryKey: queryKeys.copilot.threads() });
+      show(t.id);
       return t.id;
     });
     try {
@@ -107,139 +118,114 @@ function Desk() {
     } finally {
       creating.current = null;
     }
-  }, [shownThread, qc]);
+  }, [shownThread, show]);
+
+  async function ask(message: string, attachmentIds: string[]) {
+    const id = await ensureThread();
+    chat.touch();
+    await turn.run(
+      id,
+      attachmentIds.length ? { message, attachmentIds } : { message },
+    );
+    // The chat has something in it now: it belongs in the list of earlier chats.
+    void qc.invalidateQueries({ queryKey: queryKeys.copilot.threads() });
+  }
 
   function startNew() {
     turn.reset();
-    setThreadId(null);
-    setPicked(true);
+    chat.startNew();
     setView("chat");
   }
 
   function openThread(id: string) {
     turn.reset();
-    setThreadId(id);
-    setPicked(true);
+    chat.show(id);
     setView("chat");
   }
 
   const spring = reduced
     ? { duration: 0 }
     : { type: "spring" as const, duration: 0.24, bounce: 0.22 };
-  // Closed, the whole panel sits below the page; open, the bell rides on its top edge.
-  const hidden = height + 24;
+  // Closed, the whole panel sits below the page; open, the cat rides on its top edge.
+  const hidden = height + lift + 24;
+  const asking = nudge.view !== null;
+  const pose: CatPose =
+    nudge.view?.phase === "running" || turn.running
+      ? "working"
+      : nudge.view?.phase === "done"
+        ? "pleased"
+        : open || asking || hovered
+          ? "up"
+          : quiet
+            ? "asleep"
+            : "peek";
 
   return (
-    <div className="pointer-events-none fixed right-0 bottom-0 z-40 w-full sm:right-6 sm:w-[26rem]">
+    <div
+      ref={root}
+      data-sirius=""
+      className="pointer-events-none fixed right-0 bottom-0 z-[80] w-full sm:right-5 sm:w-[25.5rem]"
+    >
       <motion.section
-        aria-label="Ops Desk"
+        aria-label="Sirius"
+        // Any aria-live value keeps an open modal from hiding this from screen readers; "off" announces nothing.
+        aria-live="off"
         aria-hidden={!open}
         initial={false}
-        animate={{ y: open ? 0 : hidden }}
+        // `0 - lift`, not `-lift`: negative zero is a value the animation never arrives at.
+        animate={{ y: open ? 0 - lift : hidden }}
         transition={spring}
         style={{ height }}
         className={cn(
-          "relative flex flex-col rounded-t-lg border-x border-t border-border bg-card text-card-foreground",
+          "relative flex flex-col overflow-hidden rounded-t-2xl border border-[#353f47]/70 bg-card text-card-foreground sm:rounded-2xl dark:border-border",
           open
-            ? "pointer-events-auto shadow-[0_-18px_48px_-12px_rgb(20_24_28/0.35)]"
+            ? "pointer-events-auto shadow-[0_24px_64px_-16px_rgb(20_24_28/0.55)]"
             : "shadow-none",
         )}
       >
         <div inert={!open} className="flex min-h-0 flex-1 flex-col">
-          <header className="flex items-center gap-2.5 border-b border-border px-4 py-2.5">
-            <Image
-              src="/hajimi-circle-frame.png"
-              alt=""
-              width={32}
-              height={32}
-              sizes="32px"
-              className="size-8 shrink-0 rounded-full border border-primary/50 object-cover"
-            />
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <h2 className="truncate font-heading text-[17px] leading-none font-bold tracking-wide uppercase">
-                Agent Sirius
-              </h2>
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#7f9a8e]/50 bg-[#7f9a8e]/12 px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] text-[#3f5f51] uppercase dark:text-[#a8cbb9]">
-                <span
-                  className={cn(
-                    "size-1.5 rounded-full bg-[#5f8a76]",
-                    turn.running && "animate-pulse",
-                  )}
-                  aria-hidden="true"
-                />
-                {turn.running ? "Working" : "On duty"}
-              </span>
-            </div>
-            <DeskButton
-              label={
-                view === "list" ? "Back to the conversation" : "Conversations"
-              }
-              onClick={() => {
-                setView((v) => (v === "list" ? "chat" : "list"));
-                setNow(Date.now());
-              }}
-              active={view === "list"}
-            >
-              <MessagesSquareIcon className="size-4" aria-hidden="true" />
-            </DeskButton>
-            <DeskButton label="New conversation" onClick={startNew}>
-              <PlusIcon className="size-4" aria-hidden="true" />
-            </DeskButton>
-            <DeskButton label="Close the Ops Desk" onClick={close}>
-              <ChevronDownIcon className="size-4" aria-hidden="true" />
-            </DeskButton>
-          </header>
+          <DeskHeader
+            working={turn.running}
+            quiet={quiet}
+            listing={view === "list"}
+            onList={() => {
+              setView((v) => (v === "list" ? "chat" : "list"));
+              setNow(Date.now());
+            }}
+            onQuiet={() => {
+              if (isQuiet()) speakAgain();
+              else beQuiet();
+              setQuiet(isQuiet());
+              nudge.close();
+            }}
+            onNew={startNew}
+            onClose={close}
+          />
 
           {view === "list" ? (
-            <nav
-              aria-label="Conversations"
-              className="min-h-0 flex-1 overflow-y-auto"
-            >
-              {threads.isLoading ? (
-                <p className="p-4 text-[13px] text-muted-foreground">
-                  Loading…
-                </p>
-              ) : !threads.data?.length ? (
-                <p className="p-4 text-[13px] text-muted-foreground">
-                  No conversations yet.
-                </p>
-              ) : (
-                <ul>
-                  {threads.data.map((t) => (
-                    <li key={t.id}>
-                      <button
-                        type="button"
-                        onClick={() => openThread(t.id)}
-                        className={cn(
-                          "grid w-full gap-0.5 border-b border-border px-4 py-2.5 text-left transition-colors hover:bg-muted/60",
-                          t.id === shownThread && "bg-primary/8",
-                        )}
-                      >
-                        <span className="truncate text-[14px]">
-                          {t.title || "New conversation"}
-                        </span>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          {timeAgo(t.updatedAt, now)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </nav>
+            <ThreadList
+              threads={threads.data}
+              loading={threads.isLoading}
+              currentId={shownThread}
+              now={now}
+              onOpen={openThread}
+            />
           ) : (
             <>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background">
                 <Conversation
                   threadId={shownThread}
                   live={turn.live}
                   running={turn.running}
                   unavailable={turn.unavailable}
                   expired={turn.expired}
-                  onAnswer={(id, decision) =>
-                    shownThread &&
-                    turn.run(shownThread, { action: { id, decision } })
-                  }
+                  onAsk={(message) => void ask(message, [])}
+                  onMissing={startNew}
+                  onAnswer={(id, decision) => {
+                    if (!shownThread) return;
+                    chat.touch();
+                    void turn.run(shownThread, { action: { id, decision } });
+                  }}
                   onAskAgain={(title) =>
                     shownThread &&
                     turn.run(shownThread, {
@@ -251,231 +237,49 @@ function Desk() {
               <Composer
                 disabled={turn.running}
                 ensureThread={ensureThread}
-                onSend={async (message, attachmentIds) => {
-                  const id = await ensureThread();
-                  void turn.run(
-                    id,
-                    attachmentIds.length
-                      ? { message, attachmentIds }
-                      : { message },
-                  );
-                }}
+                onSend={(message, attachmentIds) =>
+                  void ask(message, attachmentIds)
+                }
               />
             </>
           )}
         </div>
       </motion.section>
 
-      {/* The page's bottom edge is the counter: only the service bell sits on it. Ringing it sends a ripple out;
-          the desk takes a moment to "hear" it before the panel rises, and the bell rides up on the panel's edge. */}
+      {/* The cat spies over the page's bottom edge, and rides up on the desk's top edge when that opens. Its speech
+          bubble is the nudge. */}
       <motion.div
-        className="pointer-events-auto absolute right-7 bottom-0"
+        className="pointer-events-none absolute right-5 bottom-0"
         initial={false}
-        animate={{ y: open ? -height : 0 }}
-        transition={open ? spring : { ...spring, delay: 0 }}
+        animate={{ y: open ? -(height + lift) : 0 }}
+        transition={spring}
       >
-        <AnimatePresence>
-          {phase === "closed" && (
-            // The desk is dozing until someone rings: a loop of Zs drifting up from the bell. Ringing scatters them.
-            <motion.span
-              key="snooze"
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{
-                opacity: 1,
-                transition: { duration: 0.4, delay: 0.3 },
-              }}
-              exit={
-                reduced
-                  ? { opacity: 0, transition: { duration: 0 } }
-                  : {
-                      opacity: 0,
-                      y: -10,
-                      scale: 1.3,
-                      transition: { duration: 0.14, ease: "easeOut" },
-                    }
-              }
-              className="pointer-events-none absolute bottom-full left-1/2 mb-0.5 block h-12 w-10 origin-bottom-left"
-            >
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="absolute bottom-0 left-1 font-heading font-extrabold text-primary opacity-0 motion-safe:animate-[desk-snooze_2.7s_ease-out_infinite] motion-reduce:opacity-60"
-                  style={{
-                    fontSize: 13 + i * 4,
-                    animationDelay: `${i * 0.9}s`,
-                    left: 2 + i * 8,
-                    bottom: i * 11,
-                  }}
-                >
-                  z
-                </span>
-              ))}
-            </motion.span>
-          )}
-        </AnimatePresence>
-        <AnimatePresence>
-          {phase === "ringing" && (
-            // Startled awake: a "!" jolts up over the bell with a few shock lines, then the desk answers.
-            <motion.span
-              key="startled"
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-full left-1/2 mb-1 block h-12 w-12 -translate-x-1/2"
-              exit={{ opacity: 0, transition: { duration: 0.12 } }}
-            >
-              <motion.span
-                className="absolute bottom-0 left-1/2 -ml-1.5 block origin-bottom font-heading text-[26px] leading-none font-extrabold text-primary"
-                initial={
-                  reduced ? false : { y: 8, scale: 0.2, rotate: 0, opacity: 0 }
-                }
-                animate={
-                  reduced
-                    ? { opacity: 1 }
-                    : {
-                        y: [8, -6, 0, -2, 0],
-                        scale: [0.2, 1.35, 0.95, 1.05, 1],
-                        rotate: [0, -12, 10, -5, 0],
-                        opacity: 1,
-                      }
-                }
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              >
-                !
-              </motion.span>
-              {!reduced &&
-                [-48, 0, 48].map((angle) => (
-                  <motion.span
-                    key={angle}
-                    className="absolute bottom-[30px] left-1/2 block h-2.5 w-0.5 origin-[50%_40px] rounded-full bg-primary"
-                    style={{ rotate: angle, marginLeft: -1 }}
-                    initial={{ opacity: 0, scaleY: 0.2 }}
-                    animate={{ opacity: [0, 1, 0], scaleY: [0.2, 1, 0.6] }}
-                    transition={{
-                      duration: 0.45,
-                      delay: 0.08,
-                      ease: "easeOut",
-                    }}
-                  />
-                ))}
-            </motion.span>
-          )}
-        </AnimatePresence>
-        {!reduced &&
-          rings > 0 &&
-          [0, 0.14, 0.28].map((delay) => (
-            <motion.span
-              key={`${rings}-${delay}`}
-              aria-hidden="true"
-              initial={{ scale: 0.35, opacity: 0.6 }}
-              animate={{ scale: 3.4, opacity: 0 }}
-              transition={{ duration: 0.9, delay, ease: [0.2, 0.7, 0.3, 1] }}
-              className="pointer-events-none absolute bottom-0 left-1/2 -ml-5 size-10 rounded-full border-2 border-primary"
-            />
-          ))}
+        {!open && (
+          <NudgeBubble
+            view={nudge.view}
+            reduced={!!reduced}
+            onAccept={() => void nudge.accept()}
+            onDecline={nudge.decline}
+            onClose={nudge.close}
+            onHold={nudge.hold}
+          />
+        )}
         <button
-          ref={bell}
+          ref={cat}
           type="button"
-          onClick={ring}
+          onClick={toggle}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={() => setHovered(true)}
+          onBlur={() => setHovered(false)}
+          aria-live="off"
           aria-expanded={open}
-          aria-label={
-            open
-              ? "Close the Ops Desk"
-              : phase === "ringing"
-                ? "Ringing the Ops Desk"
-                : "Ring for the Ops Desk"
-          }
-          className="relative block rounded-t-full px-1.5 pt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label={open ? "Close the chat with Sirius" : "Chat with Sirius"}
+          className="pointer-events-auto relative block cursor-pointer rounded-t-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <motion.span
-            key={rings}
-            className="block origin-bottom"
-            initial={false}
-            animate={
-              rings && !reduced
-                ? {
-                    rotate: [0, -16, 13, -9, 5, -2, 0],
-                    y: [0, -2, 0, -1, 0, 0, 0],
-                  }
-                : { rotate: 0 }
-            }
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
-            <ServiceBell />
-          </motion.span>
+          <SiriusCat pose={pose} reduced={!!reduced} />
         </button>
       </motion.div>
     </div>
-  );
-}
-
-function DeskButton({
-  label,
-  onClick,
-  active,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  active?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
-        active && "bg-muted text-foreground",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-/** A brass counter bell: plate, dome and plunger. */
-function ServiceBell() {
-  return (
-    <svg
-      width="44"
-      height="34"
-      viewBox="0 0 44 34"
-      aria-hidden="true"
-      className="block drop-shadow-[0_2px_2px_rgb(0_0_0/0.25)]"
-    >
-      <defs>
-        <linearGradient id="desk-bell-dome" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f1dcae" />
-          <stop offset="0.45" stopColor="#c9a66b" />
-          <stop offset="1" stopColor="#7e5f2a" />
-        </linearGradient>
-      </defs>
-      <rect x="19.5" y="2" width="5" height="5" rx="1.2" fill="#1a2026" />
-      <rect x="20.8" y="6" width="2.4" height="4" fill="#4b555d" />
-      <path
-        d="M5 28 C5 16 12 9.5 22 9.5 C32 9.5 39 16 39 28 Z"
-        fill="url(#desk-bell-dome)"
-      />
-      <path
-        d="M11 22 C12.5 16.5 16 13.5 20.5 12.6"
-        stroke="#fbf3df"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.75"
-      />
-      <rect x="2" y="28" width="40" height="4.5" rx="1.6" fill="#1a2026" />
-      <rect
-        x="2"
-        y="28"
-        width="40"
-        height="1.2"
-        rx="0.6"
-        fill="#c9a66b"
-        opacity="0.6"
-      />
-    </svg>
   );
 }

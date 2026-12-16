@@ -77,3 +77,68 @@ export type TurnEvent =
   | { event: "card"; data: CopilotPart }
   | { event: "final"; data: { content: string; parts: CopilotPart[] | null } }
   | { event: "error"; data: { message: string } };
+
+// Proactive nudges (2026-12-16). Hand-typed from the wire contract shared with the backend and the agents service.
+
+/** A work form on screen: its name, its field names and which are filled. Never the values. */
+export type ScreenForm = { name: string; fields: string[]; filled: string[] };
+/** The page context plus what is open on it. */
+export type ScreenContext = PageContext & {
+  dialog?: string;
+  form?: ScreenForm;
+};
+
+export type SignalTrigger = "view" | "dialog" | "form" | "live" | "done";
+/** What just changed on screen, sent so Sirius can decide whether to offer help. */
+export type Signal = {
+  trigger: SignalTrigger;
+  pageContext: ScreenContext;
+  live?: { resource: string; id: string };
+  doneKind?: string;
+  /** Keys of nudges the user waved away; never offered again. */
+  muted: string[];
+};
+
+/** Something Sirius does on the screen itself, without calling the server. */
+export type ScreenAction =
+  | { do: "navigate"; href: string }
+  | { do: "open-dialog"; dialog: string; params?: Record<string, unknown> };
+
+export type NudgeProposal =
+  | { type: "server"; steps: number }
+  | { type: "fill"; form: string }
+  | { type: "screen"; action: ScreenAction };
+
+/** One short offer of help. Nothing happens until the user accepts it. */
+export type Nudge = {
+  id: string;
+  kind: string;
+  /** `kind:subject`, what a dismissal mutes. */
+  key: string;
+  ask: string;
+  accept: string;
+  fields: { label: string; value: string }[];
+  warning?: string;
+  proposal: NudgeProposal;
+};
+
+export type NudgeAnswer =
+  | { decision: "decline" }
+  | {
+      decision: "accept";
+      form?: { name: string; values: Record<string, unknown> };
+    };
+
+export type NudgeLink = { label: string; href: string };
+/** One event of an accepted nudge's stream. */
+export type NudgeEvent =
+  | { event: "progress"; data: { text: string } }
+  | {
+      event: "fill";
+      data: { form: string; values: Record<string, unknown>; note?: string };
+    }
+  | {
+      event: "done";
+      data: { text: string; links?: NudgeLink[]; kind?: string };
+    }
+  | { event: "error"; data: { message: string } };

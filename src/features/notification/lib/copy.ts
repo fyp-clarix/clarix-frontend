@@ -289,12 +289,12 @@ function hrefFor(
       return ws ? `${ws}/inventory` : "/home";
     case "SystemHealth":
       return "/admin";
-    // A suggestion is reviewed by an organization (its Suggestions page) or, with none, by the system admin.
+    // A suggestion is reviewed by an organization (its Agent page) or, with none, by the system admin.
     case "AgentRecommendation":
       return isAdmin
         ? "/admin/appeals"
         : ws
-          ? `${ws}/suggestions?focus=${id}`
+          ? `${ws}/agent?focus=${id}`
           : "/home";
     default:
       return "/home";

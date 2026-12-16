@@ -1572,6 +1572,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendations/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecommendationController_refresh_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recommendations/{recommendationId}": {
         parameters: {
             query?: never;
@@ -1684,6 +1700,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agent/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AgentActionController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/copilot/threads": {
         parameters: {
             query?: never;
@@ -1726,6 +1758,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["CopilotController_turn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/signals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_signal_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/copilot/nudges/{nudgeId}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CopilotController_answerNudge_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11129,6 +11193,52 @@ export interface operations {
             };
         };
     };
+    RecommendationController_refresh_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    eventId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Matches recomputed and out-of-date suggestions marked STALE */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an organization member or the system admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The agents service is not configured or not reachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     RecommendationController_get_v1: {
         parameters: {
             query?: never;
@@ -11680,6 +11790,109 @@ export interface operations {
             };
         };
     };
+    AgentActionController_list_v1: {
+        parameters: {
+            query?: {
+                /** @description Only changes that belong to this event */
+                eventId?: string;
+                /** @description Only changes that belong to no event. Not together with eventId */
+                general?: "true" | "false";
+                source?: "NUDGE" | "CHAT" | "SUGGESTION";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest approval first, with every event that has history for the filter to offer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Newest approval first */
+                        items: {
+                            /**
+                             * Format: uuid
+                             * @description The approved action (NUDGE, CHAT) or the approved suggestion (SUGGESTION)
+                             */
+                            id: string;
+                            /** @enum {string} */
+                            source: "NUDGE" | "CHAT" | "SUGGESTION";
+                            /** @enum {string} */
+                            outcome: "DONE" | "FAILED" | "NOT_RUN" | "UNKNOWN";
+                            /** @description What was approved, as the approver saw it */
+                            title: string;
+                            fields: {
+                                label: string;
+                                value: string;
+                            }[];
+                            /** @description The event it belongs to; null is General */
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            approvedBy: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                avatarUrl: string | null;
+                            };
+                            /** Format: date-time */
+                            approvedAt: string;
+                            /** @description The record it made or changed, when one is known for a change that was carried out */
+                            record: {
+                                /** @enum {string} */
+                                kind: "MISSION" | "REQUEST" | "APPEAL";
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                eventId: string | null;
+                            } | null;
+                        }[];
+                        total: number;
+                        limit: number;
+                        offset: number;
+                        /** @description Every event with history (null: General) and how many changes it has, for the source asked for; the event filter does not narrow it */
+                        groups: {
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description Both eventId and general asked for */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a coordinator, lead coordinator or admin of an organization, nor the system admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CopilotController_listThreads_v1: {
         parameters: {
             query?: never;
@@ -11831,6 +12044,16 @@ export interface operations {
                             id: string;
                             label: string;
                         }[];
+                        /** @description The dialog open on the page, e.g. "allocate" */
+                        dialog?: string;
+                        /** @description The work form on screen: its field names and which are filled. Never their values */
+                        form?: {
+                            name: string;
+                            /** @default [] */
+                            fields?: string[];
+                            /** @default [] */
+                            filled?: string[];
+                        };
                     };
                     message?: string;
                     action?: {
@@ -11874,6 +12097,200 @@ export interface operations {
                 content?: never;
             };
             /** @description The agents service is not configured or not reachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_signal_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    trigger: "view" | "dialog" | "form" | "live" | "done";
+                    pageContext: {
+                        path: string;
+                        /** @description Where on the page, e.g. "Workdesk › Allocation › Water (bottle)" */
+                        view?: string;
+                        /** @default [] */
+                        entities?: {
+                            /** @enum {string} */
+                            kind: "event" | "request" | "mission" | "organization" | "appeal";
+                            /** Format: uuid */
+                            id: string;
+                            label: string;
+                        }[];
+                        /** @description The dialog open on the page, e.g. "allocate" */
+                        dialog?: string;
+                        /** @description The work form on screen: its field names and which are filled. Never their values */
+                        form?: {
+                            name: string;
+                            /** @default [] */
+                            fields?: string[];
+                            /** @default [] */
+                            filled?: string[];
+                        };
+                    };
+                    /** @description The record a live update named; only with trigger "live" */
+                    live?: {
+                        resource: string;
+                        /** Format: uuid */
+                        id: string;
+                    };
+                    /** @description The nudge kind just completed; only with trigger "done" */
+                    doneKind?: string;
+                    /**
+                     * @description Nudge keys the user dismissed this session; never offered again
+                     * @default []
+                     */
+                    muted?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description One nudge to offer, or null. A server proposal shows only its number of steps */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        nudge: {
+                            /** Format: uuid */
+                            id: string;
+                            kind: string;
+                            /** @description "kind:subjectId"; what goes into muted when dismissed */
+                            key: string;
+                            ask: string;
+                            accept: string;
+                            /** @default [] */
+                            fields: {
+                                label: string;
+                                value: string;
+                            }[];
+                            warning?: string;
+                            proposal: {
+                                /** @enum {string} */
+                                type: "server";
+                                steps: number;
+                            } | {
+                                /** @enum {string} */
+                                type: "fill";
+                                form: string;
+                            } | {
+                                /** @enum {string} */
+                                type: "screen";
+                                action: {
+                                    /** @enum {string} */
+                                    do: "navigate";
+                                    href: string;
+                                } | {
+                                    /** @enum {string} */
+                                    do: "open-dialog";
+                                    dialog: string;
+                                    /** @default {} */
+                                    params: {
+                                        [key: string]: unknown;
+                                    };
+                                };
+                            };
+                        } | null;
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Over 20 signals a minute for this account */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The agents service or the nudge store is not available */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CopilotController_answerNudge_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nudgeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accept" | "decline";
+                    /** @description Only when accepting a fill nudge: the current values of that work form */
+                    form?: {
+                        name: string;
+                        values: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Server-sent events for an accepted nudge: "progress" ({ text }) while its steps run, "fill" ({ form, values, note? }) with values for the work form on screen, then "done" ({ text, links?, kind }) or "error" ({ message }), after which the stream ends. A server nudge runs to the end and its outcome is stored even if the page closes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Declined */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A fill nudge accepted without the values of its form */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, expired or already answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The agents service or the nudge store is not available; nothing was run */
             503: {
                 headers: {
                     [name: string]: unknown;

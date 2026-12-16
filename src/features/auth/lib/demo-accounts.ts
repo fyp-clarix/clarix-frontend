@@ -38,7 +38,7 @@ export const DEMO_GROUPS: DemoGroup[] = [
         email: "chunkit@example.com",
         name: "Chunkit Yusuf",
         role: "Lead coordinator",
-        tryThis: "Lead events, review agent proposals, use the Ops Desk",
+        tryThis: "Lead events, allocate stock, work with Sirius the copilot",
       },
       {
         email: "najwa@example.com",

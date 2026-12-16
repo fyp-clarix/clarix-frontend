@@ -44,6 +44,8 @@ type CellEditorProps = {
   initialPiece?: string | null;
   /** Without the "organization → request" heading: the allocate popover names both itself. */
   bare?: boolean;
+  /** A stock line and amount to start from (Sirius's suggestion); the user still presses the button. */
+  suggested?: { stockId: string; quantity: string } | null;
   onWithdraw: (proposal: EventAssignment) => void;
   onDone: () => void;
 };
@@ -69,6 +71,7 @@ export function CellEditor({
   canDecide,
   initialPiece,
   bare,
+  suggested,
   onWithdraw,
   onDone,
 }: CellEditorProps) {
@@ -82,11 +85,17 @@ export function CellEditor({
   );
   const [stockId, setStockId] = useState(
     () =>
+      stocks.find((c) => c.id === suggested?.stockId)?.id ??
       stocks.toSorted((a, b) =>
         Number(toMilli(b.remainingQuantity) - toMilli(a.remainingQuantity)),
-      )[0]?.id ?? "",
+      )[0]?.id ??
+      "",
   );
-  const [quantity, setQuantity] = useState(ZERO);
+  const [quantity, setQuantity] = useState(() =>
+    suggested && stocks.some((c) => c.id === suggested.stockId)
+      ? toMilli(suggested.quantity)
+      : ZERO,
+  );
   // Until the amount is first set, the handle nudges along the bar: the only hint that it drags.
   const [touched, setTouched] = useState(false);
   const [active, setActive] = useState<string | null>(initialPiece ?? null);
@@ -102,6 +111,8 @@ export function CellEditor({
   // The lead allocates in every column; a participant only commits its own stock (2026-12-14).
   const allocates = canAllocate || (canCommitOwn && own);
   const max = allocates && row.allocatable && room > ZERO ? room : ZERO;
+  // Never more than there is room for, whatever it started from (adjusted during render, not in an effect).
+  if (quantity > max) setQuantity(max);
   const filled = portions.reduce((a, p) => a + p.value, ZERO);
   const open =
     row.target > filled + quantity ? row.target - filled - quantity : ZERO;

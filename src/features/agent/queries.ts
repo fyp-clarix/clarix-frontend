@@ -5,6 +5,7 @@ import {
   agentApi,
   ApiError,
   queryKeys,
+  type ListAgentActionsParams,
   type ListRecommendationsParams,
   type OverrideUrgencyBody,
 } from "@/lib/api";
@@ -26,6 +27,18 @@ export function useRecommendations(
     queryFn: () => agentApi.listRecommendations(params),
     placeholderData: keepPreviousData,
     enabled,
+  });
+}
+
+export const HISTORY_PAGE_SIZE = 20;
+
+/** What Sirius carried out after an approval. 403 (not a coordinator or admin) is final, so it isn't retried. */
+export function useAgentActions(params: ListAgentActionsParams) {
+  return useQuery({
+    queryKey: queryKeys.agentAction.list(params),
+    queryFn: () => agentApi.listAgentActions(params),
+    placeholderData: keepPreviousData,
+    retry: (n, e) => !(e instanceof ApiError && e.status === 403) && n < 2,
   });
 }
 

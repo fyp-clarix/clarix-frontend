@@ -126,6 +126,7 @@ export function EventDeskTabs({
           canDecide={canDecide}
           showSuggestions={showSuggestions}
           focusProposal={search.get("proposal")}
+          focusRequest={search.get("request")}
         />
       </TabsContent>
       <TabsContent value="missions" className={PANEL}>

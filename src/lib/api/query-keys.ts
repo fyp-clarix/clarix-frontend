@@ -11,7 +11,7 @@ import type { ListMyDonationsParams } from "./modules/donation/types";
 import type { ListAnchorBatchesParams, ListMoneyTrailParams } from "./modules/audit/types";
 import type { ListPublicLedgerParams } from "./modules/report/types";
 import type { ListNotificationsParams } from "./modules/notification/types";
-import type { ListRecommendationsParams } from "./modules/agent/types";
+import type { ListAgentActionsParams, ListRecommendationsParams } from "./modules/agent/types";
 
 // Invalidate a group by its `all` key, e.g. queryKeys.account.all after a suspension.
 export const queryKeys = {
@@ -137,6 +137,10 @@ export const queryKeys = {
     all: ["recommendation"] as const,
     list: (params: ListRecommendationsParams = {}) => [...queryKeys.recommendation.all, "list", params] as const,
     detail: (id: string) => [...queryKeys.recommendation.all, "detail", id] as const,
+  },
+  agentAction: {
+    all: ["agent-action"] as const,
+    list: (params: ListAgentActionsParams = {}) => [...queryKeys.agentAction.all, "list", params] as const,
   },
   urgency: {
     all: ["urgency"] as const,

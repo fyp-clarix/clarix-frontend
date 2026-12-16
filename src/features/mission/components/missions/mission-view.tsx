@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopilotDialog } from "@/hooks/use-copilot-dialog";
 import { usePageContext } from "@/hooks/use-page-context";
 import { CategoryChip } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
@@ -56,6 +57,16 @@ function MissionContent() {
     null,
   );
   const shown = query.data;
+  useCopilotDialog(
+    "complete-mission",
+    dialog === "complete",
+    shown?.viewer.canComplete ? () => setDialog("complete") : undefined,
+  );
+  useCopilotDialog(
+    "offer-volunteer",
+    dialog === "offer",
+    shown?.viewer.canOffer ? () => setDialog("offer") : undefined,
+  );
   usePageContext(
     shown
       ? {

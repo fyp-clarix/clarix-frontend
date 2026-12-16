@@ -21,6 +21,8 @@ import {
   useSearchParams,
 } from "next/navigation";
 import { useEffect } from "react";
+import { useCopilotForm } from "@/hooks/use-copilot-form";
+import { usePageContext } from "@/hooks/use-page-context";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { REQUEST_LIMITS } from "../../constants";
@@ -47,6 +49,32 @@ const EMPTY_ITEM: RequestItemValues = {
   targetQuantity: "",
   description: "",
 };
+/** The items Sirius drafted, read defensively: they come from outside this form. */
+function draftedItems(raw: unknown) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 12).flatMap((item) => {
+    if (typeof item !== "object" || item === null) return [];
+    const { categoryCode, unit, targetQuantity, description } = item as Record<
+      string,
+      unknown
+    >;
+    if (typeof categoryCode !== "string") return [];
+    return [
+      {
+        categoryCode,
+        unit: typeof unit === "string" ? unit : "",
+        targetQuantity:
+          typeof targetQuantity === "string" ||
+          typeof targetQuantity === "number"
+            ? String(targetQuantity)
+            : "",
+        description:
+          typeof description === "string" ? description.slice(0, 200) : "",
+      },
+    ];
+  });
+}
+
 const legend =
   "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 
@@ -87,6 +115,8 @@ export function NewRequestView({ appeal = false }: { appeal?: boolean }) {
   const items = useFieldArray({ control, name: "items" });
   const requester = useWatch({ control, name: "requester" });
   const chosen = useWatch({ control, name: "items" });
+  const title = useWatch({ control, name: "title" });
+  const description = useWatch({ control, name: "description" });
 
   // An appeal has no participants to check: any requester role of the caller's organization may start one.
   const organization = organizationToRequestFor(
@@ -99,6 +129,55 @@ export function NewRequestView({ appeal = false }: { appeal?: boolean }) {
   const allowed = (categories.data ?? []).filter(
     (c) => !appeal || c.supportedType === "FUNDS",
   );
+
+  // Sirius can see this form is open and offer to draft the items from the title and description. It reads those two
+  // fields only when the user accepts, and never the place.
+  usePageContext(
+    appeal
+      ? { view: "New appeal form" }
+      : event.data
+        ? {
+            view: "New request form",
+            entities: [
+              {
+                kind: "event",
+                id: event.data.event.id,
+                label: event.data.event.title,
+              },
+            ],
+          }
+        : null,
+  );
+  useCopilotForm({
+    name: appeal ? "new-appeal" : "new-request",
+    fields: ["title", "description", "items"],
+    filled: [
+      title.trim().length >= 8 && "title",
+      description.trim().length >= 12 && "description",
+      chosen.some((item) => item.categoryId) && "items",
+    ].filter((name): name is string => !!name),
+    handle: {
+      values: () => ({
+        title: form.getValues("title"),
+        description: form.getValues("description"),
+      }),
+      apply: (values) => {
+        const drafted = draftedItems(values.items).flatMap((item) => {
+          const category = allowed.find((c) => c.code === item.categoryCode);
+          if (!category) return [];
+          return [
+            {
+              categoryId: category.id,
+              unit: category.allowedUnits.includes(item.unit) ? item.unit : "",
+              targetQuantity: item.targetQuantity,
+              description: item.description,
+            },
+          ];
+        });
+        if (drafted.length > 0) items.replace(drafted);
+      },
+    },
+  });
 
   async function submit({ requester: who, ...values }: CreateRequestOutput) {
     try {

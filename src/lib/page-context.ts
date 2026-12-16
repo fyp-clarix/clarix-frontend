@@ -1,14 +1,21 @@
-import type { PageContext, PageEntity } from "@/lib/api";
+import type { PageEntity, ScreenContext, ScreenForm } from "@/lib/api";
 
 // What the user is looking at, for the copilot (2026-12-14). Pages describe themselves with `usePageContext`; the
 // copilot reads the merged picture when the user sends a message. Several parts of one screen can each add theirs:
 // the event page its event, the workdesk its tab, the request window its request. Ids and titles only.
+//
+// Since 2026-12-16 a part can also name the dialog that is open and the work form on screen (its field names and
+// which are filled, never the values), so Sirius can offer help at the right moment.
 
 /** `level` orders the views of nested parts (the page 0, a tab 1, a filter inside it 2). */
 export type PagePart = {
   view?: string;
   level?: number;
   entities?: PageEntity[];
+  /** The dialog this part has open, by its registered name. */
+  dialog?: string;
+  /** The work form this part shows. */
+  form?: ScreenForm;
 };
 
 // Broad to specific, so the last entity is the one the user most likely means by "this".
@@ -38,9 +45,15 @@ function rebuild() {
     entities: [...entities.values()]
       .sort((a, b) => RANK[a.kind] - RANK[b.kind])
       .slice(-10),
+    // The innermost one wins: a form inside a dialog inside a page.
+    dialog: byDepth().find((p) => p.dialog)?.dialog,
+    form: byDepth().find((p) => p.form)?.form,
   };
   for (const listener of listeners) listener();
 }
+
+const byDepth = () =>
+  [...parts.values()].sort((a, b) => (b.level ?? 0) - (a.level ?? 0));
 
 export function setPagePart(key: symbol, part: PagePart | null) {
   if (part) parts.set(key, part);
@@ -56,7 +69,7 @@ export function subscribePageContext(listener: () => void) {
 export const pageSnapshot = () => snapshot;
 
 /** The context sent with a turn: the current path (no query) and what the pages on screen said about themselves. */
-export function currentPageContext(): PageContext | undefined {
+export function currentPageContext(): ScreenContext | undefined {
   if (typeof window === "undefined") return undefined;
   return {
     path: window.location.pathname.slice(0, 300),
@@ -65,5 +78,15 @@ export function currentPageContext(): PageContext | undefined {
       ...e,
       label: e.label.slice(0, 200),
     })),
+    ...(snapshot.dialog ? { dialog: snapshot.dialog.slice(0, 80) } : {}),
+    ...(snapshot.form
+      ? {
+          form: {
+            name: snapshot.form.name,
+            fields: snapshot.form.fields.slice(0, 40),
+            filled: snapshot.form.filled.slice(0, 40),
+          },
+        }
+      : {}),
   };
 }

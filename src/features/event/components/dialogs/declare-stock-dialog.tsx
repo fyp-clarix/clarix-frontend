@@ -2,6 +2,7 @@
 
 import { FormDialog } from "@/components/forms/form-dialog";
 import { Button } from "@/components/ui/button";
+import { useCopilotForm } from "@/hooks/use-copilot-form";
 import { ApiError, errorMessage, type ContributeStockBody } from "@/lib/api";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -35,6 +36,34 @@ export function DeclareStockDialog({
       setRootError(null);
     }
   }
+
+  // Sirius can offer to fill in the rows that match what the event still needs. It gets no values from here.
+  useCopilotForm({
+    name: "declare-stock",
+    dialog: "declare-stock",
+    enabled: open,
+    fields: ["quantities"],
+    filled: declaration.count > 0 ? ["quantities"] : [],
+    handle: {
+      values: () => ({}),
+      apply: (values) => {
+        const known = new Set(declaration.rows.map((row) => row.id));
+        const lines = Array.isArray(values.lines) ? values.lines : [];
+        const suggested: Record<string, string> = {};
+        for (const line of lines as Record<string, unknown>[]) {
+          const id = line?.inventoryItemId ?? line?.inventoryId;
+          const quantity = line?.quantity;
+          if (
+            typeof id === "string" &&
+            known.has(id) &&
+            (typeof quantity === "string" || typeof quantity === "number")
+          )
+            suggested[id] = String(quantity);
+        }
+        declaration.setQuantities((current) => ({ ...current, ...suggested }));
+      },
+    },
+  });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

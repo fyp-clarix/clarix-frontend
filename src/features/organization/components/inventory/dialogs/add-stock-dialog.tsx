@@ -12,6 +12,7 @@ import {
 } from "@/lib/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
+import { useCopilotForm } from "@/hooks/use-copilot-form";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -101,6 +102,39 @@ export function AddStockDialog({
 
   const stockable = categories.filter((c) => c.supportedType !== "FUNDS");
   const units = stockable.find((c) => c.id === categoryId)?.allowedUnits ?? [];
+
+  // Sirius can offer to pick the category and unit from the name typed. It reads the name only when the user accepts.
+  const typedName = useWatch({ control, name: "name" });
+  const chosenUnit = useWatch({ control, name: "unit" });
+  useCopilotForm({
+    name: "stock",
+    dialog: "add-stock",
+    enabled: open,
+    fields: ["name", "categoryId", "unit"],
+    filled: [
+      typedName.trim().length >= 3 && "name",
+      categoryId && "categoryId",
+      chosenUnit && "unit",
+    ].filter((field): field is string => !!field),
+    handle: {
+      values: () => ({ name: form.getValues("name") }),
+      apply: (values) => {
+        const category = stockable.find(
+          (c) => c.id === values.categoryId || c.code === values.categoryCode,
+        );
+        if (!category) return;
+        setValue("categoryId", category.id, { shouldDirty: true });
+        setValue(
+          "unit",
+          typeof values.unit === "string" &&
+            category.allowedUnits.includes(values.unit)
+            ? values.unit
+            : "",
+          { shouldDirty: true },
+        );
+      },
+    },
+  });
 
   async function submit(values: StockOutput) {
     try {

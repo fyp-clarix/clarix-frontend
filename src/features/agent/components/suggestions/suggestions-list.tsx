@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RecommendationStatus, RecommendationType } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { RefreshCwIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { STATUS_TABS, SUGGESTION_STATUS } from "../../constants";
+import { useFreshSuggestions } from "../../hooks/use-fresh-suggestions";
 import { useSuggestionRefresh } from "../../hooks/use-suggestion-refresh";
 import { SUGGESTIONS_PAGE_SIZE, useRecommendations } from "../../queries";
 import { SuggestionCard } from "./suggestion-card";
@@ -36,6 +38,7 @@ export function SuggestionsList({
   const [status, setStatus] = useState<RecommendationStatus>("PENDING");
   const [page, setPage] = useState(1);
   useSuggestionRefresh();
+  const fresh = useFreshSuggestions(eventId);
   const list = useRecommendations({
     status: pendingOnly ? "PENDING" : status,
     eventId,
@@ -56,6 +59,29 @@ export function SuggestionsList({
 
   return (
     <div className="grid gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <p
+          className="font-mono text-[11px] text-muted-foreground"
+          role="status"
+        >
+          {fresh.refreshing
+            ? "Working out what fits right now…"
+            : "Worked out when you opened this list."}
+        </p>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-sm"
+          disabled={fresh.refreshing}
+          onClick={() => void fresh.refresh()}
+        >
+          <RefreshCwIcon
+            className={cn(fresh.refreshing && "motion-safe:animate-spin")}
+            aria-hidden="true"
+          />
+          Refresh
+        </Button>
+      </div>
       {!pendingOnly && (
         <div
           role="tablist"

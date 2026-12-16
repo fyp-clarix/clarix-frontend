@@ -7,6 +7,10 @@ import type {
   CopilotAttachment,
   CopilotMessage,
   CopilotThread,
+  Nudge,
+  NudgeAnswer,
+  NudgeEvent,
+  Signal,
   TurnBody,
   TurnEvent,
 } from "./types";
@@ -73,22 +77,77 @@ export async function streamTurn(
   body: TurnBody,
   onEvent: (e: TurnEvent) => void,
 ): Promise<void> {
-  const url = `/api/v1/copilot/threads/${threadId}/turns`;
+  await postForStream(`/api/v1/copilot/threads/${threadId}/turns`, body, (e) =>
+    onEvent(e as TurnEvent),
+  );
+}
+
+/**
+ * Tells Sirius what just changed on screen. Answers with one nudge or none. Throws ApiError: 503 when the copilot is
+ * not available, 429 when signals come too fast.
+ */
+export async function sendSignal(signal: Signal): Promise<Nudge | null> {
+  const { nudge } = unwrap(
+    await api.POST("/api/v1/copilot/signals", { body: signal }),
+  ) as { nudge: Nudge | null };
+  return nudge;
+}
+
+/** Turns a nudge down. One that already expired (409) counts as turned down. */
+export async function declineNudge(nudgeId: string): Promise<void> {
+  const { error, response } = await api.POST(
+    "/api/v1/copilot/nudges/{nudgeId}/answer",
+    { params: { path: { nudgeId } }, body: { decision: "decline" } },
+  );
+  if (error && response.status !== 409) throw new ApiError(response.status, []);
+}
+
+/**
+ * Accepts a nudge: the user's approval. The outcome streams back like a turn. Throws ApiError (409 the nudge expired
+ * or was already answered, 503 copilot not available).
+ */
+export async function acceptNudge(
+  nudgeId: string,
+  form: { name: string; values: Record<string, unknown> } | undefined,
+  onEvent: (e: NudgeEvent) => void,
+): Promise<void> {
+  const body: NudgeAnswer = form
+    ? { decision: "accept", form }
+    : { decision: "accept" };
+  await postForStream(`/api/v1/copilot/nudges/${nudgeId}/answer`, body, (e) =>
+    onEvent(e as NudgeEvent),
+  );
+}
+
+type StreamEvent = { event: string; data: unknown };
+
+function postJson(url: string, body: unknown, accept = "application/json") {
   const send = (token: string | null) =>
     fetch(url, {
       method: "POST",
       credentials: "same-origin",
       headers: {
         "Content-Type": "application/json",
-        Accept: "text/event-stream",
+        Accept: accept,
         ...(token ? { "X-CSRF-Token": token } : {}),
       },
       body: JSON.stringify(body),
     });
+  return (async () => {
+    let response = await send(getCsrfToken() ?? (await refreshCsrfToken()));
+    if (response.status === 403 && (await isCsrfFailure(response)))
+      response = await send(await refreshCsrfToken());
+    return response;
+  })();
+}
 
-  let response = await send(getCsrfToken() ?? (await refreshCsrfToken()));
-  if (response.status === 403 && (await isCsrfFailure(response)))
-    response = await send(await refreshCsrfToken());
+/** POSTs and reads the server-sent events of the answer, one call per event, until the stream ends. */
+async function postForStream(
+  url: string,
+  body: unknown,
+  onEvent: (e: StreamEvent) => void,
+): Promise<void> {
+  const response = await postJson(url, body, "text/event-stream");
   if (!response.ok || !response.body)
     throw new ApiError(response.status, await messagesOf(response));
 
@@ -110,7 +169,7 @@ export async function streamTurn(
   if (last) onEvent(last);
 }
 
-function parseBlock(block: string): TurnEvent | null {
+function parseBlock(block: string): StreamEvent | null {
   let event = "message";
   const data: string[] = [];
   for (const line of block.split("\n")) {
@@ -120,7 +179,7 @@ function parseBlock(block: string): TurnEvent | null {
   }
   if (!data.length) return null;
   try {
-    return { event, data: JSON.parse(data.join("\n")) } as TurnEvent;
+    return { event, data: JSON.parse(data.join("\n")) as unknown };
   } catch {
     return null;
   }

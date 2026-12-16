@@ -12,8 +12,8 @@ import {
   ChartPieIcon,
   HandHeartIcon,
   LayoutDashboardIcon,
-  LightbulbIcon,
   RouteIcon,
+  SparklesIcon,
   UsersIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -45,14 +45,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     },
     { href: `${base}/requests`, label: "Requests", icon: HandHeartIcon },
     { href: `${base}/missions`, label: "Missions", icon: RouteIcon },
-    // Agents' suggestions are reviewed by lead coordinators (stock, shortages, flags) and coordinators (volunteers);
-    // the org admin may do both.
+    // Agent: what Sirius suggests (reviewed by lead coordinators: stock, shortages, flags; and coordinators:
+    // volunteers; the org admin may do both) and the history of what it did after an approval (2026-12-16).
     ...(roleAllows(viewer.membership?.role, ["LEAD_COORDINATOR", "COORDINATOR"])
       ? [
           {
-            href: `${base}/suggestions`,
-            label: "Suggestions",
-            icon: LightbulbIcon,
+            href: `${base}/agent`,
+            label: "Agent",
+            icon: SparklesIcon,
           },
         ]
       : []),

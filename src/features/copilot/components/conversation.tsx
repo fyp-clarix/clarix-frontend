@@ -1,10 +1,18 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { copilotApi, type CopilotMessage, type CopilotPart } from "@/lib/api";
+import {
+  ApiError,
+  copilotApi,
+  type CopilotMessage,
+  type CopilotPart,
+} from "@/lib/api";
+import { usePageSnapshot } from "@/hooks/use-page-snapshot";
+import { ArrowUpRightIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import type { LiveTurn } from "../hooks/use-turn";
 import { RichText } from "../lib/rich-text";
+import { starters } from "../lib/starters";
 import { useMessages } from "../queries";
 import { ActionCard } from "./action-card";
 import { SuggestionCard } from "@/features/agent/components/suggestions/suggestion-card";
@@ -15,6 +23,10 @@ type Props = {
   running: boolean;
   unavailable: boolean;
   expired: ReadonlySet<string>;
+  /** This chat no longer exists (or was never this account's): show a new one instead. */
+  onMissing: () => void;
+  /** A starter question was picked. */
+  onAsk: (message: string) => void;
   onAnswer: (actionId: string, decision: "confirm" | "cancel") => void;
   onAskAgain: (title: string) => void;
 };
@@ -26,10 +38,19 @@ export function Conversation({
   running,
   unavailable,
   expired,
+  onMissing,
+  onAsk,
   onAnswer,
   onAskAgain,
 }: Props) {
+  const page = usePageSnapshot();
   const messages = useMessages(threadId);
+  const gone =
+    messages.error instanceof ApiError &&
+    (messages.error.status === 404 || messages.error.status === 403);
+  useEffect(() => {
+    if (gone) onMissing();
+  }, [gone, onMissing]);
   const end = useRef<HTMLDivElement>(null);
   const items = useMemo(() => messages.data ?? [], [messages.data]);
   const mine = live.threadId === threadId;
@@ -94,12 +115,34 @@ export function Conversation({
   return (
     <div className="grid content-start gap-4 p-4" aria-live="polite">
       {empty && (
-        <div className="grid gap-2 py-6 text-[14px] text-muted-foreground">
-          <p className="text-foreground">What do you need from the desk?</p>
-          <p>
-            Ask about stock, requests, missions or donations, or ask for a
-            change. Every change comes back as a card for you to confirm first.
-          </p>
+        <div className="grid gap-4 pt-5 pb-2">
+          <div className="grid gap-1.5">
+            <p className="font-heading text-[22px] leading-none font-bold tracking-wide text-foreground uppercase">
+              What are we doing?
+            </p>
+            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+              Ask me, or carry on and I&apos;ll speak up when I can help.
+              Nothing changes without your OK.
+            </p>
+          </div>
+          <ul className="grid gap-1.5" aria-label="Questions to start with">
+            {starters(page.entities).map((question) => (
+              <li key={question}>
+                <button
+                  type="button"
+                  disabled={running}
+                  onClick={() => onAsk(question)}
+                  className="group flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-left text-[13.5px] text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+                >
+                  {question}
+                  <ArrowUpRightIcon
+                    className="size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -117,27 +160,33 @@ export function Conversation({
       )}
       {mine && running && (
         <div className="grid gap-2.5">
-          {live.text && (
-            <div className="text-[14px] leading-relaxed [&_ol]:my-1 [&_p+p]:mt-2 [&_ul]:my-1">
-              <RichText text={live.text} />
-            </div>
-          )}
+          {live.text && <SiriusBubble text={live.text} />}
           {cards(live.cards)}
-          <p className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-muted-foreground">
-            <span
-              className="size-1.5 animate-pulse rounded-full bg-primary"
-              aria-hidden="true"
-            />
+          <p
+            className="flex w-fit items-center gap-2.5 rounded-2xl rounded-tl-md border border-border bg-card px-3.5 py-2 font-mono text-[11px] tracking-wide text-muted-foreground"
+            role="status"
+          >
+            <span className="flex gap-1" aria-hidden="true">
+              {[0, 160, 320].map((delay) => (
+                <span
+                  key={delay}
+                  style={{ animationDelay: `${delay}ms` }}
+                  className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse"
+                />
+              ))}
+            </span>
             {live.progress ?? "On it…"}
           </p>
         </div>
       )}
       {mine && live.error && (
-        <p className="text-[13px] text-destructive">{live.error}</p>
+        <p className="rounded-xl border border-destructive/30 bg-destructive/8 px-3 py-2 text-[13px] text-destructive">
+          {live.error}
+        </p>
       )}
       {unavailable && (
-        <p className="rounded-sm border border-border bg-muted/50 px-3 py-2 text-[13px] text-muted-foreground">
-          The copilot isn&apos;t available right now.
+        <p className="rounded-xl border border-border bg-card px-3 py-2 text-[13px] text-muted-foreground">
+          Sirius is away right now. Try again in a moment.
         </p>
       )}
       <div ref={end} />
@@ -163,12 +212,17 @@ function Message({
   }
   return (
     <div className="grid gap-2.5">
-      {message.content.trim() && (
-        <div className="text-[14px] leading-relaxed [&_ol]:my-1 [&_p+p]:mt-2 [&_ul]:my-1">
-          <RichText text={message.content} />
-        </div>
-      )}
+      {message.content.trim() && <SiriusBubble text={message.content} />}
       {children}
+    </div>
+  );
+}
+
+/** What Sirius says: a bubble on its side of the chat. */
+function SiriusBubble({ text }: { text: string }) {
+  return (
+    <div className="w-fit max-w-[92%] rounded-2xl rounded-tl-md border border-border bg-card px-3.5 py-2.5 text-[14px] leading-relaxed text-card-foreground [&_ol]:my-1 [&_p+p]:mt-2 [&_ul]:my-1">
+      <RichText text={text} />
     </div>
   );
 }
@@ -190,12 +244,12 @@ function UserBubble({
               key={id}
               src={copilotApi.attachmentUrl(id)}
               alt="Attached image"
-              className="size-16 rounded-sm border border-border object-cover"
+              className="size-16 rounded-xl border border-border object-cover"
             />
           ))}
         </div>
       )}
-      <p className="rounded-md rounded-br-sm bg-secondary px-3 py-2 text-[14px] leading-relaxed whitespace-pre-wrap text-secondary-foreground">
+      <p className="rounded-2xl rounded-br-md bg-[#353f47] px-3.5 py-2 text-[14px] leading-relaxed whitespace-pre-wrap text-[#f6f2ea] dark:bg-[#3a454e] dark:text-[#e4e2dc]">
         {text}
       </p>
     </div>

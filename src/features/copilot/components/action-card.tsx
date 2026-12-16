@@ -43,16 +43,21 @@ export function ActionCard({
   return (
     <div
       className={cn(
-        "grid gap-3 rounded-md border bg-card p-3.5 text-card-foreground",
-        open ? "border-primary/50" : "border-border opacity-90",
+        "grid gap-3 rounded-2xl rounded-tl-md border bg-card p-3.5 text-card-foreground",
+        open ? "border-primary/60" : "border-border",
       )}
     >
-      <p className="font-mono text-[10.5px] tracking-[0.14em] text-primary uppercase">
-        Confirm to go ahead
+      <p
+        className={cn(
+          "font-mono text-[10.5px] tracking-[0.14em] uppercase",
+          open ? "text-primary" : "text-muted-foreground",
+        )}
+      >
+        {open ? "Needs your OK" : "Prepared for you"}
       </p>
       <p className="text-[15px] leading-snug font-semibold">{title}</p>
       {fields.length > 0 && (
-        <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+        <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-xl bg-muted/60 px-3 py-2.5 text-[13px] dark:bg-background/60">
           {fields.map((f, i) => (
             <div key={i} className="contents">
               <dt className="text-muted-foreground">{f.label}</dt>
@@ -62,7 +67,7 @@ export function ActionCard({
         </dl>
       )}
       {warning && (
-        <p className="flex gap-2 rounded-sm bg-amber-500/12 px-2.5 py-2 text-[13px] text-amber-800 dark:text-amber-300">
+        <p className="flex gap-2 rounded-xl bg-amber-500/12 px-3 py-2 text-[13px] text-amber-800 dark:text-amber-300">
           <TriangleAlertIcon
             className="mt-0.5 size-3.5 shrink-0"
             aria-hidden="true"
@@ -74,7 +79,7 @@ export function ActionCard({
         <div className="flex gap-2">
           <Button
             size="sm"
-            className="rounded-sm"
+            className="rounded-full px-3.5"
             disabled={busy}
             onClick={() => onAnswer("confirm")}
           >
@@ -84,7 +89,7 @@ export function ActionCard({
           <Button
             size="sm"
             variant="outline"
-            className="rounded-sm"
+            className="rounded-full px-3.5"
             disabled={busy}
             onClick={() => onAnswer("cancel")}
           >

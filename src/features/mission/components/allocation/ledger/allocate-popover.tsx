@@ -4,6 +4,7 @@ import { EntityAvatar } from "@/components/display/entity-avatar";
 import type { EventAssignment } from "@/lib/api";
 import { formatQuantity, fromMilli, toMilli } from "@/lib/quantity";
 import { cn } from "@/lib/utils";
+import { useCopilotForm } from "@/hooks/use-copilot-form";
 import { useState } from "react";
 import {
   stockRoom,
@@ -56,8 +57,47 @@ export function AllocatePopover({
       .toSorted((a, b) => Number(stockRoom(o, b) - stockRoom(o, a)))[0];
 
   const [pickedId, setPickedId] = useState(orgs[0]?.org.id ?? "");
+  // What Sirius suggested, when asked: whose stock line and how much. The user still presses the button.
+  const [suggestion, setSuggestion] = useState<{
+    orgId: string;
+    stockId: string;
+    quantity: string;
+  } | null>(null);
+  useCopilotForm({
+    name: "allocate",
+    dialog: `allocate:${row.item.id}`,
+    fields: ["stockContributionId", "quantity"],
+    filled: suggestion ? ["stockContributionId", "quantity"] : [],
+    handle: {
+      values: () => ({ itemId: row.item.id }),
+      apply: (values) => {
+        // One organization at a time here: take the first line that is one of these organizations' stock.
+        const rows = Array.isArray(values.rows) ? values.rows : [];
+        for (const line of rows as Record<string, unknown>[]) {
+          const stockId = line?.stockContributionId;
+          const quantity = line?.quantity;
+          const owner =
+            typeof stockId === "string" &&
+            orgs.find((o) => o.contributions.some((c) => c.id === stockId));
+          if (
+            owner &&
+            (typeof quantity === "string" || typeof quantity === "number")
+          ) {
+            setPickedId(owner.org.id);
+            setSuggestion({
+              orgId: owner.org.id,
+              stockId: stockId as string,
+              quantity: String(quantity),
+            });
+            return;
+          }
+        }
+      },
+    },
+  });
   const picked = orgs.find((o) => o.org.id === pickedId) ?? orgs[0];
   if (!picked) return null;
+  const suggested = suggestion?.orgId === picked.org.id ? suggestion : null;
 
   return (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5">
@@ -140,7 +180,8 @@ export function AllocatePopover({
 
       {/* That organization's bar: every piece already there, and the new one set by −, + or dragging. */}
       <CellEditor
-        key={picked.org.id}
+        key={`${picked.org.id}:${suggested?.stockId ?? ""}:${suggested?.quantity ?? ""}`}
+        suggested={suggested}
         bare
         board={board}
         org={picked}

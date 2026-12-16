@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopilotDialog } from "@/hooks/use-copilot-dialog";
 import { usePageContext } from "@/hooks/use-page-context";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -58,6 +59,7 @@ export function WorkspaceEventView() {
   const [inviting, setInviting] = useState<EventDetail | null>(null);
   const contribute = useContributeStock(orgId);
   const [declaring, setDeclaring] = useState(false);
+  const [preselectId, setPreselectId] = useState("");
   usePageContext(
     detail.data
       ? {
@@ -83,6 +85,30 @@ export function WorkspaceEventView() {
     detail.data?.event.status === "ACTIVE" &&
     !!ownParticipation &&
     roleAllows(role, ["LEAD_COORDINATOR"]);
+
+  // Sirius can open these two when it has something to suggest for them.
+  const mayInvite =
+    !!detail.data && canInviteParticipants(detail.data, account);
+  useCopilotDialog(
+    "invite-organization",
+    inviting !== null,
+    mayInvite
+      ? (params) => {
+          if (!detail.data) return;
+          setPreselectId(
+            typeof params.organizationId === "string"
+              ? params.organizationId
+              : "",
+          );
+          setInviting(detail.data);
+        }
+      : undefined,
+  );
+  useCopilotDialog(
+    "declare-stock",
+    declaring,
+    canDeclare ? () => setDeclaring(true) : undefined,
+  );
 
   async function declareStock(body: ContributeStockBody) {
     if (!ownParticipation) return;
@@ -128,7 +154,10 @@ export function WorkspaceEventView() {
                   {
                     label: "Invite organization",
                     icon: PlusIcon,
-                    onClick: () => setInviting(event),
+                    onClick: () => {
+                      setPreselectId("");
+                      setInviting(event);
+                    },
                   },
                 ]
               : []),
@@ -210,6 +239,7 @@ export function WorkspaceEventView() {
         description="It can accept and declare its own stock, or decline. As the event's lead, only you can invite."
         submitLabel="Send invitation"
         excludeIds={excludeIds}
+        preselectId={preselectId}
         onClose={() => setInviting(null)}
         onSubmit={inviteOrganization}
       />
