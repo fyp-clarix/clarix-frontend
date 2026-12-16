@@ -163,7 +163,10 @@ export function BrowseEvents({ full = false }: { full?: boolean }) {
 
       {events.isLoading ? (
         <div
-          className={cn("grid gap-3.5 sm:grid-cols-2", full && "lg:grid-cols-3")}
+          className={cn(
+            "grid gap-3.5 sm:grid-cols-2",
+            full && "lg:grid-cols-3",
+          )}
           aria-busy="true"
         >
           {[0, 1, 2].map((i) => (

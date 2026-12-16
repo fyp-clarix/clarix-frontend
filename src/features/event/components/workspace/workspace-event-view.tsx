@@ -112,6 +112,7 @@ export function WorkspaceEventView() {
         eventId={eventId}
         backHref={`/organizations/${orgId}/workspace/events`}
         backLabel="Events"
+        organizationsInHeader
         actions={(event) => {
           const takingPart = event.participations.some(
             (p) => p.organization.id === orgId && p.status === "ACTIVE",

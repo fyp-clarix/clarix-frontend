@@ -4,6 +4,7 @@ import { BackLink } from "@/components/layout/back-link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventCover } from "@/components/display/event-cover";
+import { OrgStack } from "@/components/display/org-stack";
 import { OrgTileGrid } from "@/components/display/org-tile-grid";
 import { ApiError, type EventDetail } from "@/lib/api";
 import { dateFormat } from "@/lib/format";
@@ -36,6 +37,8 @@ type EventDetailViewProps = {
   afterHeader?: ReactNode;
   /** Beside the actions in the header, such as the AI briefing button. */
   besideDescription?: ReactNode;
+  /** Who takes part as a row of pictures in the header, in place of the "Organized by" section at the foot. */
+  organizationsInHeader?: boolean;
 };
 
 /** One event for the system admin or an organization in it: who leads, who takes part, and the stock they declared. */
@@ -48,6 +51,7 @@ export function EventDetailView({
   beforeOrganizations,
   afterHeader,
   besideDescription,
+  organizationsInHeader = false,
 }: EventDetailViewProps) {
   const detail = useEventDetail(eventId);
 
@@ -136,6 +140,25 @@ export function EventDetailView({
                 {event.description}
               </p>
             )}
+            {organizationsInHeader && (
+              <OrgStack
+                orgs={participations
+                  .filter(
+                    (p) => p.status === "ACTIVE" || p.status === "PENDING",
+                  )
+                  .map((p) => ({
+                    id: p.organization.id,
+                    name: p.organization.name,
+                    logoUrl: p.organization.logoUrl,
+                    lead: p.role === "LEAD",
+                    muted: p.status !== "ACTIVE",
+                    caption:
+                      p.status === "ACTIVE"
+                        ? PARTICIPATION_ROLE_LABEL[p.role]
+                        : `${PARTICIPATION_ROLE_LABEL[p.role]} · ${PARTICIPATION_STATUS[p.status].label}`,
+                  }))}
+              />
+            )}
             {/* One visible button (the AI briefing) and the rest behind the three dots. */}
             {(actions || besideDescription) && (
               <div className="mt-auto flex flex-wrap items-center gap-2">
@@ -166,30 +189,32 @@ export function EventDetailView({
 
       {beforeOrganizations}
 
-      <section aria-labelledby="organizations-heading" className="grid gap-3">
-        <h2 id="organizations-heading" className={sectionHeading}>
-          Organized by
-        </h2>
-        {participations.length === 0 ? (
-          <p className="rounded-sm border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
-            No organization has been invited yet.
-          </p>
-        ) : (
-          <OrgTileGrid
-            orgs={participations.map((p) => ({
-              id: p.organization.id,
-              name: p.organization.name,
-              logoUrl: p.organization.logoUrl,
-              lead: p.role === "LEAD",
-              // Pending and declined invitations show their state; active ones their role.
-              caption:
-                p.status === "ACTIVE"
-                  ? PARTICIPATION_ROLE_LABEL[p.role]
-                  : `${PARTICIPATION_ROLE_LABEL[p.role]} · ${PARTICIPATION_STATUS[p.status].label}`,
-            }))}
-          />
-        )}
-      </section>
+      {!organizationsInHeader && (
+        <section aria-labelledby="organizations-heading" className="grid gap-3">
+          <h2 id="organizations-heading" className={sectionHeading}>
+            Organized by
+          </h2>
+          {participations.length === 0 ? (
+            <p className="rounded-sm border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+              No organization has been invited yet.
+            </p>
+          ) : (
+            <OrgTileGrid
+              orgs={participations.map((p) => ({
+                id: p.organization.id,
+                name: p.organization.name,
+                logoUrl: p.organization.logoUrl,
+                lead: p.role === "LEAD",
+                // Pending and declined invitations show their state; active ones their role.
+                caption:
+                  p.status === "ACTIVE"
+                    ? PARTICIPATION_ROLE_LABEL[p.role]
+                    : `${PARTICIPATION_ROLE_LABEL[p.role]} · ${PARTICIPATION_STATUS[p.status].label}`,
+              }))}
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }

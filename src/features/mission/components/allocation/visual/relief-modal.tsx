@@ -561,12 +561,7 @@ export function ReliefModal({
               aria-hidden="true"
             >
               {model.zones.map((zone) => (
-                <ZoneLabels
-                  key={zone.id}
-                  zone={zone}
-                  label={label}
-                  pal={pal}
-                />
+                <ZoneLabels key={zone.id} zone={zone} label={label} pal={pal} />
               ))}
               {model.depots.map((depot) => (
                 <div

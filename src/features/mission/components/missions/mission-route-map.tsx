@@ -6,6 +6,7 @@ import {
   type MapSite,
 } from "@/components/display/malaysia-map";
 import type { Mission } from "@/lib/api";
+import { MapPinIcon, WarehouseIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const COLOR = {
@@ -62,7 +63,7 @@ export function MissionRouteMap({ mission }: { mission: Mission }) {
       className="relative overflow-hidden rounded-md border border-border bg-card"
     >
       <MalaysiaMap
-        className="h-64 sm:h-80"
+        className="h-80 sm:h-96"
         pins={[
           {
             id: location.id,
@@ -89,9 +90,52 @@ export function MissionRouteMap({ mission }: { mission: Mission }) {
           </span>
         )}
       />
-      <p className="pointer-events-none absolute bottom-3 left-3 rounded-sm border border-border bg-card/95 px-3 py-1.5 text-xs text-muted-foreground">
-        {origin ? `${origin.name} → ${location.name}` : location.name}
-      </p>
+      {/* The route in words, over the map: where it leaves from and where it goes. */}
+      <div className="pointer-events-none absolute bottom-3 left-3 grid max-w-[min(20rem,calc(100%-4.5rem))] gap-2.5 rounded-md border border-border bg-card px-3.5 py-3 shadow-lg">
+        <p className="font-mono text-[10.5px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+          Route
+        </p>
+        <ol className="grid">
+          {origin && (
+            <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2.5">
+              <span className="grid justify-items-center" aria-hidden="true">
+                <span className="grid size-7 place-items-center rounded-full bg-foreground text-background">
+                  <WarehouseIcon className="size-3.5" />
+                </span>
+                <span className="min-h-3 flex-1 border-l-2 border-dotted border-foreground/40" />
+              </span>
+              <span className="grid content-start gap-0.5 pb-2.5">
+                <span className="text-[11px] text-muted-foreground">
+                  Pickup
+                </span>
+                <span className="text-sm leading-tight font-semibold text-foreground">
+                  {origin.name}
+                </span>
+              </span>
+            </li>
+          )}
+          <li className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2.5">
+            <span
+              className="grid size-7 place-items-center rounded-full text-white"
+              style={{ backgroundColor: color }}
+              aria-hidden="true"
+            >
+              <MapPinIcon className="size-3.5" />
+            </span>
+            <span className="grid content-start gap-0.5">
+              <span className="text-[11px] text-muted-foreground">
+                Drop-off
+              </span>
+              <span className="text-sm leading-tight font-semibold text-foreground">
+                {location.name}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {location.publicAddress}
+              </span>
+            </span>
+          </li>
+        </ol>
+      </div>
     </section>
   );
 }

@@ -3,6 +3,7 @@ import {
   ApiError,
   lookupApi,
   queryKeys,
+  reportApi,
   requestApi,
   type AddItemBody,
   type CreateRequestBody,
@@ -77,6 +78,22 @@ export function usePublicEvent(eventId: string, enabled = true) {
     queryKey: queryKeys.request.publicEvent(eventId),
     queryFn: () => requestApi.getPublicEvent(eventId),
     enabled: enabled && !!eventId,
+  });
+}
+
+const LEDGER_SIZE = 5;
+
+/**
+ * The event's newest public records (stock committed, missions completed, donations received), on the Transparency
+ * page's ledger key so a live money-trail push refreshes it too. It also reads again every 20 s while on screen.
+ */
+export function useEventLedger(eventId: string) {
+  const params = { eventId, pageSize: LEDGER_SIZE };
+  return useQuery({
+    queryKey: queryKeys.transparency.ledger(params),
+    queryFn: () => reportApi.listPublicLedger(params),
+    enabled: !!eventId,
+    refetchInterval: 20_000,
   });
 }
 

@@ -20,6 +20,7 @@ import {
   type BoardOrg,
   type Portion,
 } from "../../lib/allocation-board";
+import { useMissionToast } from "../../hooks/use-mission-toast";
 import {
   useAcceptAssignment,
   useProposeAssignment,
@@ -72,6 +73,7 @@ export function CellEditor({
   onDone,
 }: CellEditorProps) {
   const propose = useProposeAssignment(ownOrgId, eventId);
+  const missionToast = useMissionToast();
   const unit = board.lane.unit;
   // An organization never proposes to itself: its own stock is committed at once.
   const own = org.org.id === ownOrgId;
@@ -119,10 +121,11 @@ export function CellEditor({
         itemId: row.item.id,
         quantity: fromMilli(quantity),
       });
-      toast.success(
+      missionToast(
         created.missionId
           ? "Committed. The mission is ready for your volunteers."
           : `Proposed to ${created.stock.owner.name}.`,
+        created.missionId,
       );
       setQuantity(ZERO);
       onDone();
@@ -580,14 +583,18 @@ export function OwnerDecision({
   onDecided: () => void;
 }) {
   const accept = useAcceptAssignment(orgId);
+  const missionToast = useMissionToast();
   const reject = useRejectAssignment(orgId);
   const pending = accept.isPending || reject.isPending;
 
   async function decide(choice: "accept" | "reject") {
     try {
       if (choice === "accept") {
-        await accept.mutateAsync(proposal.id);
-        toast.success("Accepted. The mission is ready for your volunteers.");
+        const accepted = await accept.mutateAsync(proposal.id);
+        missionToast(
+          "Accepted. The mission is ready for your volunteers.",
+          accepted.missionId,
+        );
       } else {
         await reject.mutateAsync(proposal.id);
         toast.success("Rejected. The lead can ask again.");

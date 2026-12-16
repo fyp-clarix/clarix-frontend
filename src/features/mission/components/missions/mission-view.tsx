@@ -1,32 +1,28 @@
 "use client";
 
 import { usePageContext } from "@/hooks/use-page-context";
-import { OrgLink } from "@/components/display/org-link";
 import { CategoryChip } from "@/components/display/category-chip";
 import { EntityAvatar } from "@/components/display/entity-avatar";
 import { BackLink } from "@/components/layout/back-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusLabel } from "@/features/event/components/status-label";
-import { ApiError, errorMessage } from "@/lib/api";
-import { dateFormat } from "@/lib/format";
+import { ApiError, errorMessage, type Mission } from "@/lib/api";
+import { dateFormat, dateTimeFormat } from "@/lib/format";
 import { plural } from "@/lib/quantity";
 import { cn } from "@/lib/utils";
 import {
-  ArrowRightIcon,
   CameraIcon,
-  CircleXIcon,
   HandHelpingIcon,
   ImageIcon,
   Loader2Icon,
-  MapPinIcon,
   UserPlusIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { MISSION_STATUS, PROOF_LABEL } from "../../constants";
+import { PROOF_LABEL, VOLUNTEER_STATUS } from "../../constants";
 import { portion } from "../../lib/units";
 import { isFull, volunteerCount } from "../../lib/volunteers";
 import { useMission } from "../../queries/missions";
@@ -34,21 +30,20 @@ import { useAnswerOffer } from "../../queries/volunteer";
 import { CancelPortionDialog } from "../dialogs/cancel-portion-dialog";
 import { CompleteMissionDialog } from "../dialogs/complete-mission-dialog";
 import { OfferVolunteerDialog } from "../dialogs/offer-volunteer-dialog";
+import { MissionDetailsCard } from "./mission-details-card";
 import { MissionRouteMap } from "./mission-route-map";
 import { RequestProgress } from "./request-progress";
 import { ProofGallery } from "./proof-gallery";
-import { VolunteersList } from "./volunteers-list";
-
-const label =
-  "font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
 
 /**
- * /missions/[missionId]: one accepted portion for the people linked to it. Every action comes from the response's
+ * /missions/[missionId]: one accepted portion for the people linked to it. On the left, the viewer's own offer, the
+ * details card (status, steps, route, cancel) and the volunteers; the route map, what is carried, proof and history
+ * are the page. Every action comes from the response's
  * `viewer` flags, never from roles worked out here; the backend checks each one again.
  */
 export function MissionView() {
   return (
-    <main className="mx-auto grid w-full max-w-5xl flex-1 content-start px-5 pt-26 pb-16">
+    <main className="mx-auto grid w-full max-w-6xl flex-1 content-start px-5 pt-26 pb-16">
       <MissionContent />
     </main>
   );
@@ -134,8 +129,8 @@ function MissionContent() {
     mission.commitment.acceptedQuantity,
     mission.item.unit,
   );
-
-  const hasAction = viewer.canComplete || viewer.canOffer || viewer.canCancel;
+  const cancelled = mission.status === "CANCELLED";
+  const offered = viewer.myOffer?.status === "OFFERED" ? viewer.myOffer : null;
 
   return (
     <div className="grid gap-6">
@@ -145,143 +140,188 @@ function MissionContent() {
         className="-ml-0.5 justify-self-start"
       />
 
-      {viewer.myOffer?.status === "OFFERED" && (
-        <OfferBanner offerId={viewer.myOffer.id} />
-      )}
+      <h1 className="flex flex-wrap items-center gap-x-3 gap-y-2 font-heading text-[clamp(1.9rem,4.2vw,2.75rem)] leading-[0.95] font-extrabold text-balance text-foreground uppercase">
+        <CategoryChip code={mission.item.category.code} />
+        <span className="min-w-0">
+          {amount} · {mission.item.description}
+        </span>
+      </h1>
 
-      {/* What, how much, from whom, to where; the one or two things to do sit beside it. */}
-      <header className="grid gap-4 rounded-md border border-border bg-card p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-        <div className="grid min-w-0 gap-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <StatusLabel status={MISSION_STATUS[mission.status]} />
-            <Link
-              href={`/events/${mission.event.id}?request=${mission.request.id}`}
-              className="min-w-0 truncate font-mono text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              {mission.event.title} · {mission.request.title}
-            </Link>
-          </div>
-          <h1 className="flex flex-wrap items-center gap-x-3 gap-y-2 font-heading text-[clamp(1.9rem,4.2vw,2.6rem)] leading-[0.95] font-extrabold text-balance text-foreground uppercase">
-            <CategoryChip code={mission.item.category.code} />
-            <span className="min-w-0">
-              {amount} · {mission.item.description}
-            </span>
-          </h1>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            <OrgLink id={mission.contributor.id}>
-              <EntityAvatar
-                url={mission.contributor.logoUrl}
-                id={mission.contributor.id}
-                name={mission.contributor.name}
-                size={20}
-                kind="organization"
-              />
-              <span className="min-w-0 font-medium text-foreground">
-                {mission.contributor.name}
-              </span>
-            </OrgLink>
-            <ArrowRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
-            <MapPinIcon className="size-3.5 shrink-0" aria-hidden="true" />
-            <span
-              className="min-w-0 truncate"
-              title={mission.request.location.publicAddress}
-            >
-              {mission.request.location.name}
-            </span>
-          </p>
-        </div>
-
-        {hasAction && (
-          <div className="flex flex-wrap items-center gap-2 md:justify-end">
-            {viewer.canCancel && (
-              <Button
-                variant="ghost"
-                className="rounded-sm text-destructive hover:text-destructive"
-                onClick={() => setDialog("cancel")}
-              >
-                Cancel
-              </Button>
-            )}
-            {viewer.canOffer && (
-              <Button
-                variant={viewer.canComplete ? "outline" : "default"}
-                className="rounded-sm"
-                disabled={isFull(mission)}
-                title={isFull(mission) ? "Every place is taken" : undefined}
-                onClick={() => setDialog("offer")}
-              >
-                <UserPlusIcon aria-hidden="true" />
-                {isFull(mission) ? "Full" : "Add volunteer"}
-              </Button>
-            )}
-            {viewer.canComplete && (
-              <Button
-                className="rounded-sm"
-                onClick={() => setDialog("complete")}
-              >
-                <CameraIcon aria-hidden="true" />
-                Mark delivered
-              </Button>
-            )}
-          </div>
-        )}
-      </header>
-
-      {mission.status === "CANCELLED" && (
-        <p
-          className="flex items-start gap-2.5 rounded-sm border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm"
-          role="status"
-        >
-          <CircleXIcon
-            className="mt-0.5 size-4 shrink-0 text-destructive"
-            aria-hidden="true"
-          />
-          <span>
-            <b className="font-semibold">
-              Cancelled
-              {mission.commitment.cancelledAt &&
-                ` ${dateFormat.format(new Date(mission.commitment.cancelledAt))}`}
-            </b>
-            {mission.commitment.cancellationReason && (
-              <> · &ldquo;{mission.commitment.cancellationReason}&rdquo;</>
-            )}
-          </span>
-        </p>
-      )}
-
-      <MissionRouteMap mission={mission} />
-
-      <RequestProgress mission={mission} />
-
-      <section aria-labelledby="volunteers-heading" className="grid gap-2.5">
-        <h2 id="volunteers-heading" className={label}>
-          Volunteers · {volunteerCount(mission)}
-        </h2>
-        <VolunteersList volunteers={mission.volunteers} />
-      </section>
-
-      {completion && (
-        <section aria-labelledby="completion-heading" className="grid gap-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="completion-heading" className={label}>
-              Delivered ·{" "}
-              {portion(completion.claimedQuantity, mission.item.unit)}
-            </h2>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              {dateFormat.format(new Date(completion.submittedAt))} ·{" "}
-              {PROOF_LABEL}
-            </span>
-          </div>
-          {viewer.canSeePhotos && completion.photos.length > 0 ? (
-            <ProofGallery completion={completion} />
-          ) : (
-            <p className="flex items-center gap-2 rounded-sm border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
-              <ImageIcon className="size-4" aria-hidden="true" />
-              {plural(completion.photoCount, "photo")}, private
-            </p>
+      {/* Where it stands and what happened sit on the left; the route, the goods with who carries them, and proof are the page. */}
+      <div className="grid gap-6 lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[26rem_minmax(0,1fr)]">
+        <aside className="grid content-start gap-6">
+          {offered && (
+            <OfferCard offerId={offered.id} from={mission.contributor.name} />
           )}
-        </section>
-      )}
+
+          <MissionDetailsCard
+            mission={mission}
+            onCancel={viewer.canCancel ? () => setDialog("cancel") : undefined}
+          />
+
+          <section aria-labelledby="history-heading" className={card}>
+            <h2 id="history-heading" className={cardTitle}>
+              History
+            </h2>
+            <ol className="grid divide-y divide-border">
+              {historyOf(mission).map((h) => (
+                <li
+                  key={h.key}
+                  className="grid gap-0.5 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <span className="text-sm font-medium">{h.text}</span>
+                  <time
+                    dateTime={h.at}
+                    className="font-mono text-[11px] text-muted-foreground"
+                  >
+                    {dateTimeFormat.format(new Date(h.at))}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+
+        <div className="grid min-w-0 content-start gap-6">
+          <MissionRouteMap mission={mission} />
+
+          <section aria-labelledby="carried-heading" className={card}>
+            <h2 id="carried-heading" className={cardTitle}>
+              What is being carried
+            </h2>
+            <div className="overflow-x-auto rounded-sm border border-border">
+              <table className="w-full min-w-[18rem] text-left text-sm">
+                <thead className="bg-muted/60 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+                  <tr>
+                    <th className="px-3 py-2 font-semibold">Item</th>
+                    <th className="px-3 py-2 font-semibold">Category</th>
+                    <th className="px-3 py-2 font-semibold">Quantity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-t border-border align-top">
+                    <td className="px-3 py-2.5 font-medium">
+                      {mission.item.description}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {mission.item.category.name}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono tabular-nums">
+                      {amount}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="grid gap-3 rounded-sm border border-border p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="grid gap-0.5">
+                  <h3
+                    id="volunteers-heading"
+                    className="font-mono text-[11px] font-semibold tracking-[0.12em] text-foreground uppercase"
+                  >
+                    Volunteers carrying it
+                  </h3>
+                  <p className="font-mono text-[11px] text-muted-foreground">
+                    {volunteerCount(mission)}
+                  </p>
+                </div>
+                {viewer.canOffer && (
+                  <Button
+                    size="sm"
+                    className="rounded-sm"
+                    disabled={isFull(mission)}
+                    title={isFull(mission) ? "Every place is taken" : undefined}
+                    onClick={() => setDialog("offer")}
+                  >
+                    <UserPlusIcon aria-hidden="true" />
+                    {isFull(mission) ? "Full" : "Add volunteer"}
+                  </Button>
+                )}
+              </div>
+              {mission.volunteers.length === 0 ? (
+                <p className="rounded-sm border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
+                  No one has been offered this mission yet.
+                </p>
+              ) : (
+                <ul className="grid divide-y divide-border">
+                  {mission.volunteers.map((v) => (
+                    <li
+                      key={v.id}
+                      className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <EntityAvatar
+                        url={v.avatarUrl}
+                        id={v.membershipId}
+                        name={v.displayName}
+                        size={30}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-foreground">
+                          {v.displayName}
+                        </span>
+                        <span className="block font-mono text-[11px] text-muted-foreground tabular-nums">
+                          {v.acceptedAt
+                            ? `Accepted ${dateFormat.format(new Date(v.acceptedAt))}`
+                            : `Offered ${dateFormat.format(new Date(v.offeredAt))}`}
+                        </span>
+                      </span>
+                      <StatusLabel status={VOLUNTEER_STATUS[v.status]} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <RequestProgress mission={mission} />
+          </section>
+
+          <section aria-labelledby="proof-heading" className={card}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="proof-heading" className={cardTitle}>
+                Proof of delivery
+              </h2>
+              {completion && (
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {portion(completion.claimedQuantity, mission.item.unit)} ·{" "}
+                  {dateFormat.format(new Date(completion.submittedAt))} ·{" "}
+                  {PROOF_LABEL}
+                </span>
+              )}
+            </div>
+            {completion ? (
+              viewer.canSeePhotos && completion.photos.length > 0 ? (
+                <ProofGallery completion={completion} />
+              ) : (
+                <p className="flex items-center gap-2 rounded-sm border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+                  <ImageIcon className="size-4" aria-hidden="true" />
+                  {plural(completion.photoCount, "photo")}, private
+                </p>
+              )
+            ) : viewer.canComplete ? (
+              <div className="grid gap-3">
+                <p className="text-sm text-muted-foreground">
+                  Add 1 to 5 photos taken at the drop-off. Only the requester,
+                  the organizations in the event and the admin can see them; the
+                  public sees a labelled count.
+                </p>
+                <Button
+                  className="w-max rounded-sm"
+                  onClick={() => setDialog("complete")}
+                >
+                  <CameraIcon aria-hidden="true" />
+                  Mark delivered
+                </Button>
+              </div>
+            ) : (
+              <p className="rounded-sm border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
+                {cancelled
+                  ? "This mission was cancelled before delivery."
+                  : "No proof yet. The contributor adds photos at the drop-off."}
+              </p>
+            )}
+          </section>
+        </div>
+      </div>
 
       {viewer.canOffer && (
         <OfferVolunteerDialog
@@ -307,8 +347,49 @@ function MissionContent() {
   );
 }
 
+const card = "grid gap-3.5 rounded-md border border-border bg-card p-4 sm:p-5";
+const cardTitle =
+  "font-heading text-xl leading-none font-extrabold text-foreground uppercase";
+
+/** What the mission's own dates say happened, newest first. */
+function historyOf(mission: Mission) {
+  const rows: { key: string; at: string; text: string }[] = [
+    {
+      key: "created",
+      at: mission.createdAt,
+      text: `${mission.contributor.name} accepted the allocation`,
+    },
+  ];
+  for (const v of mission.volunteers) {
+    rows.push({
+      key: `offer-${v.id}`,
+      at: v.offeredAt,
+      text: `${v.displayName} was offered a place`,
+    });
+    if (v.acceptedAt)
+      rows.push({
+        key: `accept-${v.id}`,
+        at: v.acceptedAt,
+        text: `${v.displayName} accepted the offer`,
+      });
+  }
+  if (mission.completion)
+    rows.push({
+      key: "proof",
+      at: mission.completion.submittedAt,
+      text: `${mission.contributor.name} marked it delivered with ${plural(mission.completion.photoCount, "photo")}`,
+    });
+  if (mission.commitment.cancelledAt)
+    rows.push({
+      key: "cancelled",
+      at: mission.commitment.cancelledAt,
+      text: "Mission cancelled",
+    });
+  return rows.sort((a, b) => b.at.localeCompare(a.at));
+}
+
 /** The signed-in volunteer's own open offer on this mission. */
-function OfferBanner({ offerId }: { offerId: string }) {
+function OfferCard({ offerId, from }: { offerId: string; from: string }) {
   const answer = useAnswerOffer();
 
   async function reply(choice: "accept" | "decline") {
@@ -325,17 +406,27 @@ function OfferBanner({ offerId }: { offerId: string }) {
   }
 
   return (
-    <div className="flex flex-wrap items-start gap-3 rounded-sm border border-primary/45 bg-primary/5 px-4 py-3">
-      <HandHelpingIcon
-        className="mt-0.5 size-5 shrink-0 text-primary"
-        aria-hidden="true"
-      />
-      <div className="grid min-w-0 flex-1 gap-0.5">
-        <b className="text-sm font-semibold">You&apos;re asked to join</b>
-      </div>
+    <section
+      aria-label="Your offer"
+      className={cn(card, "border-primary/45 bg-primary/5")}
+    >
+      <h2 className={cn(cardTitle, "flex items-center gap-2")}>
+        <HandHelpingIcon className="size-5 text-primary" aria-hidden="true" />
+        Your offer
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        {from} offered you a place on this mission.
+      </p>
       <div className="flex gap-2">
         <Button
-          size="sm"
+          variant="outline"
+          className="rounded-sm"
+          disabled={answer.isPending}
+          onClick={() => reply("decline")}
+        >
+          Decline
+        </Button>
+        <Button
           className="rounded-sm"
           disabled={answer.isPending}
           onClick={() => reply("accept")}
@@ -346,18 +437,9 @@ function OfferBanner({ offerId }: { offerId: string }) {
               aria-hidden="true"
             />
           )}
-          Join
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          className="rounded-sm"
-          disabled={answer.isPending}
-          onClick={() => reply("decline")}
-        >
-          Decline
+          Accept
         </Button>
       </div>
-    </div>
+    </section>
   );
 }

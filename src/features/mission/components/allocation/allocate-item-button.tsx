@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import type { ProposeAssignmentBody, PublicRequestItem } from "@/lib/api";
 import { PackagePlusIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { eventStock, isAllocatable } from "../../lib/allocation";
+import { useMissionToast } from "../../hooks/use-mission-toast";
 import { useEventStock, useProposeAssignment } from "../../queries/allocation";
 import {
   AllocateDialog,
@@ -62,6 +62,7 @@ function AllocatePanel({
 }: Props & { onClose: () => void }) {
   const stock = useEventStock(eventId);
   const propose = useProposeAssignment(orgId, eventId);
+  const missionToast = useMissionToast();
   // Fixed when the dialog opens: the dialog resets its form whenever its target changes, and the request data
   // refreshes while an allocation is being sent, so a fresh object each render would wipe the form and its loader.
   const [opened] = useState<AllocationTarget>(() => ({
@@ -73,10 +74,11 @@ function AllocatePanel({
 
   async function allocate(body: ProposeAssignmentBody) {
     const created = await propose.mutateAsync(body);
-    toast.success(
+    missionToast(
       created.missionId
         ? "Committed. The mission is ready for your volunteers."
         : `Allocation sent to ${created.stock.owner.name} for acceptance.`,
+      created.missionId,
     );
   }
 
