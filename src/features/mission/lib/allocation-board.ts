@@ -221,11 +221,12 @@ export function buildBoard({
 }
 
 export type BoardSort =
-  "short" | "need" | "allocated" | "newest" | "oldest" | "title";
+  "urgent" | "short" | "need" | "allocated" | "newest" | "oldest" | "title";
 
 export const SORTS = [
+  { value: "urgent", label: "Most urgent" },
   { value: "short", label: "Most short" },
-  { value: "need", label: "Biggest need" },
+  { value: "need", label: "Most left to cover" },
   { value: "allocated", label: "Most allocated" },
   { value: "newest", label: "Newest" },
   { value: "oldest", label: "Oldest" },
@@ -243,6 +244,7 @@ export function sortItems(board: Board, sort: BoardSort): BoardItem[] {
   const byTitle = (a: BoardItem, b: BoardItem) =>
     a.request.title.localeCompare(b.request.title);
   const compare: Record<BoardSort, (a: BoardItem, b: BoardItem) => number> = {
+    urgent: () => 0,
     short: (a, b) => desc(shortfall(a), shortfall(b)),
     need: (a, b) => desc(a.target, b.target),
     allocated: (a, b) => desc(allocated(a), allocated(b)),
@@ -252,6 +254,130 @@ export function sortItems(board: Board, sort: BoardSort): BoardItem[] {
   };
   return board.items.toSorted((a, b) => compare[sort](a, b) || byTitle(a, b));
 }
+
+/** One request with its items, each in the board of its own category and unit. */
+export type RequestGroup = {
+  request: PublicRequest;
+  rows: { board: Board; row: BoardItem }[];
+};
+
+/**
+ * The boards' items gathered by request, so one request's items sit together whatever their categories. Units differ
+ * between items, so requests are ordered by shares of each item's own need, never by added quantities.
+ */
+export function groupByRequest(
+  boards: Board[],
+  sort: BoardSort,
+  /** Urgency score by request id, for "Most urgent". */
+  scores: ReadonlyMap<string, number> = new Map(),
+  /** Requests to list even with nothing on a board (funds only, or all closed). */
+  every: PublicRequest[] = [],
+): RequestGroup[] {
+  const groups = new Map<string, RequestGroup>();
+  for (const request of every) groups.set(request.id, { request, rows: [] });
+  for (const board of boards)
+    for (const row of board.items) {
+      const group = groups.get(row.request.id) ?? {
+        request: row.request,
+        rows: [],
+      };
+      group.rows.push({ board, row });
+      groups.set(row.request.id, group);
+    }
+  const share = (part: bigint, row: BoardItem) =>
+    row.target > ZERO ? Number(part) / Number(row.target) : 0;
+  const given = (board: Board, row: BoardItem) =>
+    board.flows
+      .filter((f) => f.itemId === row.item.id)
+      .reduce((a, f) => a + f.draft + f.approved, ZERO);
+  const total = (g: RequestGroup, of: (b: Board, r: BoardItem) => number) =>
+    g.rows.reduce((a, { board, row }) => a + of(board, row), 0);
+  // The most short: the item furthest from covered; then how much is short across the request's items.
+  const worst = (g: RequestGroup) =>
+    Math.max(0, ...g.rows.map(({ row }) => share(shortfall(row), row)));
+  // As the Requests tab ordered them: scored first by score, then unscored, then requests already met.
+  const rank = (g: RequestGroup) =>
+    g.request.status === "TARGET_MET" ? 2 : scores.has(g.request.id) ? 0 : 1;
+  const short = (g: RequestGroup) => total(g, (_, r) => share(shortfall(r), r));
+  const compare: Record<
+    BoardSort,
+    (a: RequestGroup, b: RequestGroup) => number
+  > = {
+    urgent: (a, b) =>
+      rank(a) - rank(b) ||
+      (scores.get(b.request.id) ?? 0) - (scores.get(a.request.id) ?? 0) ||
+      b.request.createdAt.localeCompare(a.request.createdAt),
+    short: (a, b) => worst(b) - worst(a) || short(b) - short(a),
+    need: (a, b) => short(b) - short(a) || b.rows.length - a.rows.length,
+    allocated: (a, b) =>
+      total(b, (bd, r) => share(given(bd, r), r)) -
+      total(a, (bd, r) => share(given(bd, r), r)),
+    newest: (a, b) => b.request.createdAt.localeCompare(a.request.createdAt),
+    oldest: (a, b) => a.request.createdAt.localeCompare(b.request.createdAt),
+    title: () => 0,
+  };
+  return [...groups.values()]
+    .map((g) => ({
+      ...g,
+      // Within a request, a fixed order by name: an item must not move as it is allocated or answered (its figures
+      // change in two steps while the proposals and the needs refresh one after the other).
+      rows: g.rows.toSorted((a, b) =>
+        a.row.item.description.localeCompare(b.row.item.description),
+      ),
+    }))
+    .sort(
+      (a, b) =>
+        compare[sort](a, b) || a.request.title.localeCompare(b.request.title),
+    );
+}
+
+/** How far a request is covered, proposals included: the average of its items' shares, so units never mix. */
+export function requestCoverage(group: RequestGroup): number {
+  if (!group.rows.length) return group.request.status === "TARGET_MET" ? 1 : 0;
+  const shares = group.rows.map(({ row }) =>
+    row.target > ZERO
+      ? // Committed and delivered only: a proposal still waiting covers nothing yet.
+        Math.min(1, 1 - Number(max0(row.available)) / Number(row.target))
+      : 1,
+  );
+  return shares.reduce((a, b) => a + b, 0) / shares.length;
+}
+
+/** Still lacks stock somewhere. */
+export const needsStock = (group: RequestGroup) =>
+  group.rows.some(({ row }) => row.allocatable && shortfall(row) > ZERO);
+
+/** Has a proposal its owner has not answered. */
+export const hasWaiting = (group: RequestGroup) =>
+  group.rows.some(({ row }) => row.draft > ZERO);
+
+/** Whether a request matches a search: its ID, title, place or any item's name. */
+export function matchesRequest(
+  group: RequestGroup,
+  ref: string,
+  query: string,
+): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const { request, rows } = group;
+  return [
+    ref,
+    request.title,
+    request.location.name,
+    request.location.area ?? "",
+    ...rows.map(({ row }) => row.item.description),
+  ].some((text) => text.toLowerCase().includes(q));
+}
+
+/** What a request item can still take, waiting proposals counted. */
+export const itemRoom = (item: BoardItem) => max0(item.available - item.draft);
+
+/** What one stock line can still give, proposals already waiting on it counted. */
+export const stockRoom = (org: BoardOrg, stock: StockContribution) =>
+  max0(
+    toMilli(stock.remainingQuantity) -
+      (org.waitingByStock.get(stock.id) ?? ZERO),
+  );
 
 /** What a request item still lacks once its drafts are counted. */
 export const shortfall = (item: BoardItem) => max0(item.available - item.draft);

@@ -412,3 +412,15 @@ html[data-splash="seen"] [data-splash-screen] { display: none; }
     background: #ffffff;
   }
 }
+
+/* Allocate popover: the handle nudges along the bar to say "drag me" (no words). */
+@keyframes allocate-nudge {
+  0%,
+  55%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(22px);
+  }
+}

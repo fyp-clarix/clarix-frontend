@@ -34,8 +34,8 @@ const useGreeting = () =>
   );
 
 /**
- * /home: where members and organization staff land after signing in. Featured events, their own activity,
- * where help is needed now, every event to browse, and the live transparency record.
+ * /home: where members and organization staff land after signing in. Featured events, their own activity, then
+ * events to browse with the map of where help is needed beside them (the map follows as the list scrolls).
  */
 export function HomeView() {
   const { account, isLoading } = useAuth();
@@ -89,8 +89,12 @@ export function HomeView() {
       </div>
 
       {account && <ActivityStrip account={account} />}
-      <HelpMap />
-      <BrowseEvents />
+      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_27rem]">
+        <BrowseEvents />
+        <div className="lg:sticky lg:top-20">
+          <HelpMap />
+        </div>
+      </div>
       <AppealsStrip titleClassName={sectionTitle} />
     </main>
   );

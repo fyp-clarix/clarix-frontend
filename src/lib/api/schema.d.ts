@@ -4586,6 +4586,11 @@ export interface operations {
                             invitedAt: string;
                             /** Format: date-time */
                             acceptedAt: string | null;
+                            site: {
+                                name: string;
+                                latitude: number;
+                                longitude: number;
+                            } | null;
                             contributions: {
                                 /** Format: uuid */
                                 id: string;
@@ -4605,6 +4610,8 @@ export interface operations {
                                         /** Format: uuid */
                                         id: string;
                                         name: string;
+                                        latitude: number;
+                                        longitude: number;
                                     };
                                 };
                                 /** @example 120.5 */

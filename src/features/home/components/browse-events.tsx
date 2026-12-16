@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { sectionTitle } from "../lib/event-colors";
 import { EventCard } from "./event-card";
 
-const GRID_SIZE = 9;
+const GRID_SIZE = 6;
 const FULL_SIZE = 12;
 const TABS: PublicEventStatus[] = [
   "ACTIVE",
@@ -23,8 +23,8 @@ const TABS: PublicEventStatus[] = [
 ];
 
 /**
- * Status tabs, what-is-needed chips and search over event cards. On home it shows the first nine and links to
- * /events; with `full` it is the /events page itself, paged.
+ * Status tabs, what-is-needed chips and search over event cards. On home it shows the first six, two across beside
+ * the map, and links to /events; with `full` it is the /events page itself, paged.
  */
 export function BrowseEvents({ full = false }: { full?: boolean }) {
   const [status, setStatus] = useState<PublicEventStatus>("ACTIVE");
@@ -163,7 +163,7 @@ export function BrowseEvents({ full = false }: { full?: boolean }) {
 
       {events.isLoading ? (
         <div
-          className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3"
+          className={cn("grid gap-3.5 sm:grid-cols-2", full && "lg:grid-cols-3")}
           aria-busy="true"
         >
           {[0, 1, 2].map((i) => (
@@ -207,7 +207,8 @@ export function BrowseEvents({ full = false }: { full?: boolean }) {
       ) : (
         <ul
           className={cn(
-            "grid gap-3.5 transition-opacity sm:grid-cols-2 lg:grid-cols-3",
+            "grid gap-3.5 transition-opacity sm:grid-cols-2",
+            full && "lg:grid-cols-3",
             events.isPlaceholderData && "opacity-60",
           )}
           aria-busy={events.isPlaceholderData}

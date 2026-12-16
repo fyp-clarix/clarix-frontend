@@ -8,7 +8,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { RotateCcwIcon } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react";
 import {
   DEFAULT_FILTERS,
   KINDS,
@@ -37,7 +42,7 @@ function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex max-w-full overflow-x-auto rounded-full border border-border bg-background p-1 [scrollbar-width:none]"
+      className="flex shrink-0 rounded-full border border-border bg-background p-0.5"
     >
       {options.map((o) => (
         <button
@@ -100,6 +105,38 @@ function Pick({
   );
 }
 
+/** A select as small as a chip, for the masthead's one line of controls. */
+function Pill({
+  label,
+  value,
+  items,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  items: { value: string; label: string }[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <Select items={items} value={value} onValueChange={(v) => v && onChange(v)}>
+      <SelectTrigger
+        size="sm"
+        aria-label={label}
+        className="shrink-0 rounded-full bg-background"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        {items.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 // Organizations only deliver; people volunteer and donate. A contribution kind that can't apply to the chosen
 // scope falls back to every contribution.
 const KIND_FOR: Record<Filters["scope"], Kind[]> = {
@@ -127,70 +164,94 @@ export function LeaderboardFilters({
     (k) => filters[k] !== DEFAULT_FILTERS[k],
   );
 
+  const narrowed = [
+    filters.kind !== DEFAULT_FILTERS.kind,
+    filters.category !== null,
+    filters.event !== null,
+  ].filter(Boolean).length;
+
+  // One line that belongs to the masthead: it scrolls away with the title, so nothing ever sits over the board.
   return (
-    <div className="grid min-w-0 gap-4 rounded-md border border-border bg-card p-4 sm:p-5">
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <Segmented
-          label="Who"
-          options={SCOPES}
-          value={filters.scope}
-          onChange={(scope) => set({ scope })}
-        />
-        <Segmented
-          label="When"
-          options={PERIODS}
-          value={filters.period}
-          onChange={(period) => set({ period })}
-        />
-        {changed && (
-          <button
-            type="button"
-            onClick={() => onChange(DEFAULT_FILTERS)}
-            className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground"
-          >
-            <RotateCcwIcon className="size-3.5" aria-hidden="true" />
-            Reset
-          </button>
-        )}
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Pick
-          label="Contribution"
-          value={filters.kind}
-          items={KINDS.filter((k) => KIND_FOR[filters.scope].includes(k.value))}
-          onChange={(v) => set({ kind: v as Kind })}
-        />
-        <Pick
-          label="Category"
-          value={filters.category ?? ALL}
-          items={[
-            { value: ALL, label: "All categories" },
-            ...(categories.data ?? []).map((c) => ({
-              value: c.code,
-              label: c.name,
-            })),
-          ]}
-          onChange={(v) => set({ category: v === ALL ? null : v })}
-        />
-        <Pick
-          label="Event"
-          value={filters.event ?? ALL}
-          items={[
-            { value: ALL, label: "All events and appeals" },
-            ...(events.data ?? []).map((e) => ({
-              value: e.id,
-              label: e.title,
-            })),
-          ]}
-          onChange={(v) => set({ event: v === ALL ? null : v })}
-        />
-        <Pick
-          label="Rank by"
-          value={filters.sort}
-          items={SORTS}
-          onChange={(v) => set({ sort: v as Filters["sort"] })}
-        />
-      </div>
+    <div className="flex max-w-full min-w-0 items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none]">
+      <Segmented
+        label="Who"
+        options={SCOPES}
+        value={filters.scope}
+        onChange={(scope) => set({ scope })}
+      />
+      <Pill
+        label="When"
+        value={filters.period}
+        items={PERIODS}
+        onChange={(v) => set({ period: v as Filters["period"] })}
+      />
+      <Pill
+        label="Rank by"
+        value={filters.sort}
+        items={SORTS}
+        onChange={(v) => set({ sort: v as Filters["sort"] })}
+      />
+      <Popover>
+        <PopoverTrigger
+          className={cn(
+            "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-[13px] transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+            narrowed > 0 && "border-foreground",
+          )}
+        >
+          <SlidersHorizontalIcon className="size-3.5" aria-hidden="true" />
+          More
+          {narrowed > 0 && (
+            <span className="grid size-4.5 place-items-center rounded-full bg-foreground font-mono text-[10px] text-background tabular-nums">
+              {narrowed}
+            </span>
+          )}
+        </PopoverTrigger>
+        <PopoverContent align="end" sideOffset={8} className="w-72 gap-3 p-4">
+          <Pick
+            label="Contribution"
+            value={filters.kind}
+            items={KINDS.filter((k) =>
+              KIND_FOR[filters.scope].includes(k.value),
+            )}
+            onChange={(v) => set({ kind: v as Kind })}
+          />
+          <Pick
+            label="Category"
+            value={filters.category ?? ALL}
+            items={[
+              { value: ALL, label: "All categories" },
+              ...(categories.data ?? []).map((c) => ({
+                value: c.code,
+                label: c.name,
+              })),
+            ]}
+            onChange={(v) => set({ category: v === ALL ? null : v })}
+          />
+          <Pick
+            label="Event"
+            value={filters.event ?? ALL}
+            items={[
+              { value: ALL, label: "All events and appeals" },
+              ...(events.data ?? []).map((e) => ({
+                value: e.id,
+                label: e.title,
+              })),
+            ]}
+            onChange={(v) => set({ event: v === ALL ? null : v })}
+          />
+        </PopoverContent>
+      </Popover>
+      {changed && (
+        <button
+          type="button"
+          onClick={() => onChange(DEFAULT_FILTERS)}
+          aria-label="Reset filters"
+          title="Reset filters"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <RotateCcwIcon className="size-3.5" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

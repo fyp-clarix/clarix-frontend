@@ -10,7 +10,6 @@ import { EVENT_STATUS } from "@/features/event/constants";
 import type { FeaturedEvents } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import {
-  ArrowRightIcon,
   CalendarRangeIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -36,8 +35,8 @@ type HeroSliderProps = {
 };
 
 /**
- * The home hero: up to five featured events, one at a time. Kept clean on purpose: status, title, lead, a thin
- * need bar and View event. Autoplay pauses on hover, keyboard focus and reduced motion; arrows and swipes move it.
+ * The home hero: up to five featured events, one at a time. Kept clean on purpose: status, title, lead and a thin
+ * need bar; the whole slide opens the event. Autoplay pauses on hover, keyboard focus and reduced motion; arrows and swipes move it.
  */
 export function HeroSlider({
   data,
@@ -51,6 +50,8 @@ export function HeroSlider({
   const [focused, setFocused] = useState(false);
   const reduced = useReducedMotion();
   const swipeX = useRef<number | null>(null);
+  // A swipe ends on the slide's link: that click must not open the event.
+  const swiped = useRef(false);
 
   const count = events.length;
   const current = count ? index % count : 0;
@@ -120,13 +121,17 @@ export function HeroSlider({
     }
   };
   const onPointerDown = (event: PointerEvent) => {
+    swiped.current = false;
     if (event.pointerType !== "mouse") swipeX.current = event.clientX;
   };
   const onPointerUp = (event: PointerEvent) => {
     if (swipeX.current === null) return;
     const dx = event.clientX - swipeX.current;
     swipeX.current = null;
-    if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 40) {
+      swiped.current = true;
+      go(current + (dx < 0 ? 1 : -1));
+    }
   };
 
   return (
@@ -158,18 +163,25 @@ export function HeroSlider({
             aria-hidden={!on}
             inert={!on}
             className={cn(
-              "absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none",
+              "group/slide absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none",
               on ? "opacity-100" : "opacity-0",
             )}
           >
             <EventCover
               url={event.coverUrl}
               title={event.title}
-              className="absolute inset-0 aspect-auto h-full"
+              className="absolute inset-0 aspect-auto h-full transition-transform duration-700 ease-out group-hover/slide:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/slide:scale-100"
               priority={i === 0}
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/55 to-black/10 sm:bg-linear-to-r sm:from-black/85 sm:via-black/45 sm:to-transparent" />
-            <div className="absolute inset-x-5 bottom-16 grid max-w-xl gap-3.5 sm:inset-x-10 sm:bottom-14">
+            {/* The slide itself is the way in; only the lead's own link sits above it. */}
+            <Link
+              href={`/events/${event.id}`}
+              aria-label={`View event: ${event.title}`}
+              onClick={(e) => swiped.current && e.preventDefault()}
+              className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+            />
+            <div className="pointer-events-none absolute inset-x-5 bottom-16 grid max-w-xl gap-3.5 sm:inset-x-10 sm:bottom-14">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#f3d9a4] px-3 py-0.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#1a2026] uppercase">
                   <span className="relative flex size-2" aria-hidden="true">
@@ -191,7 +203,10 @@ export function HeroSlider({
               </h2>
               {event.leadOrganization && (
                 <p className="flex items-center gap-2 text-sm text-white/80">
-                  <OrgLink id={event.leadOrganization.id}>
+                  <OrgLink
+                    id={event.leadOrganization.id}
+                    className="pointer-events-auto"
+                  >
                     <EntityAvatar
                       url={event.leadOrganization.logoUrl}
                       id={event.leadOrganization.id}
@@ -214,13 +229,6 @@ export function HeroSlider({
                 hero
                 className="max-w-md"
               />
-              <Link
-                href={`/events/${event.id}`}
-                className={cn(buttonVariants(), "h-10 w-max rounded-sm px-4")}
-              >
-                View event
-                <ArrowRightIcon aria-hidden="true" />
-              </Link>
             </div>
           </div>
         );

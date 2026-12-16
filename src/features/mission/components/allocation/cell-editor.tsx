@@ -41,6 +41,8 @@ type CellEditorProps = {
   canDecide: boolean;
   /** A piece to show first: the ask a notification or chip pointed at. */
   initialPiece?: string | null;
+  /** Without the "organization → request" heading: the allocate popover names both itself. */
+  bare?: boolean;
   onWithdraw: (proposal: EventAssignment) => void;
   onDone: () => void;
 };
@@ -65,6 +67,7 @@ export function CellEditor({
   canCommitOwn,
   canDecide,
   initialPiece,
+  bare,
   onWithdraw,
   onDone,
 }: CellEditorProps) {
@@ -82,6 +85,8 @@ export function CellEditor({
       )[0]?.id ?? "",
   );
   const [quantity, setQuantity] = useState(ZERO);
+  // Until the amount is first set, the handle nudges along the bar: the only hint that it drags.
+  const [touched, setTouched] = useState(false);
   const [active, setActive] = useState<string | null>(initialPiece ?? null);
   const stock = stocks.find((c) => c.id === stockId);
 
@@ -103,6 +108,7 @@ export function CellEditor({
   const set = (milli: bigint) => {
     setQuantity(milli < ZERO ? ZERO : milli > max ? max : milli);
     setActive(null);
+    setTouched(true);
   };
 
   async function submit() {
@@ -148,25 +154,27 @@ export function CellEditor({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
-      <div className="grid gap-1">
-        <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <span
-            className="size-2 shrink-0 rounded-full"
-            style={{ backgroundColor: org.color }}
-            aria-hidden="true"
-          />
-          <span className="truncate">{org.org.name}</span>
-          {own && (
-            <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase">
-              You
-            </span>
-          )}
-          <ArrowRightIcon className="size-3 shrink-0" aria-hidden="true" />
-        </p>
-        <p className="text-sm leading-snug font-semibold text-foreground">
-          {row.request.title}
-        </p>
-      </div>
+      {!bare && (
+        <div className="grid gap-1">
+          <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <span
+              className="size-2 shrink-0 rounded-full"
+              style={{ backgroundColor: org.color }}
+              aria-hidden="true"
+            />
+            <span className="truncate">{org.org.name}</span>
+            {own && (
+              <span className="shrink-0 font-mono text-[10px] tracking-[0.08em] uppercase">
+                You
+              </span>
+            )}
+            <ArrowRightIcon className="size-3 shrink-0" aria-hidden="true" />
+          </p>
+          <p className="text-sm leading-snug font-semibold text-foreground">
+            {row.request.title}
+          </p>
+        </div>
+      )}
 
       <div className="flex items-center gap-2">
         <Button
@@ -204,7 +212,8 @@ export function CellEditor({
               } else {
                 if (p.kind === "elsewhere")
                   className = "bg-muted-foreground/45";
-                else if (p.kind === "proposing")
+                else if (p.kind === "committed")
+                  // Striped is committed and on the way, as on the item's bar.
                   Object.assign(
                     style,
                     draftStripes(
@@ -214,7 +223,8 @@ export function CellEditor({
                 else
                   Object.assign(style, {
                     backgroundColor: p.org?.color,
-                    opacity: p.kind === "completed" ? 1 : 0.7,
+                    // A proposal still waiting is faint.
+                    opacity: p.kind === "completed" ? 1 : 0.4,
                   });
                 label = `${p.org?.org.name ?? "Other help"}: ${amount(p.value, unit)}, ${STATE[p.kind].toLowerCase()}`;
               }
@@ -242,7 +252,11 @@ export function CellEditor({
             <>
               {/* The handle: where the new piece ends. Drag anywhere in the room left to set it. */}
               <span
-                className="pointer-events-none absolute top-1/2 z-[1] size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card shadow-sm"
+                className={cn(
+                  "pointer-events-none absolute top-1/2 z-[1] size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card shadow-sm",
+                  !touched &&
+                    "motion-safe:animate-[allocate-nudge_1.6s_ease-in-out_infinite]",
+                )}
                 style={{
                   left: `${pct(filled + quantity)}%`,
                   backgroundColor: org.color,
@@ -556,7 +570,7 @@ function PortionDetail({
 }
 
 /** Accept (the stock leaves and a mission starts) or reject a proposal for the viewer's own stock. */
-function OwnerDecision({
+export function OwnerDecision({
   orgId,
   proposal,
   onDecided,

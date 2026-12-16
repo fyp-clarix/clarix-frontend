@@ -1,4 +1,6 @@
 import {
+  agentApi,
+  ApiError,
   eventApi,
   eventAssignmentApi,
   missionApi,
@@ -67,6 +69,18 @@ export function useEventMissions(
     queryKey: queryKeys.mission.event(orgId, eventId, params),
     queryFn: () => missionApi.listEventMissions(orgId, eventId, params),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The triage scores of the event's requests. Same cache entry as the urgency badges; members only. */
+export function useEventUrgencyScores(eventId: string) {
+  return useQuery({
+    queryKey: queryKeys.urgency.event(eventId),
+    queryFn: () => agentApi.getEventUrgency(eventId),
+    enabled: !!eventId,
+    retry: (n, e) =>
+      !(e instanceof ApiError && (e.status === 403 || e.status === 404)) &&
+      n < 2,
   });
 }
 

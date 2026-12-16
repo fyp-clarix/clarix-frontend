@@ -271,27 +271,10 @@ export function AllocateDialog({
                 </button>
               )}
             </div>
-            {!fieldState.invalid && (
-              <FieldDescription>
-                {chosen && max
-                  ? `Up to ${formatQuantity(max)}: the smaller of what the item still needs (${formatQuantity(available)}) and what this ${service ? "help" : "stock"} has left (${formatQuantity(chosen.contribution.remainingQuantity)}).`
-                  : "The limit appears once you pick."}
-              </FieldDescription>
-            )}
             <FieldError errors={[fieldState.error]} />
           </Field>
         )}
       />
-
-      <p className="flex gap-2 border-l-2 border-primary bg-primary/5 px-3 py-2.5 text-xs text-muted-foreground">
-        <InfoIcon
-          className="mt-0.5 size-3.5 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        {owner && owner.id === orgId
-          ? "Your organization's own stock: this commits it now and creates the mission."
-          : `${owner?.name ?? "The owner"} must accept. Until then you can withdraw it in Allocation.`}
-      </p>
     </FormDialog>
   );
 }

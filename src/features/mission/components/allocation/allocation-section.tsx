@@ -1,6 +1,7 @@
 "use client";
 
-import { WaitingForYou } from "./waiting-for-you";
+import { canDrawMaps } from "@/components/display/malaysia-map/map-style";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { usePageContext } from "@/hooks/use-page-context";
 import { CategoryChip } from "@/components/display/category-chip";
 import {
@@ -10,18 +11,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { buttonVariants } from "@/components/ui/button";
+import { RequestModal } from "@/features/request/components/public/request-modal";
+import { errorMessage, type EventAssignment } from "@/lib/api";
+import { requestRef } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { EventAssignment } from "@/lib/api";
-import { TableIcon, WorkflowIcon } from "lucide-react";
+import { BoxIcon, LightbulbIcon, SearchIcon } from "lucide-react";
+import Link from "next/link";
+import { toast } from "sonner";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import {
   boardLanes,
   buildBoard,
-  laneKey as laneOf,
-  sortItems,
+  groupByRequest,
+  hasWaiting,
+  matchesRequest,
   SORTS,
   type BoardSort,
-  type BoardStatus,
 } from "../../lib/allocation-board";
 import { orgColors, takingPart } from "../../lib/org-colors";
 import {
@@ -29,32 +36,24 @@ import {
   useEventMissions,
   useEventNeeds,
   useEventStock,
+  useEventUrgencyScores,
+  useWithdrawAssignment,
 } from "../../queries/allocation";
-import { FilterChips } from "../filter-chips";
+import { ConfirmDialog } from "../dialogs/confirm-dialog";
 import { ListState } from "../list-state";
-import { AllocationMatrix } from "./allocation-matrix";
-import { AllocationSankey } from "./allocation-sankey";
+import { RequestList } from "./ledger/request-list";
+import { RequestPane } from "./ledger/request-pane";
 
-type View = "matrix" | "sankey";
+// The 3D view and its libraries load only when it is opened.
+const ReliefModal = dynamic(
+  () => import("./visual/relief-modal").then((m) => m.ReliefModal),
+  { ssr: false },
+);
 
 const ALL_LANES = "all";
 
 // One page of 100 covers a simulation event's proposals.
 const ALL = { pageSize: 100 } as const;
-
-const STATUSES = [
-  { value: "all", label: "All activity" },
-  { value: "draft", label: "Drafts only" },
-  { value: "approved", label: "Approved" },
-] as const satisfies readonly { value: BoardStatus; label: string }[];
-
-const VIEWS = [
-  { value: "matrix", label: "Matrix", icon: TableIcon },
-  { value: "sankey", label: "Flow", icon: WorkflowIcon },
-] as const;
-
-const eyebrow =
-  "font-mono text-[10.5px] font-semibold tracking-[0.12em] text-muted-foreground uppercase";
 
 type AllocationSectionProps = {
   orgId: string;
@@ -64,14 +63,17 @@ type AllocationSectionProps = {
   canCommitOwn: boolean;
   /** The viewer may accept or reject allocations of its own organization's stock. */
   canDecide: boolean;
-  /** An ask a notification linked to: its cell opens in the matrix. */
+  /** Show the link to the event's suggestions. */
+  showSuggestions: boolean;
+  /** An ask a notification linked to: its request is picked and its stretch of the bar opens. */
   focusProposal?: string | null;
 };
 
 /**
- * Workspace → Events → one event, for the lead organization: who gives what to which request, every category in one
- * matrix (2026-12-14; one category and unit can still be picked). The flow shows proportions; the matrix is where lead coordinators (`canAllocate`) propose and withdraw.
- * Another organization accepts before its stock becomes a mission; the lead's own is committed at once.
+ * Workspace → Events → one event's "Requests & allocation" tab (2026-12-16): the event's requests on the left, the
+ * most urgent first, and the picked request's items on the right, each a bar of who covers how much. Lead coordinators
+ * (`canAllocate`) allocate from "+ Allocate"; another organization accepts before its stock becomes a mission (the
+ * viewer's own is committed at once). "View request" opens the request's details; "Visualize" the 3D map.
  */
 export function AllocationSection({
   orgId,
@@ -79,6 +81,7 @@ export function AllocationSection({
   canAllocate,
   canCommitOwn,
   canDecide,
+  showSuggestions,
   focusProposal,
 }: AllocationSectionProps) {
   const needs = useEventNeeds(eventId);
@@ -116,9 +119,21 @@ export function AllocationSection({
 
   // Every category in one matrix by default (2026-12-14); one category narrows it.
   const [laneKey, setLaneKey] = useState<string>(ALL_LANES);
-  const [status, setStatus] = useState<BoardStatus>("all");
-  const [sort, setSort] = useState<BoardSort>("short");
-  const [view, setView] = useState<View>("matrix");
+  const [sort, setSort] = useState<BoardSort>("urgent");
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // On a phone one pane shows at a time: the list until a request is picked.
+  const [phoneItems, setPhoneItems] = useState(false);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [withdrawing, setWithdrawing] = useState<EventAssignment | null>(null);
+  const withdraw = useWithdrawAssignment(orgId, eventId);
+  const urgency = useEventUrgencyScores(eventId);
+  const [visual, setVisual] = useState(false);
+  // No WebGL, no map: the ledger already says everything.
+  const hydrated = useHydrated();
+  const canVisual = hydrated && canDrawMaps();
+  // A request item to bring into view: from the 3D view's "Open in ledger".
+  const [focusItem, setFocusItem] = useState<string | null>(null);
 
   const organizations = useMemo(
     () => (event.data ? takingPart(event.data) : []),
@@ -134,73 +149,131 @@ export function AllocationSection({
     [lanes, laneKey],
   );
   // A category that has since gone (its last item closed) falls back to all of them.
-  const shownLanes = picked.length ? picked : lanes;
   const selectValue = picked.length ? laneKey : ALL_LANES;
 
-  // The ask whose cell is open: from a notification's link, or a chip in "asks for your stock".
+  // The ask to mark among the picked request's proposals: from a notification's link.
   const [focus, setFocus] = useState<string | null>(focusProposal ?? null);
   const [linked, setLinked] = useState(focusProposal ?? null);
   if ((focusProposal ?? null) !== linked) {
     setLinked(focusProposal ?? null);
     setFocus(focusProposal ?? null);
   }
-  const openAsk = (p: EventAssignment) => {
-    setLaneKey(laneOf(p.item.category.code, p.item.unit));
-    setView("matrix");
-    setFocus(p.id);
-  };
-  // A linked ask may sit in another category: show its lane once its proposal has loaded.
-  const [laned, setLaned] = useState<string | null>(null);
-  const target = focus
-    ? drafts.data?.items.find((p) => p.id === focus)
-    : undefined;
-  if (target && laned !== target.id) {
-    setLaned(target.id);
-    openAsk(target);
-  }
   usePageContext(
     lanes.length
       ? {
-          view: `${picked.length ? `${picked[0].name} (${picked[0].unit})` : "all categories"}, ${view} view`,
+          view: `${picked.length ? `${picked[0].name} (${picked[0].unit})` : "all categories"}, ${visual ? "3D map" : "requests and their items"}`,
           level: 2,
         }
       : null,
   );
   // One board per category and unit, so different units are never added together; the matrix shows them as sections.
-  const boards = useMemo(() => {
-    if (!needs.data || !event.data) return null;
-    // Waiting and accepted come from two queries that refresh one after the other: just after an ask is accepted,
-    // both can hold it. Keep one per id, the accepted copy (listed second) winning.
-    const proposals = [
+  // Waiting and accepted come from two queries that refresh one after the other: just after an ask is accepted,
+  // both can hold it. Keep one per id, the accepted copy (listed second) winning.
+  const proposals = useMemo(
+    () => [
       ...new Map(
         [...(drafts.data?.items ?? []), ...(approved.data?.items ?? [])].map(
           (p) => [p.id, p],
         ),
       ).values(),
-    ];
-    return shownLanes
-      .map((lane) => {
-        const built = buildBoard({
+    ],
+    [drafts.data, approved.data],
+  );
+  // One board per category and unit, so different units are never added together.
+  const allBoards = useMemo(() => {
+    if (!needs.data || !event.data) return null;
+    return lanes
+      .map((lane) =>
+        buildBoard({
           lane,
           needs: needs.data,
           event: event.data,
           organizations,
           colorOf,
           proposals,
-        });
-        return { ...built, items: sortItems(built, sort) };
-      })
+        }),
+      )
       .filter((b) => b.items.length > 0 || b.flows.length > 0);
-  }, [
-    shownLanes,
-    needs.data,
-    event.data,
-    organizations,
-    colorOf,
-    drafts.data,
-    approved.data,
-    sort,
-  ]);
+  }, [lanes, needs.data, event.data, organizations, colorOf, proposals]);
+  const boards = useMemo(
+    () =>
+      allBoards &&
+      (picked.length
+        ? allBoards.filter((b) => b.lane.key === laneKey)
+        : allBoards),
+    [allBoards, picked.length, laneKey],
+  );
+  const scores = useMemo(
+    () => new Map((urgency.data ?? []).map((u) => [u.requestId, u])),
+    [urgency.data],
+  );
+  const scoreOf = useMemo(
+    () => new Map([...scores].map(([id, u]) => [id, u.score])),
+    [scores],
+  );
+  // Every request of the event; with one category picked, only the requests asking for it.
+  const groups = useMemo(
+    () =>
+      boards
+        ? groupByRequest(
+            boards,
+            sort,
+            scoreOf,
+            picked.length ? [] : (needs.data?.requests ?? []),
+          )
+        : [],
+    [boards, sort, scoreOf, picked.length, needs.data],
+  );
+  // Requests with a proposal still waiting come first, whatever the order below them.
+  const shown = useMemo(() => {
+    const hits = groups.filter((g) =>
+      matchesRequest(g, requestRef(g.request.id), query),
+    );
+    return [...hits.filter(hasWaiting), ...hits.filter((g) => !hasWaiting(g))];
+  }, [groups, query]);
+
+  // A linked ask or a map's item: pick its request, once per target, whatever the filters were.
+  const wanted = focus ?? focusItem;
+  const [turned, setTurned] = useState<string | null>(null);
+  if (wanted && turned !== wanted) {
+    const hit = groups.find((g) =>
+      g.rows.some(({ board, row }) =>
+        focus
+          ? board.flows.some(
+              (f) =>
+                f.itemId === row.item.id &&
+                f.proposals.some((p) => p.id === focus),
+            )
+          : row.item.id === focusItem,
+      ),
+    );
+    if (hit) {
+      setTurned(wanted);
+      setSelectedId(hit.request.id);
+      setQuery("");
+      setPhoneItems(true);
+    }
+  }
+  const selected =
+    shown.find((g) => g.request.id === selectedId) ?? shown[0] ?? null;
+  const viewed = needs.data?.requests.find((r) => r.id === viewing) ?? null;
+  usePageContext(
+    viewed
+      ? { entities: [{ kind: "request", id: viewed.id, label: viewed.title }] }
+      : null,
+  );
+
+  async function confirmWithdraw() {
+    if (!withdrawing) return;
+    try {
+      await withdraw.mutateAsync(withdrawing.id);
+      toast.success("Proposal withdrawn.");
+    } catch (error) {
+      toast.error(errorMessage(error, "Couldn't save that. Try again."));
+    } finally {
+      setWithdrawing(null);
+    }
+  }
 
   const loading =
     needs.isLoading ||
@@ -212,12 +285,6 @@ export function AllocationSection({
 
   return (
     <section aria-label="Allocation" className="grid gap-5">
-      <WaitingForYou
-        orgId={orgId}
-        eventId={eventId}
-        focusId={focus}
-        onOpen={openAsk}
-      />
       <ListState
         isLoading={loading}
         isError={failed}
@@ -235,11 +302,24 @@ export function AllocationSection({
       >
         {boards && (
           <div className="grid gap-4">
-            {/* Filters, shared by both views. */}
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-              <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-                <label className="grid gap-1">
-                  <span className={eyebrow}>Category</span>
+            {/* Find a request: search and status, then category, order and the other views. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <label className="relative">
+                  <SearchIcon
+                    className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search requests"
+                    aria-label="Search requests by ID, title, place or item"
+                    className="h-8 w-56 rounded-sm border border-border bg-card pr-2 pl-8 text-[13px] text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  />
+                </label>
+                <div>
                   <Select
                     items={[
                       { value: ALL_LANES, label: "All categories" },
@@ -254,7 +334,7 @@ export function AllocationSection({
                     <SelectTrigger
                       size="sm"
                       aria-label="Category"
-                      className="min-w-56 rounded-sm"
+                      className="min-w-48 rounded-sm"
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -290,9 +370,8 @@ export function AllocationSection({
                       ))}
                     </SelectContent>
                   </Select>
-                </label>
-                <label className="grid gap-1">
-                  <span className={eyebrow}>Sort</span>
+                </div>
+                <div>
                   <Select
                     items={SORTS}
                     value={sort}
@@ -313,56 +392,50 @@ export function AllocationSection({
                       ))}
                     </SelectContent>
                   </Select>
-                </label>
-              </div>
-              <div
-                role="group"
-                aria-label="View"
-                className="inline-flex rounded-sm border border-border bg-card p-0.5"
-              >
-                {VIEWS.map(({ value, label, icon: Icon }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={view === value}
-                    onClick={() => setView(value)}
+                </div>
+                {showSuggestions && (
+                  <Link
+                    href={`/organizations/${orgId}/workspace/suggestions?event=${eventId}`}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-                      view === value
-                        ? "bg-foreground text-background"
-                        : "text-muted-foreground hover:text-foreground",
+                      buttonVariants({ variant: "outline", size: "sm" }),
+                      "rounded-sm",
                     )}
                   >
-                    <Icon className="size-3.5" aria-hidden="true" />
-                    {label}
-                  </button>
-                ))}
+                    <LightbulbIcon aria-hidden="true" />
+                    Suggestions
+                  </Link>
+                )}
               </div>
+              {canVisual && (
+                <button
+                  type="button"
+                  onClick={() => setVisual(true)}
+                  title="See it on a 3D map"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border bg-card px-2.5 text-[13px] text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <BoxIcon className="size-4" aria-hidden="true" />
+                  Visualize
+                </button>
+              )}
             </div>
 
-            {view === "sankey" ? (
-              // A flow adds quantities up, so each category and unit keeps its own.
-              <div className="grid gap-6">
-                {boards.map((board) => (
-                  <div key={board.lane.key} className="grid gap-2">
-                    {boards.length > 1 && (
-                      <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                        <CategoryChip code={board.lane.code} size="sm" />
-                        {board.lane.name}{" "}
-                        <span className="font-mono text-xs font-normal text-muted-foreground">
-                          {board.lane.unit}
-                        </span>
-                      </h3>
-                    )}
-                    <AllocationSankey board={board} status={status} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <AllocationMatrix
-                boards={boards}
-                organizations={organizations}
-                status={status}
+            <div className="grid min-w-0 items-start gap-4 md:grid-cols-[19rem_minmax(0,1fr)]">
+              <RequestList
+                groups={shown}
+                selectedId={selected?.request.id ?? null}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  setPhoneItems(true);
+                }}
+                scores={scoreOf}
+                className={cn(phoneItems && "max-md:hidden")}
+              />
+              <RequestPane
+                key={selected?.request.id}
+                group={selected}
+                onView={setViewing}
+                onBack={() => setPhoneItems(false)}
+                className={cn(!phoneItems && "max-md:hidden")}
                 orgId={orgId}
                 eventId={eventId}
                 canAllocate={canAllocate}
@@ -370,7 +443,42 @@ export function AllocationSection({
                 canDecide={canDecide}
                 missionStatus={missionStatus}
                 focusProposal={focus}
-                onFocusDone={() => setFocus(null)}
+                focusItem={focusItem}
+                onWithdraw={setWithdrawing}
+              />
+            </div>
+
+            {needs.data && (
+              <RequestModal
+                request={viewed}
+                eventStatus={needs.data.event.status}
+                onClose={() => setViewing(null)}
+              />
+            )}
+            <ConfirmDialog
+              open={withdrawing !== null}
+              title="Withdraw this proposal?"
+              description={`${withdrawing?.stock.owner.name ?? "The owner"} hasn't answered yet. Withdrawing takes it off their list.`}
+              confirmLabel="Withdraw"
+              destructive
+              pending={withdraw.isPending}
+              onClose={() => setWithdrawing(null)}
+              onConfirm={confirmWithdraw}
+            />
+            {visual && allBoards && event.data && (
+              <ReliefModal
+                boards={allBoards}
+                event={event.data}
+                organizations={organizations}
+                colorOf={colorOf}
+                missionStatus={missionStatus}
+                onClose={() => setVisual(false)}
+                onOpenItem={(itemId) => {
+                  setVisual(false);
+                  setLaneKey(ALL_LANES);
+                  setFocus(null);
+                  setFocusItem(itemId);
+                }}
               />
             )}
           </div>

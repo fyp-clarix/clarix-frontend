@@ -39,7 +39,7 @@ const openAt = (spot: Spot) =>
 
 /**
  * Every place with a request in an active event, coloured by event. Event chips narrow the pins; choosing a pin
- * flies to its streets and opens a small card on the map. The map stands alone here, with no side panel.
+ * flies to its streets and opens a small card on the map. On home it sits in the rail beside the events.
  */
 export function HelpMap() {
   const places = usePublicPlaces();
@@ -105,8 +105,7 @@ export function HelpMap() {
           Where help is needed
         </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Every place with a request in an active event. A red ring means
-          something there still needs help.
+          A red ring means something there still needs help.
         </p>
       </div>
 
@@ -171,7 +170,7 @@ export function HelpMap() {
           )}
           <div className="relative">
             <MalaysiaMap
-              className="h-80 sm:h-[26rem]"
+              className="h-80 sm:h-[26rem] lg:h-[min(26rem,calc(100vh-17rem))] lg:min-h-64"
               handleRef={mapRef}
               pins={pins}
               selectedId={selected}

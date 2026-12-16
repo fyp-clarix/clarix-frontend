@@ -4,7 +4,6 @@ import { usePageContext } from "@/hooks/use-page-context";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AllocationSection } from "@/features/mission/components/allocation/allocation-section";
 import { EventMissionsMap } from "@/features/mission/components/missions/event-missions-map";
-import { EventRequestsTab } from "@/features/request/components/workspace/event-requests-tab";
 import type { EventDetail } from "@/lib/api";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -34,8 +33,8 @@ type EventDeskTabsProps = {
 };
 
 /**
- * The workspace event's desk, one step of the work per tab, in the order it happens: Requests (what's needed, the most
- * urgent first), Allocation (the lead decides who sends what), Missions (what's on the way).
+ * The workspace event's desk, one step of the work per tab, in the order it happens: Requests & allocation (what's
+ * needed, the most urgent first, and who sends what), Missions (what's on the way).
  */
 export function EventDeskTabs({
   orgId,
@@ -49,7 +48,9 @@ export function EventDeskTabs({
 }: EventDeskTabsProps) {
   // A notification links straight to a tab, and to a proposal in it: ?tab=allocation&proposal=…
   const search = useSearchParams();
-  const linked = search.get("tab");
+  // Requests and Allocation are one tab now (2026-12-16); old links to either open it.
+  const linked =
+    search.get("tab") === "requests" ? "allocation" : search.get("tab");
   // The tab last open on this event, remembered across pages; a link's tab wins until the user picks another.
   const [remembered, remember] = useWorkdeskTab(eventId);
   const [override, setOverride] = useState<Tab | null>(
@@ -71,13 +72,12 @@ export function EventDeskTabs({
     remember(next);
   };
   usePageContext({
-    view: `Workdesk › ${tab[0].toUpperCase()}${tab.slice(1)}`,
+    view: `Workdesk › ${tab === "allocation" ? "Requests & allocation" : "Missions"}`,
     level: 1,
   });
   const tabs: { value: Tab; label: string }[] = [
-    { value: "requests", label: "Requests" },
-    // Every member sees the allocations (2026-12-14); only the lead's coordinators change them.
-    { value: "allocation", label: "Allocation" },
+    // Every member sees the requests and their allocations; only the lead's coordinators change them.
+    { value: "allocation", label: "Requests & allocation" },
     { value: "missions", label: "Missions" },
   ];
 
@@ -117,16 +117,6 @@ export function EventDeskTabs({
         </div>
       </div>
 
-      <TabsContent value="requests" className={PANEL}>
-        <EventRequestsTab
-          eventId={eventId}
-          orgId={orgId}
-          canOverride={canAllocate}
-          allocatorOrg={canAllocate || canCommitOwn ? orgId : undefined}
-          ownStockOnly={!canAllocate}
-          showSuggestions={showSuggestions}
-        />
-      </TabsContent>
       <TabsContent value="allocation" className={PANEL}>
         <AllocationSection
           orgId={orgId}
@@ -134,6 +124,7 @@ export function EventDeskTabs({
           canAllocate={canAllocate}
           canCommitOwn={canCommitOwn}
           canDecide={canDecide}
+          showSuggestions={showSuggestions}
           focusProposal={search.get("proposal")}
         />
       </TabsContent>
